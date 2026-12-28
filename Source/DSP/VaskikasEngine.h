@@ -205,6 +205,12 @@ public:
     void setNoteTimbre    (NoteKey key, float value01) noexcept   { forKey (key, [=] (PerNoteVoice& v) { v.setTimbre (value01); }); windsForKey (key, [=] (NoteExpression& e) { e.timbre = value01; }); }
     void setNotePan       (NoteKey key, float panBipolar) noexcept { forKey (key, [=] (PerNoteVoice& v) { v.setPan (panBipolar); }); windsForKey (key, [=] (NoteExpression& e) { e.pan = panBipolar; }); }
     void setNoteVolume    (NoteKey key, float gain) noexcept      { forKey (key, [=] (PerNoteVoice& v) { v.setVolume (gain); }); windsForKey (key, [=] (NoteExpression& e) { e.volume = gain; }); }
+    /** How a held note is blown at this moment, as in a phrase in parts (moveBowNotes): dB under its level, and how much of the vibrato it has. */
+    void setNoteBlown     (NoteKey key, float dB, float vibrato) noexcept
+    {
+        PerNoteVoice::Moves to; to.levelDb = dB * (targets.winds.on ? 1.0f - targets.hybrid.oneBreath : 1.0f); to.mod[(size_t) ModDest::cutoff] = 0.04f * dB;
+        forKey (key, [&] (PerNoteVoice& v) { v.setMoves (to); }); windsForKey (key, [=] (NoteExpression& e) { e.swell = dB; e.vibrato = vibrato; });
+    }
 
 private:
     template <typename Fn> void forKey (NoteKey key, Fn&& fn) noexcept
