@@ -36,6 +36,7 @@
 #include "PipeOrgan.h"
 #include "StagePlaces.h"
 #include "WindInstruments.h"
+#include "Chamber.h"
 
 namespace vaskikas::dsp
 {
@@ -106,6 +107,7 @@ struct WindParams
     float blow = 0.0f, tune = 0.0f;      // dB and semitones that everybody gets (the mod matrix; Master tune)
     float ends = 0.3f;                   // how long a note rings out
     float endsThin = 0.0f;               // 0 all of it .. 1 without its lows, so that a bass leaves room for the next note
+    float chamber = 0.0f;                // how much a large instrument rings, and the floor beside it
     float start = 0.0f, startTime = 0.25f;                                         // who has the start of a note and who the rest (see HybridParams)
     OrganParams organ;                   // the pipe organ's own
 };
@@ -141,12 +143,13 @@ public:
         rng.setSeed (0x7A5Cu);
         size_t ring = 1; while (ring < (size_t) (0.16f * sr) + 64) ring *= 2;
         for (auto& p : places) p.prepare (ring);
-        organ.prepare (sampleRate); (void) MachineTables::get (0);
+        chamber.prepare (sampleRate); organ.prepare (sampleRate); (void) MachineTables::get (0);
         mask = ring - 1; duller = 1.0f - std::exp (-6.2831853f * 4200.0f / sr); wetNow = -1.0f; stoodFor = -1;
         reset();
     }
     void reset() noexcept
     {
+        chamber.reset(); ringing = 0.0f;
         for (auto& l : *lines) { l.active = l.held = false; l.count = 0; for (auto& d : l.desks) { d.part.rest(); d.live = false; d.wait = -1.0f; } }
         for (auto& p : places) p.clear();
         have = 0; clock = 0.0; for (auto& c : colors) c = {};
@@ -353,6 +356,9 @@ private:
             }
         }
         ornaments (l, s, lane, brass, note, velocity, lasts, since, slurs);
+        // A long tube takes its time to fill: the lower and the louder, the later the note is all there. (The other players were approved without it.)
+        if (! slurs && want.choice < kWindFirstGroup && (want.choice == idTuba || want.choice == idBassoon))
+            s.fills = (0.035f + 0.075f * clampf (((want.choice == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : 1.0f);
         const float level = levelOf (velocity);
         for (int i = 0; i < l.players; ++i)
         {
@@ -428,7 +434,7 @@ private:
     {
         std::fill (left, left + block, 0.0f); std::fill (right, right + block, 0.0f);
         clock += (double) dt;
-        const bool playing = anyone(); if (playing) tail = (int) (0.4f * sr / (float) block); else if (tail > 0) --tail;
+        const bool playing = anyone(); if (playing) tail = (int) ((want.chamber > 0.0f ? Chamber::kRings : 0.4f) * sr / (float) block); else if (tail > 0) --tail;
         if (! playing && tail == 0) return;
         const float wetWant = std::sqrt (clampf (want.stage, 0.0f, 1.0f)); if (wetNow < 0.0f) wetNow = wetWant;
         stand();
@@ -469,8 +475,9 @@ private:
                 const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
-                // (The trombone and the large sections were approved as they are, 28 Dec 2026: they stay so.)
-                color.whole = d.instrument != idTrombone && ! windInstruments()[d.instrument].asRecorded && (want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet);
+                // (The trombone and the large sections were approved as they are, 28 Dec 2026: they stay so, until they are given a ring.)
+                color.whole = (d.instrument != idTrombone || want.chamber > 0.0f) && ! windInstruments()[d.instrument].asRecorded && (want.chamber > 0.0f || want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet);
+                color.rugged = want.choice == idTuba || want.choice == idBassoon || want.choice == idAltoSax || want.choice == idTenorSax || want.choice == idBariSax || want.choice == idSopranoSax || want.choice == idFlugelhorn || want.choice == idBaritone || want.choice == idBassTrombone;
                 d.thin = l.held ? 0.0f : d.thin + (want.endsThin - d.thin) * std::min (1.0f, dt / 0.03f); color.thin = 20.0f * d.thin;
                 d.part.render (mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
                 if (i == 0) l.sways = d.part.getPitch() - ask.bend - (float) l.note;
@@ -492,6 +499,12 @@ private:
                     for (int k = 0; k < kControlBlock; ++k) { left[i + k] += wetNow * wl[k]; right[i + k] += wetNow * wr[k]; }
                 }
         }
+        if (want.chamber > 0.0f || ringing > 0.0f)
+        {
+            ringing += (want.chamber - ringing) * near; if (ringing < 1.0e-4f && want.chamber <= 0.0f) { ringing = 0.0f; chamber.reset(); }
+            float all[64]; std::fill (all, all + block, 0.0f); for (int p = 0; p < kPlaces; ++p) if (used[p]) for (int i = 0; i < block; ++i) all[i] += mono[p][i];
+            chamber.process (all, 0.55f * ringing, left, right, block);
+        }
         wetNow += wetStep; at += (size_t) block;
     }
 
@@ -508,6 +521,7 @@ private:
 
     static constexpr float kGain = 1.0f;
     std::unique_ptr<std::array<Line, kLines>> lines; std::array<Color, 16> colors; std::array<float, 12> seen {}; std::array<StagePlace, kPlaces> places;
+    Chamber chamber; float ringing = 0.0f;
     PipeOrgan organ; WindParams want; Random rng; float sr = 48000.0f, dt = 0.001f, duller = 0.3f, wetNow = -1.0f, breath = 0.75f, wheel = 0.0f, muted = 1.0f; bool breathUsed = false;
     int block = 32, have = 0, tail = 0, stoodFor = -1; size_t mask = 0, at = 0; uint64_t ages = 0; double clock = 0.0;
     float left[64] {}, right[64] {};

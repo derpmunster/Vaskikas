@@ -39,6 +39,7 @@ struct WindColor
     float bright = 0.0f;                                                                     // dB that the tenth overtone gets more
     float air = 0.0f;                                                                        // dB that the breath gets more
     bool  whole = false;                                                                     // a single player whose loud notes open up all the way, with every overtone there is
+    bool  rugged = false;                                                                    // its overtones stand at uneven heights, as recorded ones do, and stand still there when it is loud
     float thin = 0.0f;                                                                       // dB that a note which rings out loses with every octave under kThinUnder
     static constexpr float kThinUnder = 420.0f;
     // 100 Hz .. 12.8 kHz, half an octave from one to the next
@@ -94,6 +95,7 @@ public:
         };
         const float x = clampf (b.level, -40.0f, 20.0f) * 0.1f, late = b.tongue > 0.0f ? 0.0f : life.lateDb * std::exp (-std::max (0.0f, b.since) / life.lateTime);
         const float whole = 0.1f * gain * dbToGain (b.level + 0.9f * strain * shiver), lively = b.lively * (1.0f + 0.5f * strain);
+        const float calm = color.rugged ? 1.0f - 0.6f * clampf (0.1f * (b.level + 4.0f), 0.0f, 1.0f) : 1.0f;      // (measured, 28 Dec 2026: loud overtones of a sax wander by 1 to 3 dB, not by 5)
         for (int g = 0; g < kGroups; ++g) { slowNow[g] = slow[g].next (rng); quickNow[g] = quick[g].next (rng); }
         // Every overtone's level: the table, the loudness, and its own wandering.
         alignas (16) float next[kOver];
@@ -107,10 +109,11 @@ public:
             if (color.thin > 0.0f && hz * (float) (k + 1) < WindColor::kThinUnder) base -= color.thin * std::log2 (WindColor::kThinUnder / (hz * (float) (k + 1)));
             const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
             if (loud > 0.0f) base += loud * WindColor::along (life.blare, hz * (float) (k + 1));
-            const float own = lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
+            if (color.rugged && k > 0) base += uneven (hz * (float) (k + 1), k);
+            const float own = calm * lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
                             + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
             const float kept = kMostWander * std::tanh (own / kMostWander);      // (a player's tone moves, but no part of it ever breaks out)
-            const float wide = lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
+            const float wide = calm * lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
             next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + kept - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
         }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
@@ -160,7 +163,7 @@ public:
             float base = ((1.0f - f) * (float) b0[kOver + j] + f * (float) b0[kOver + j + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[kOver + j] + f * (float) s0[kOver + j + kRow]) * 0.25f;
             mixed (base, slope, kOver + j);
             if (color.mute != nullptr) base += color.muted * WindColor::along (color.mute, kCentre[j]);
-            if (loud > 0.0f) base += 0.5f * loud * std::max (0.0f, WindColor::along (life.blare, kCentre[j]));
+            if (loud > 0.0f && ! color.rugged) base += 0.5f * loud * std::max (0.0f, WindColor::along (life.blare, kCentre[j]));
             if (kCentre[j] < hz) base -= std::min (36.0f, 18.0f * std::log2 (hz / kCentre[j]));      // (what was recorded down there was the room)
             ng[j] = whole * std::exp (0.115129f * (base + slope * x + more * (life.noiseStart + (life.noiseTop - life.noiseStart) * (float) j * (1.0f / 7.0f)) + life.noise[j] + bite)) * even[j];
         }
@@ -184,6 +187,13 @@ private:
     static constexpr int kRow = windtone::kOvertones + windtone::kNoiseBands, kGroups = 11, kMost = 64;
     static constexpr float kMostWander = 8.0f;      // dB
     static constexpr float kCentre[kBands] { 180.0f, 370.0f, 740.0f, 1500.0f, 2500.0f, 3700.0f, 5400.0f, 7700.0f };
+    /** The heights of neighboring overtones differ by 3 to 5 dB in recorded saxes, bassoons and horns, and smooth ones are heard as a filter. What
+        makes them uneven is the tube and its holes, so it stays at its frequency when the pitch moves. dB, about 3.4 either way. */
+    static float uneven (float hz, int k) noexcept
+    {
+        const float at = 9.0f * std::log2 (hz * 0.02f), i = std::floor (at), f = at - i, a = 5.5556f * hash ((int) i * 7 + 3), b = 5.5556f * hash ((int) i * 7 + 10), u = f * f * (3.0f - 2.0f * f);
+        return 12.0f * (a + (b - a) * u - 0.5f) * std::min (1.0f, 0.4f * (float) k);
+    }
     static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 4.1f) * 43758.547f; return 0.18f * (v - std::floor (v)); }
     /** out k = the first turned k + 1 times. */
     static void powers (float c1, float s1In, float* c, float* s) noexcept

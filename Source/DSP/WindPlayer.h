@@ -50,6 +50,7 @@ struct WindStroke
     float shake = 0.0f, shakeRate = 6.0f, shakeFrom = 0.1f;        // up to the next note of the lips and back
     float trill = 0.0f, trillRate = 7.5f;            // keys: at once there, at once back
     float flutter = 0.0f, growl = 0.0f;
+    float fills = 0.0f;                              // seconds until the tube is full: the note begins softer and is all there at the end of them
 };
 
 /** What a player is asked for from one moment to the next, besides the notes. */
@@ -190,6 +191,7 @@ public:
             else b.level = 0.0f;
             if (stroke.growl > 0.0f) { growlPhase += dt * 440.0f * std::exp2 ((playing - 69.0f - 19.0f) / 12.0f) * (1.0f + 0.03f * pitchFast.get()); growlPhase -= std::floor (growlPhase); const float x = std::sin (6.2831853f * growlPhase); b.level += stroke.growl * (3.5f * x - 1.5f); b.midi += 0.12f * stroke.growl * x; }
             now += (target - now) * std::min (1.0f, dt / rise); b.level -= joint;
+            if (stroke.fills > 0.0f && ! joined && age < stroke.fills) b.level -= 11.0f * std::pow (1.0f - std::max (0.0f, age) / stroke.fills, 1.5f);
         }
         else
         {

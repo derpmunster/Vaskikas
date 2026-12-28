@@ -83,3 +83,11 @@ overtones when it is blown hard; mutes work on it too. Start From gives the star
 - Steepening folds back above 10 kHz unless the way in is filtered: 7 kHz, two poles, in front of it and one behind.
 - Two saws of a voice without detune have random phases and may cancel (13 dB): measure levels with the sub, not with them.
 - Load: four keys of synth and players 2.6 % of a core, 3.4 % with all of it on.
+
+## Loud low notes, and the ring of a large instrument (28 Dec 2026, round 4 of the key presets)
+Heard as "a synth filter" on the loud notes of the tuba and the saxes. Measured against the ff notes of the University of Iowa recordings:
+- **Unevenness.** Neighboring overtones of a recorded loud note differ by 3 to 5 dB, and each stands still (1 to 3 dB of wander). Ours differed by 1.5 to 2.3 dB and wandered by 4 to 5.5. `WindColor::rugged` gives a solo player uneven heights that stay at their frequency, as the tube and its holes make them, and calms the wander with loudness.
+- **Reach.** The preset, not the tone, was too dull: with `windDynamics` under 1 a full-strength note never got to the level at which the tone opens up. Key presets of large instruments have it at 1. Compare a preset with a recording, not only the tone.
+- **Filling.** A low loud note of a tuba is all there after 0.2 to 0.4 s, its upper overtones last. `WindStroke::fills` (solo tuba and bassoon) starts it up to 11 dB softer and fills it by a curve that is steep first.
+- **Ring.** `Chamber.h`, parameter `windChamber` "Instrument Ring": eight short paths (5 to 39 ms) that ring for half a second.
+Sounds that were approved before have none of the four; proven by comparing the renders of all of them with the version before.

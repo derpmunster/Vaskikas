@@ -424,6 +424,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         }
     }
     addFloat (windEndsThin, "Note Ends Low Cut", Range (0.0f, 1.0f), 0.0f, percent());
+    addFloat (windChamber, "Instrument Ring", Range (0.0f, 1.0f), 0.0f, percent());
 
     return { p.begin(), p.end() };
 }
@@ -475,7 +476,7 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     windOverlap = get (s, ParamIDs::windOverlap);   windLungs = get (s, ParamIDs::windLungs);
     windHuman = get (s, ParamIDs::windHuman);       windTuning = get (s, ParamIDs::windTuning);
     windPlayers = get (s, ParamIDs::windPlayers);   windStage = get (s, ParamIDs::windStage);
-    windEnds = get (s, ParamIDs::windEnds); windEndsThin = get (s, ParamIDs::windEndsThin);         windEnsemble = get (s, ParamIDs::windEnsemble);
+    windEnds = get (s, ParamIDs::windEnds); windEndsThin = get (s, ParamIDs::windEndsThin); windChamber = get (s, ParamIDs::windChamber);         windEnsemble = get (s, ParamIDs::windEnsemble);
     hybBreath = get (s, ParamIDs::hybBreath); hybHorn = get (s, ParamIDs::hybHorn); hybBell = get (s, ParamIDs::hybBell); hybBrass = get (s, ParamIDs::hybBrass); hybStart = get (s, ParamIDs::hybStart); hybStartTime = get (s, ParamIDs::hybStartTime); granFrom = get (s, ParamIDs::granFrom);
     for (int i = 0; i < dsp::kOrganStops; ++i) orgStop[(size_t) i] = get (s, ParamIDs::orgStop (i));
     orgSplit = get (s, ParamIDs::orgSplit);
@@ -627,6 +628,7 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     w.stage      = windStage->load();
     w.ends       = windEnds->load();
     w.endsThin   = windEndsThin->load();
+    w.chamber    = windChamber->load();
     out.hybrid.oneBreath = hybBreath->load();
     out.hybrid.horn      = hybHorn->load();
     out.hybrid.bell      = choice (hybBell);

@@ -133,7 +133,7 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
         w.frill = ivalue ("windFrill", 0); w.frills = value ("windFrills", w.frills); w.mute = ivalue ("windMute", 0); w.muteOpen = value ("windMuteOpen", w.muteOpen);
         w.vibrato = value ("windVibrato", w.vibrato); w.vibDelay = value ("windVibDelay", w.vibDelay); w.dynamics = value ("windDynamics", w.dynamics); w.bright = value ("windBright", w.bright);
         w.air = value ("windAir", w.air); w.slur = value ("windSlur", w.slur); w.overlap = value ("windOverlap", 1) > 0.5f; w.breathing = value ("windLungs", w.breathing);
-        w.human = value ("windHuman", w.human); w.intonation = value ("windTuning", w.intonation); w.players = value ("windPlayers", w.players); w.stage = value ("windStage", w.stage); w.ends = value ("windEnds", w.ends); w.endsThin = value ("windEndsThin", w.endsThin);
+        w.human = value ("windHuman", w.human); w.intonation = value ("windTuning", w.intonation); w.players = value ("windPlayers", w.players); w.stage = value ("windStage", w.stage); w.ends = value ("windEnds", w.ends); w.endsThin = value ("windEndsThin", w.endsThin); w.chamber = value ("windChamber", w.chamber);
         auto& o = w.organ;
         for (int i = 0; i < kOrganStops; ++i) o.stops[(size_t) i] = value ("orgStop" + std::to_string (i + 1), o.stops[(size_t) i]);
         o.split = ivalue ("orgSplit", o.split); o.swell = value ("orgSwell", o.swell); o.tremulant = value ("orgTremulant", o.tremulant); o.tremRate = value ("orgTremRate", o.tremRate); o.wind = value ("orgWind", o.wind);
