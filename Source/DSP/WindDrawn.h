@@ -1,0 +1,132 @@
+/*
+  ==============================================================================
+    Vaskikas - WindDrawn.h
+
+    A wind instrument drawn overtone by overtone: up to 32 of them, whose
+    strength follows the key and the loudness as it was measured on recorded
+    players (WindTones.h), each with a slow life of its own, and the breath
+    beside them. Told what to do by a WindPlayer, once in every control block.
+  ==============================================================================
+*/
+#pragma once
+
+#include "DspUtils.h"
+#include "Four.h"
+#include "WindPlayer.h"
+#include "WindTones.h"
+
+namespace vaskikas::dsp
+{
+
+/** What an instrument does besides its average tone. */
+struct WindLife
+{
+    float lowSlow = 0.4f, highSlow = 1.8f;           // dB: how far the first and the tenth overtone wander by themselves
+    float lowFast = 0.25f, highFast = 1.1f;          // the same, quicker than a vibrato
+    float lateDb = 0.0f, lateTime = 0.08f;           // dB: how much the tenth overtone lags at the start, and for how long
+    float follow = 0.8f;                             // dB: how much brighter the tenth gets when the breath stirs by 1 dB
+    float noiseStart = 0.0f;                         // dB: more breath at a start
+    float noise[8] {};                               // dB: the breath in eight bands, against the table
+};
+
+class DrawnWind
+{
+public:
+    static constexpr int kOver = windtone::kOvertones, kBands = 8;
+
+    void prepare (double sampleRate, int block, uint32_t seed) noexcept
+    {
+        sr = (float) sampleRate; size = block; rng.setSeed (seed);
+        for (int i = 0; i < 4; ++i) hiss.setSeed (i, seed * (2u * (uint32_t) i + 3u) + 0x51ED27u);
+        for (auto& w : slow) { w.prepare (sr / (float) block, 0.30f); w.start (rng); }
+        for (auto& w : quick) { w.prepare (sr / (float) block, 0.030f); w.start (rng); }
+        for (int k = 0; k < kOver; ++k) { const float a = 6.2831853f * hash (k); turnC[k] = std::cos (a); turnS[k] = std::sin (a); amp[k] = 0.0f; }
+        static constexpr float centre[kBands] { 180.0f, 370.0f, 740.0f, 1500.0f, 2500.0f, 3700.0f, 5400.0f, 7700.0f };
+        for (int b = 0; b < kBands; ++b)
+        {
+            const float g = std::tan (3.14159265f * std::min (centre[b], 0.45f * sr) / sr), k = 0.65f;
+            fa[b] = 1.0f / (1.0f + g * (g + k)); fg[b] = g; fk[b] = k; s1[b] = s2[b] = 0.0f; hissAmp[b] = 0.0f;
+        }
+        phase = 0.0f;
+    }
+
+    void become (const windtone::Tone& t, const WindLife& l) noexcept { tone = &t; life = l; }
+
+    /** Adds one control block. gain: of the whole, 1 is a middle loudness at an amplitude of 0.1. */
+    void render (const Blow& b, float* out, float gain) noexcept
+    {
+        const float hz = midiNoteToHz (b.midi), dp = hz / sr;
+        const float at = clampf (b.midi - (float) tone->low, 0.0f, (float) (tone->keys - 1)); const int i = std::min ((int) at, tone->keys - 2); const float f = at - (float) i;
+        const std::int8_t* b0 = tone->base + i * kRow; const std::int8_t* s0 = tone->slope + i * kRow;
+        const float x = clampf (b.level, -40.0f, 20.0f) * 0.1f, late = b.tongue > 0.0f ? 0.0f : life.lateDb * std::exp (-std::max (0.0f, b.since) / life.lateTime);
+        const float whole = 0.1f * gain * dbToGain (b.level);
+        for (int g = 0; g < kGroups; ++g) { slowNow[g] = slow[g].next (rng); quickNow[g] = quick[g].next (rng); }
+        // Every overtone's level: the table, the loudness, and its own wandering.
+        alignas (16) float next[kOver];
+        const int count = std::min (kOver, (int) (0.46f / dp));
+        for (int k = 0; k < kOver; ++k)
+        {
+            if (k >= count) { next[k] = 0.0f; continue; }
+            const float base = ((1.0f - f) * (float) b0[k] + f * (float) b0[k + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[k] + f * (float) s0[k + kRow]) * 0.25f;
+            const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
+            const float own = b.lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
+                            + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
+            next[k] = whole * std::exp (0.115129f * (base + slope * x + own - late * high));
+        }
+        // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
+        alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];
+        const float a = 6.2831853f * phase, w = 6.2831853f * (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp);
+        powers (std::cos (a), std::sin (a), c, s); powers (std::cos (w), std::sin (w), wc, ws);
+        for (int k = 0; k < kOver; ++k) { const float t = c[k] * turnC[k] - s[k] * turnS[k]; s[k] = s[k] * turnC[k] + c[k] * turnS[k]; c[k] = t; }
+        const int groups = (std::max (count, before) + 3) / 4; const float per = 1.0f / (float) size;
+        for (int g = 0; g < groups; ++g)
+        {
+            Four co = Four::from (c + 4 * g), si = Four::from (s + 4 * g), am = Four::from (amp + 4 * g); const Four tc = Four::from (wc + 4 * g), ts = Four::from (ws + 4 * g), step = (Four::from (next + 4 * g) - am) * Four (per);
+            for (int n = 0; n < size; ++n)
+            {
+                am = am + step; sum[n] = (g == 0 ? Four (0.0f) : sum[n]) + am * si;
+                const Four t = co * tc - si * ts; si = si * tc + co * ts; co = t;
+            }
+        }
+        for (int k = 0; k < kOver; ++k) amp[k] = next[k];
+        phase += (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp) * (float) size; phase -= std::floor (phase); lastDp = dp; before = count;
+        // The breath: noise in eight bands.
+        alignas (16) float ng[kBands];
+        const float more = life.noiseStart * std::exp (-std::max (0.0f, b.since) / 0.03f);
+        for (int j = 0; j < kBands; ++j)
+        {
+            const float base = ((1.0f - f) * (float) b0[kOver + j] + f * (float) b0[kOver + j + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[kOver + j] + f * (float) s0[kOver + j + kRow]) * 0.25f;
+            ng[j] = whole * std::exp (0.115129f * (base + slope * x + more + life.noise[j])) * 1.9f * std::sqrt (0.05f / fg[j] * 0.2f);
+        }
+        const Four A0 = Four::from (fa), G0 = Four::from (fg), A1 = Four::from (fa + 4), G1 = Four::from (fg + 4), K (fk[0]);
+        Four z1 = Four::from (s1), z2 = Four::from (s2), y1 = Four::from (s1 + 4), y2 = Four::from (s2 + 4), h0 = Four::from (hissAmp), h1 = Four::from (hissAmp + 4);
+        const Four d0 = (Four::from (ng) - h0) * Four (per), d1 = (Four::from (ng + 4) - h1) * Four (per), two (2.0f);
+        for (int n = 0; n < size; ++n)
+        {
+            const Four v = hiss.nextBipolar(); h0 = h0 + d0; h1 = h1 + d1;
+            const Four b0f = A0 * (z1 + G0 * (v - z2)), l0 = z2 + G0 * b0f; z1 = two * b0f - z1; z2 = two * l0 - z2;
+            const Four u = v * Four (1.0f); const Four b1f = A1 * (y1 + G1 * (u - y2)), l1 = y2 + G1 * b1f; y1 = two * b1f - y1; y2 = two * l1 - y2;
+            out[n] += (sum[n] + K * (b0f * h0 + b1f * h1)).sum();
+        }
+        z1.to (s1); z2.to (s2); y1.to (s1 + 4); y2.to (s2 + 4); for (int j = 0; j < kBands; ++j) hissAmp[j] = ng[j];
+    }
+
+private:
+    static constexpr int kRow = windtone::kOvertones + windtone::kNoiseBands, kGroups = 11, kMost = 64;
+    static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 4.1f) * 43758.547f; return 0.18f * (v - std::floor (v)); }
+    /** out k = the first turned k + 1 times. */
+    static void powers (float c1, float s1In, float* c, float* s) noexcept
+    {
+        c[0] = c1; s[0] = s1In;
+        for (int k = 1; k < kOver; ++k) { c[k] = c[k - 1] * c1 - s[k - 1] * s1In; s[k] = s[k - 1] * c1 + c[k - 1] * s1In; }
+    }
+
+    const windtone::Tone* tone = &windtone::clarinet; WindLife life;
+    float sr = 48000.0f; int size = 32, before = 0; Random rng; FourRandom hiss;
+    Wander slow[kGroups + 1], quick[kGroups + 1]; float slowNow[kGroups + 1] {}, quickNow[kGroups + 1] {};
+    float turnC[kOver], turnS[kOver], phase = 0.0f, lastDp = 0.0f;
+    alignas (16) float amp[kOver] {}, fa[kBands], fg[kBands], fk[kBands], s1[kBands], s2[kBands], hissAmp[kBands];
+    Four sum[kMost];
+};
+
+} // namespace vaskikas::dsp

@@ -70,7 +70,7 @@ def judge(A, B, folds=5, seed=0):
     right = np.zeros((2, len(y))); n = min(folds, len(np.unique(A[1])), len(np.unique(B[1])))
     for tr, te in StratifiedGroupKFold(max(2, n), shuffle=True, random_state=seed).split(X, y, g):
         mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-9; Z = (X - mu) / sd
-        for i, c in enumerate((LogisticRegression(C=0.05, class_weight="balanced", max_iter=2000), ExtraTreesClassifier(200, min_samples_leaf=4, class_weight="balanced", random_state=seed))):
+        for i, c in enumerate((LogisticRegression(C=0.05, class_weight="balanced", max_iter=2000), ExtraTreesClassifier(200, min_samples_leaf=4, class_weight="balanced", random_state=seed, n_jobs=1))):
             right[i, te] = c.fit(Z[tr], y[tr]).predict(Z[te]) == y[te]
     return tuple(50 * (r[y == 0].mean() + r[y == 1].mean()) for r in right)
 
