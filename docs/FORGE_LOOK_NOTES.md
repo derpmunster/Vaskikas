@@ -22,6 +22,8 @@ room has to be rendered again.** The players' other tabs have boards of their ow
 screen. The fire (`Hearth` in `SynthPage.cpp`) is worked out while it burns: it leans to where the sound is, stands tall and golden for the players, low
 with the green of burning copper for the synth, and throws sparks for the grains. The pointer of a knob is pale in a dark groove, since its brass can be light or dark.
 
+**Icon and installers.** A brass horn on the same boards, rendered by `tools/look/sign.py`; `tools/make_brand.py` makes all sizes of it and draws the smallest as the flat sign.
+
 **Dark and Light** are for clarity, and `tools/bench/contrast.py` checks them from the code: every word 7 to 1 with all it can stand on, a word that is
 switched off 4.5 to 1, a line that means something 3 to 1. What is on is never told by color alone: a lamp is filled when it is on and hollow when it is
 off. The accent of Light is a dark orange, since gold on paper cannot be seen. Titles are in the plain face; only the synth's name keeps its lettering.
