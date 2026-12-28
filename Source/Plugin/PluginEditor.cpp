@@ -51,8 +51,10 @@ public:
     }
     void paintButton (juce::Graphics& g, bool over, bool down) override
     {
-        const auto font = letters (Size::name, Weight::semibold);
         const float room = (float) getWidth() - 16.0f;
+        // (Set as the synth's own name is. A long name gets smaller letters, never a cut.)
+        auto font = art().isEmpty() ? letters (Size::name, Weight::semibold) : nameLetters (27.0f);
+        if (const float wide = widthOf (name, font); art().isNotEmpty() && wide > room) font = nameLetters (27.0f * room / wide);
         if (over || down) { g.setColour (Colours::raised); g.fillRect (0.0f, 0.0f, juce::jmin (room, juce::jmax (widthOf (name, font), widthOf (tags, letters (Size::small)))) + 16.0f, (float) getHeight()); }
         print (g, name, 8.0f, 37.0f, font, Colours::print, Align::left, room);
         print (g, tags, 9.0f, 58.0f, letters (Size::small), over ? Colours::print : Colours::soft, Align::left, room);

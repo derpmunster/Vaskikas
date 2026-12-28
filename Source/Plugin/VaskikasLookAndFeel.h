@@ -346,13 +346,18 @@ inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
     g.fillPath (p);
 }
 
+/** The face of the name, for the few words that are written as it is. */
+inline juce::Font nameLetters (float height)
+{
+    static const auto face = [] { juce::MemoryBlock b; juce::File (art()).getChildFile ("name.ttf").loadFileAsData (b); return juce::Typeface::createSystemTypefaceFor (b.getData(), b.getSize()); }();
+    return juce::Font (juce::FontOptions (face).withPointHeight (height));
+}
 /** The name, 182 units wide and 39 high at scale 1, standing on its baseline. */
 inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale)
 {
     if (art().isNotEmpty())
     {
-        static const auto face = [] { juce::MemoryBlock b; juce::File (art()).getChildFile ("name.ttf").loadFileAsData (b); return juce::Typeface::createSystemTypefaceFor (b.getData(), b.getSize()); }();
-        juce::GlyphArrangement line; line.addLineOfText (juce::Font (juce::FontOptions (face).withPointHeight (40.0f)), "Vaskikas", 0.0f, 0.0f);
+        juce::GlyphArrangement line; line.addLineOfText (nameLetters (40.0f), "Vaskikas", 0.0f, 0.0f);
         juce::Path p; line.createPath (p);
         p.applyTransform (juce::AffineTransform::scale (scale * std::min (184.0f / p.getBounds().getWidth(), 38.0f / p.getBounds().getHeight())).translated (baselineLeft));
         g.setColour (juce::Colours::black.withAlpha (0.55f)); g.fillPath (p, juce::AffineTransform::translation (0.0f, 1.6f));
