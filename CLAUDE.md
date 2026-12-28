@@ -23,7 +23,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 - With the synth side at nothing, the acoustic sound has no trace of it.
 - The FL SDK headers are Image-Line's: fetched by `cmake/FetchFLSDK.cmake`, never committed.
 - Only MIT / BSD / JUCE-licence-compatible code (fonts: SIL OFL). Keep LICENSE.txt's third-party list current.
-- Look (`docs/FORGE_LOOK_NOTES.md`): a forge for copper, bronze and brass, one typeface in four sizes. Heat (glow, orange to yellow) only for what is on or sounding, patina green for what is picked. No color or letter size outside `VaskikasLookAndFeel.h`.
+- Look (`docs/FORGE_LOOK_NOTES.md`): three of them, picked in the header: Scene (a brassworks at night, rendered rooms in `Resources/Look`), Dark and Light (flat, checked by `tools/bench/contrast.py`). No color or letter size outside `VaskikasLookAndFeel.h`. Knobs are part of the rooms' pictures: move a control, and `tools/look/hall.py` has to render its room again.
 - Text that anybody reads is in US English.
 - The repository is public: no secrets or personal details. Recordings are measured, never committed.
 - Every build the owner gets has Windows, Mac and the standalone app, and an installer for both systems. Nothing is released without the owner's yes.

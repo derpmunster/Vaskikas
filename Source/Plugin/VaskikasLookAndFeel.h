@@ -149,7 +149,7 @@ class Rooms
 {
 public:
     enum Which { synth = 0, fx, runs, presets, bareBoards, blendBoards, windBoards, count };       // the boards: behind the other tabs of the players
-    static constexpr juce::Rectangle<int> boards { 24, 156, 432, 320 };                             // where they lie on the Synth page
+    inline static const juce::Rectangle<int> boards { 24, 156, 432, 320 };                           // where they lie on the Synth page
 
     /** Draws one, so that its left upper corner is that of the design, or of the boards. Drawing it is copying, but for the first time at a size. */
     void draw (juce::Graphics& g, int which)

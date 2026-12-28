@@ -50,6 +50,12 @@ Third-party components
     SIL Open Font License 1.1: Copyright 2017 The Barlow Project Authors
     (https://github.com/jpt/barlow). The license text is in
     Resources/Fonts/OFL-Barlow.txt and is reproduced at the end of this file.
+  * The fonts Uncial Antiqua (Copyright (c) 2011 by Brian J. Bonislawsky DBA
+    Astigmatic (AOETI), with Reserved Font Names "Uncial Antiqua") and Almendra
+    (Copyright (c) 2011-2012, Ana Sanfelippo, with Reserved Font Name
+    'Almendra'), embedded in the plugin unchanged under the same license (its text
+    is at the end of this file; also Resources/Fonts/OFL-UncialAntiqua.txt and
+    OFL-Almendra.txt).
 
 TapparSAW - MIT License
 -----------------------

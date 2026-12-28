@@ -1,47 +1,44 @@
-# The look of the window: a forge
+# The look of the window: a brassworks at night, and two plain looks
 
-The layout, the letters and the controls are those of Jousimies 0.6.0, made to look as if a graphic designer
-and an interface designer had made it. The surfaces are Vaskikas' own. The owner, 28 Dec 2026: "Let's make the
-Vaskikas look and feel more reminiscient of a copper/bronze/brass forgeworks". Before that it was a flat navy panel.
+The layout and the controls are those of Jousimies 0.6.0. The surfaces are Vaskikas' own. The owner, 28 Dec 2026: "I want classic
+brassworks scenes to inspire the look", picked from three moods as "Night shift", with "Make the large knobs background a matte, darker
+brass to improve clarity", and then: "let's include dark and light mode variations for the look, that focus on accessibility and clarity".
 
-## The idea
+## The three looks
 
-Vaski is an old Finnish word for copper, bronze and brass, and the window is a place where they are worked.
-The panel is hammered bronze, the header a plate of copper, the knobs are turned brass, graphs and lists are
-sunk into soot. What is on, or sounding, is metal out of the fire. A musician who opens it should still find
-the preset, the instrument and the main knobs within three seconds.
+`Look` in the header, right of Keyboard. The choice is one for the computer (`Documents/Vaskikas/Look.txt`, class `Looks`): it is in no
+preset, no project and no parameter, and all windows change at once. A window that hears of another look builds itself anew (`VaskikasEditor::build`),
+so no part needs to know how to change its colors.
+
+| Look | What it is |
+|---|---|
+| Scene | Vaski is an old Finnish word for copper, bronze and brass, and the window is a place where they are worked, at night: a hearth, a bench of old oak, slates in frames, plates of matte brass, knobs that are cast. A rendered picture for each page. |
+| Dark | Flat umber. No pictures, no fire: only what is read or turned. |
+| Light | The same on paper. |
+
+**Scene.** The rooms are rendered with Blender (`tools/look/hall.py`, all shapes and materials are made there, nothing is taken from anywhere) at twice
+the size of the design, and lie in `Resources/Look`. Knobs, frames and the hearth are in the picture where the pages have them: **move a control, and its
+room has to be rendered again.** The players' other tabs have boards of their own (`Rooms::boards`). `Rooms` scales a picture once for the size of the
+screen. The fire (`Hearth` in `SynthPage.cpp`) is worked out while it burns: it leans to where the sound is, stands tall and golden for the players, low
+with the green of burning copper for the synth, and throws sparks for the grains. The pointer of a knob is pale in a dark groove, since its brass can be light or dark.
+
+**Dark and Light** are for clarity, and `tools/bench/contrast.py` checks them from the code: every word 7 to 1 with all it can stand on, a word that is
+switched off 4.5 to 1, a line that means something 3 to 1. What is on is never told by color alone: a lamp is filled when it is on and hollow when it is
+off. The accent of Light is a dark orange, since gold on paper cannot be seen. Titles are in the plain face; only the synth's name keeps its lettering.
 
 ## The rules
 
-They are written down in `Source/Plugin/VaskikasLookAndFeel.h`, each color, letter size and distance
-under the name of the job it does. No other file has a color or a letter size of its own.
+They are written down in `Source/Plugin/VaskikasLookAndFeel.h`, each color, letter size and distance under the name of the job it does
+(`Palette`, three rows of it). No other file has a color or a letter size of its own.
 
-| Color | Job |
-|---|---|
-| bronze #2d1f18 | the panel, hammered (`Metal::hammer`), with a breath of patina here and there |
-| copper #713b23 | the plate of the header |
-| brass #d79a5a | the faces of the knobs (`Metal::turned`), the lines over sections, the name |
-| soot #150e0b | under graphs, lists and choices (`sunk`: shade above, light below) |
-| patina #245a50 | what is shown or picked, and what the mouse points at |
-| cream #f8ecdb | everything printed |
-| pale brass #d8bd9e | values and second words |
-| heat, #b8330f to #ff7d1f to #ffbc42 to #ffedb5 | **only** what is on, or sounding: lamps, meters, the fire in the pad, under curves |
-| red #f0341f | **only** what calls for care: too loud, delete, panic, close |
-
-- **Surfaces.** The sheet and the knobs are worked out once, when the first window opens, and kept as
-  pictures: the sheet at the size it has on the screen, so that drawing it is copying. The marks of the hammer
-  lie low (15 % of the panel's own light) so that small words stand clear on them.
-- **The hearth.** The fire in the pad is where the sound is, and follows it when modulation moves it.
-- **Letters.** One typeface, Barlow Semi Condensed, in three weights and four sizes: 15 for values, second
-  words and the small knobs, 17 for names, lists and buttons, 22 for titles, 40 for the preset. Sentence
-  case, whole words, figures of equal width. The name Vaskikas is drawn, not set.
+- **Letters.** Barlow Semi Condensed in three weights and four sizes: 15 for values, second words and the small knobs, 17 for names, lists and
+  buttons, 22 for titles, 40 for the preset. The name Vaskikas is in Uncial Antiqua. In the Scene the preset's name is too, and titles are in Almendra.
+  Sentence case, whole words, figures of equal width.
 - **Places.** Margins and gaps of 40, columns of 80, the rest on multiples of 8 or 4. A section is a
-  brass line and a title; nothing has a frame around it. What belongs together stands together, and the
-  space between does the work a box would.
+  line and a title in Dark and Light, and a drawer, a plate or a slate in the Scene.
 - **Three ranks.** Eight large knobs for what is turned while playing; small knobs for the parts of the
   instrument; a value over a line for what is set once.
-- **Heat is a signal.** The metal of the panel is brown and dull, so the lamps that are on, and the notes
-  that sound, are what the eye finds.
+- **Heat is a signal.** Beside the hearth, only what is on or sounds glows.
 - **Every state is real.** A lamp stands for a parameter, a meter for a level, a moving line for
   something that plays. What has no effect at the moment is dimmed.
 - **Everything answers.** What can be clicked brightens under the mouse and is at least 24 units high.
@@ -52,16 +49,14 @@ under the name of the job it does. No other file has a color or a letter size of
 
 ## What it never does
 
-Frames round everything, cards within cards, one corner radius for all. Rivets, screws, cogs, pipes and
-sparks as ornament: the metal is in the surfaces, not in pictures of machines. Heat on anything that is
-neither on nor sounding. Small spaced capitals over sections, "steampunk" lettering, icons for their own sake.
-Sentences that explain the obvious. Lamps without a state behind them, movement without a sound.
+Pictures made by a machine that draws from words, or taken from stock. Letters nobody can read. Heat on a control that is neither on nor
+sounding. Icons for their own sake. Sentences that explain the obvious. Lamps without a state behind them, movement without a sound (but for the fire).
 
 ## Where things are
 
 | File | What it draws |
 |---|---|
-| `VaskikasLookAndFeel.h` | The rules, the lamp, the arrows, the name, the horn, the metal; JUCE's own menus, lists, dialogs, tool tips and the title bar of the standalone app. |
+| `VaskikasLookAndFeel.h` | The palettes, the rules, the lamp, the arrows, the name, the horn, the rooms; JUCE's own menus, lists, dialogs, tool tips and the title bar of the standalone app. |
 | `Widgets.h`, `.cpp` | The controls every page is made of: knobs, values, choices, lamps, words that are buttons, lists, text fields, and `Page`, which places them. |
 | `PluginEditor` | The header, the four pages, About, the computer keyboard, the scaling. |
 | `SynthPage`, `InstrumentPanel`, `EnvelopeEditor` | The Synth page. |
@@ -77,7 +72,7 @@ notes and takes pictures of it, menus and tool tips included.
 ```sh
 Xvfb :97 -screen 0 2000x1100x24 &
 python3 tools/bench/build_window.py build/window
-DISPLAY=:97 build/window preset "Concert Horn" on 57 0.8 wait 800 shot synth.png 2
+DISPLAY=:97 build/window look Light preset "Concert Horn" on 57 0.8 wait 800 shot synth.png 2
 DISPLAY=:97 build/window click 1355 36 size 1104 wait 300 shot bowshots-60.png 1
 ```
 
@@ -86,8 +81,7 @@ colour out of it. The preset, the instrument and the main knobs must still be th
 
 ## What was checked
 
-All four pages, the keyboard and dimmed parts in pictures; the MIDI test and the FL host test. Drawing takes
-0.6 % of a core of a slow server on the Synth page with a note held (`load` of `window.cpp`).
+@CHECKED@
 
 ## The one set of colours that is not the panel's own
 

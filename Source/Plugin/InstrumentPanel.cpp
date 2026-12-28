@@ -169,7 +169,10 @@ InstrumentPanel::InstrumentPanel (VaskikasProcessor& p) : state (p.getState())
 void InstrumentPanel::paint (juce::Graphics& g)
 {
     if (Looks::scenic() && ! leaf[tone]->isVisible() && g.clipRegionIntersects (Rooms::boards))
+    {
         rooms->draw (g, leaf[blend]->isVisible() ? Rooms::blendBoards : leaf[wind]->isVisible() ? Rooms::windBoards : Rooms::bareBoards);
+        if (leaf[stops]->isVisible()) { g.setColour (Colours::well.withAlpha (0.5f)); g.fillRect (Rooms::boards.reduced (4, 0)); }      // (many small words: on darker wood)
+    }
     Page::paint (g);
 }
 
