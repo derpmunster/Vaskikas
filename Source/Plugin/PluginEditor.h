@@ -48,6 +48,7 @@ private:
     {
         Canvas()                                 { setComponentID (kCanvasID); setOpaque (true); }
         void paint (juce::Graphics&) override;
+        juce::SharedResourcePointer<Metal> metal;
     };
     class PresetTitle;
     class OutputMeter;

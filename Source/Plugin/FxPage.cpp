@@ -160,7 +160,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         const auto r = getLocalBounds().toFloat();
-        g.fillAll (Colours::well);
+        sunk (g, getLocalBounds().toFloat());
         g.setColour (Colours::grid);
         g.fillRect (0.0f, r.getCentreY() - 0.5f, r.getWidth(), 1.0f);
         g.fillRect (r.getCentreX() - 0.5f, 0.0f, 1.0f, r.getHeight());
@@ -288,7 +288,7 @@ public:
     {
         const float w = (float) getWidth(), h = (float) getHeight();
         const auto small = letters (Size::small);
-        g.fillAll (Colours::well);
+        sunk (g, getLocalBounds().toFloat());
 
         juce::Path sound;                                      // the spectrum
         sound.startNewSubPath (0.0f, h);
@@ -296,7 +296,7 @@ public:
             sound.lineTo (((float) c + 0.5f) / kCols * w, h - (smooth[(size_t) c] - kFloor) / -kFloor * h * 0.9f);
         sound.lineTo (w, h);
         sound.closeSubPath();
-        g.setColour (Colours::area);
+        g.setGradientFill (heatUnder (h * 0.1f, h));
         g.fillPath (sound);
 
         for (const float hz : { 50.0f, 100.0f, 200.0f, 500.0f, 1000.0f, 2000.0f, 5000.0f, 10000.0f })
@@ -524,7 +524,7 @@ public:
             g.setColour (Colours::line);
             g.fillRect (x, 8.0f, w, 6.0f);
             g.fillRect (x, 32.0f, w, 1.5f);
-            g.setColour (Colours::gold);
+            g.setGradientFill (heat ({ x, 0.0f }, { x + w, 0.0f }));
             g.fillRect (x, 8.0f, w * (level[k] + 60.0f) / 60.0f, 6.0f);
             g.setColour (Colours::soft);
             g.fillRect (middle - 0.75f, 28.0f, 1.5f, 10.0f);

@@ -6,23 +6,26 @@
     and distance is named here by the job it does, and nothing in the window sets
     one of its own.
 
-    The idea is a printed front panel, like those of the string machines of the
-    1970s: one flat sheet of navy with white print on it. Nothing imitates metal,
-    wood, screws or light: no gradients, shadows, glow or rounded frames.
+    The idea is a forge for copper, bronze and brass: vaski is an old Finnish word
+    for them. The window is a sheet of bronze that was hammered by hand, and it
+    keeps still: marks and sheen lie low enough that every word stands clear.
 
-      navy    the panel. A darker one lies under graphs, lists and choices, a
-              lighter one under what is shown or picked
-      white   everything that is printed: words, scales, pointers, curves
-      gold    only what is on, or sounding at this moment
+      bronze  the panel, hammered. The header is a plate of copper
+      soot    under graphs, lists and choices: sunk into the sheet
+      brass   what is turned by hand: the faces of the knobs, the name
+      cream   everything that is printed: words, scales, curves
+      patina  the green of old copper: what is shown or picked, or pointed at
+      heat    only what is on, or sounding at this moment: metal out of the fire,
+              dark red when it is faint, orange, then yellow
       red     only what calls for care: too loud, delete, panic
+
+    The surfaces (Metal) are worked out once, when the first window opens, and are
+    pictures from then on: they cost nothing while the synth plays.
 
     One more set of colours is not the panel's own: the sixteen note colours of
     FL Studio's piano roll (Colours::note). They appear only as the small swatches
     of the legend that says how the players play each colour, so that it can be
     read against the piano roll at a glance.
-
-    The colours are inspired by those of the Liiga team Jukurit. Only the colours:
-    no team artwork is used anywhere.
 
     Letters: Barlow Semi Condensed (SIL Open Font License 1.1, Resources/Fonts/
     OFL-Barlow.txt), embedded so the window looks the same on every computer, in
@@ -33,6 +36,7 @@
 #pragma once
 
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <map>
 #include "BinaryData.h"
 
 namespace vaskikas
@@ -41,21 +45,29 @@ namespace vaskikas
 namespace Colours
 {
     // The sheet
-    inline const juce::Colour panel   { 0xff003471 };   // the front panel
-    inline const juce::Colour well    { 0xff002453 };   // under graphs, lists and choices
-    inline const juce::Colour stripe  { 0xff002d63 };   // every other row of a table
-    inline const juce::Colour raised  { 0xff1c5298 };   // what is shown or picked, and what the mouse points at
-    inline const juce::Colour disc    { 0xff001d44 };   // the face of a knob
+    inline const juce::Colour panel   { 0xff2d1f18 };   // the front panel, where it is flat
+    inline const juce::Colour well    { 0xff150e0b };   // under graphs, lists and choices
+    inline const juce::Colour stripe  { 0xff241812 };   // every other row of a table
+    inline const juce::Colour raised  { 0xff245a50 };   // what is shown or picked, and what the mouse points at
+    inline const juce::Colour disc    { 0xff1d130e };   // the black keys
     // The print
-    inline const juce::Colour print   { 0xffffffff };   // names, pointers, curves
-    inline const juce::Colour soft    { 0xffc3d2e8 };   // values and second words
-    inline const juce::Colour line    { 0xff5b85b7 };   // hairlines
-    inline const juce::Colour grid    { 0xff0f3f78 };   // the lines of a graph
-    inline const juce::Colour area    { 0xff0b3f80 };   // under a curve
-    inline const juce::Colour bar     { 0xff2a5fa3 };   // bars that can be dragged
+    inline const juce::Colour print   { 0xfff8ecdb };   // names, curves
+    inline const juce::Colour soft    { 0xffd8bd9e };   // values and second words
+    inline const juce::Colour line    { 0xff94694a };   // hairlines
+    inline const juce::Colour grid    { 0xff33231a };   // the lines of a graph
+    inline const juce::Colour area    { 0xff5a2c14 };   // under a curve
+    inline const juce::Colour bar     { 0xff8a5330 };   // bars that can be dragged
     // The signals
-    inline const juce::Colour gold    { 0xffffd400 };   // on, or sounding now
-    inline const juce::Colour red     { 0xffed1d24 };   // careful
+    inline const juce::Colour gold    { 0xffffbc42 };   // on, or sounding now
+    inline const juce::Colour red     { 0xfff0341f };   // careful
+
+    // The metal
+    inline const juce::Colour copper  { 0xff713b23 };   // the plate of the header
+    inline const juce::Colour brass   { 0xffd79a5a };   // the face of a knob, in the middle of its sheen
+    inline const juce::Colour groove  { 0xff1a0e08 };   // what is cut into metal: the pointer of a knob
+    inline const juce::Colour ember   { 0xffb8330f };   // the faint end of the heat
+    inline const juce::Colour glow    { 0xffff7d1f };   // its middle
+    inline const juce::Colour white   { 0xffffedb5 };   // its hottest
 
     /** The note colors of FL Studio's piano roll, first to sixteenth, for the swatches of a legend. FL Studio hands no table
         of them to a plugin, and its user can change them (they are kept with its theme), so these are a likeness of the ones
@@ -76,6 +88,139 @@ namespace Grid
     inline constexpr int header = 72;                   // height of the header
     inline constexpr int field = 26, named = 44;        // a choice, and one with its name above it
     inline constexpr float hair = 1.5f;                 // the lines that are printed
+}
+
+//==============================================================================
+/** The surfaces: the hammered sheet and the turned faces of the knobs. Worked out once and shared while any window is open. */
+class Metal
+{
+public:
+    static constexpr int width = 1840, height = 1040;
+
+    /** The sheet at the size it has on the screen, so that drawing it is copying. */
+    const juce::Image& sheetFor (float scale)
+    {
+        const int w = juce::roundToInt ((float) width * scale), h = juce::roundToInt ((float) height * scale);
+        if (w == width && h == height) return sheet;
+        if (scaled.getWidth() != w) scaled = sheet.rescaled (w, h, juce::Graphics::highResamplingQuality);
+        return scaled;
+    }
+
+    /** The face of a knob, turned on a lathe: rings, and the sheen that stands still while the pointer moves. */
+    const juce::Image& faceFor (float radius, bool lit)
+    {
+        auto& face = faces[{ juce::roundToInt (radius * 4.0f), lit }];
+        if (face.isNull()) face = turned (radius, lit);
+        return face;
+    }
+
+    Metal() : sheet (juce::Image::RGB, width, height, false) { hammer(); }
+
+private:
+    static float noise (int x, int y, juce::uint32 seed = 0) noexcept                   // 0 to 1, the same every time
+    {
+        auto h = (juce::uint32) x * 374761393u + (juce::uint32) y * 668265263u + seed * 2246822519u;
+        h = (h ^ (h >> 13)) * 1274126177u;
+        return (float) ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
+    }
+    static float cloud (float x, float y, juce::uint32 seed) noexcept
+    {
+        const int i = (int) std::floor (x), j = (int) std::floor (y);
+        float u = x - (float) i, v = y - (float) j;
+        u = u * u * (3.0f - 2.0f * u); v = v * v * (3.0f - 2.0f * v);
+        return (noise (i, j, seed) * (1.0f - u) + noise (i + 1, j, seed) * u) * (1.0f - v) + (noise (i, j + 1, seed) * (1.0f - u) + noise (i + 1, j + 1, seed) * u) * v;
+    }
+    static juce::uint8 byte (float v) noexcept { return (juce::uint8) juce::jlimit (0.0f, 255.0f, v); }
+
+    /** Every blow of the hammer leaves a shallow bowl; where two meet there is an edge. The light comes from above, a little from the left. */
+    void hammer()
+    {
+        constexpr float cell = 36.0f;
+        const juce::Image::BitmapData out (sheet, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < height; ++y)
+        {
+            const bool plate = y < Grid::header;
+            const auto base = plate ? Colours::copper : Colours::panel;
+            const float r = (float) base.getRed(), g = (float) base.getGreen(), b = (float) base.getBlue(), depth = plate ? 0.17f : 0.15f;
+            const float edge = plate ? 0.10f * std::exp (-(float) y / 3.0f) - 0.22f * std::exp (-(float) (Grid::header - y) / 5.0f) : -0.55f * std::exp (-(float) (y - Grid::header) / 5.0f);
+            for (int x = 0; x < width; ++x)
+            {
+                const int i = (int) ((float) x / cell), j = (int) ((float) y / cell);
+                float far[9], bowls[9], nearest = 1.0e9f;
+                for (int k = 0; k < 9; ++k)
+                {
+                    const int ci = i + k % 3 - 1, cj = j + k / 3 - 1;
+                    const float ex = (float) x - ((float) ci + 0.1f + 0.8f * noise (ci, cj, 1)) * cell, ey = (float) y - ((float) cj + 0.1f + 0.8f * noise (ci, cj, 2)) * cell;
+                    far[k] = std::sqrt (ex * ex + ey * ey); nearest = std::min (nearest, far[k]);
+                    bowls[k] = 1.25f * (ex * 0.45f + ey * 0.9f) / cell + 0.16f * (noise (ci, cj, 3) - 0.5f);      // the far side of a bowl catches the light, and none is like the one beside it
+                }
+                float bowl = 0.0f, sum = 0.0f;                                           // the edge between two is worn round
+                for (int k = 0; k < 9; ++k)
+                    if (const float beyond = (far[k] - nearest) * (1.0f / 7.0f); beyond < 1.0f) { const float w = (1.0f - beyond) * (1.0f - beyond); bowl += w * bowls[k]; sum += w; }
+                bowl /= sum;
+                const float shade = 1.0f + depth * bowl + 0.045f * (noise (x, y, 4) - 0.5f) + 0.05f * (noise (x / 7, y, 6) - 0.5f) + edge;
+                const float patina = juce::jmax (0.0f, cloud ((float) x / 260.0f, (float) y / 170.0f, 7) - 0.52f) * (plate ? 0.0f : 0.5f);
+                const float warm = 0.9f + 0.22f * cloud ((float) x / 410.0f, (float) y / 300.0f, 8);
+                out.setPixelColour (x, y, juce::Colour (byte (r * shade * warm * (1.0f - patina)), byte (g * shade * warm * (1.0f + 0.5f * patina)), byte (b * shade * warm * (1.0f + 0.7f * patina))));
+            }
+        }
+    }
+
+    static juce::Image turned (float radius, bool lit)
+    {
+        constexpr float fine = 3.0f;                                                    // (three points a unit: sharp on every screen)
+        const float full = radius + 3.0f;
+        const int size = (int) std::ceil (full * 2.0f * fine);
+        juce::Image image (juce::Image::ARGB, size, size, true);
+        const juce::Image::BitmapData out (image, juce::Image::BitmapData::writeOnly);
+        const float r0 = (float) Colours::brass.getRed(), g0 = (float) Colours::brass.getGreen(), b0 = (float) Colours::brass.getBlue();
+        for (int y = 0; y < size; ++y)
+            for (int x = 0; x < size; ++x)
+            {
+                const float dx = ((float) x + 0.5f) / fine - full, dy = ((float) y + 0.5f) / fine - full, d = std::sqrt (dx * dx + dy * dy);
+                const float shadow = 0.6f * juce::jlimit (0.0f, 1.0f, (radius + 2.6f - std::sqrt (dx * dx + (dy - 1.6f) * (dy - 1.6f))) / 3.0f);
+                const float cover = juce::jlimit (0.0f, 1.0f, (radius - d) * fine + 0.5f);
+                if (cover <= 0.0f && shadow <= 0.0f) continue;
+                const float a = std::atan2 (dy, dx), rim = juce::jmax (1.8f, radius * 0.09f);
+                float v = 0.70f + 0.20f * std::cos (2.0f * (a + 2.2f)) + 0.09f * std::cos (4.0f * a + 1.1f) + 0.05f * (noise ((int) (d * 2.4f), 1, 9) - 0.5f);
+                if (d > radius - rim) v = 0.62f - 0.42f * (dy * 0.9f + dx * 0.45f) / juce::jmax (1.0f, d);      // the bevel round it
+                else if (d > radius - rim - 0.9f) v *= 0.6f;
+                if (lit) v = v * 1.12f + 0.06f;
+                const float alpha = cover + shadow * (1.0f - cover), k = cover / juce::jmax (0.001f, alpha), cool = juce::jmax (0.0f, v - 0.85f) * 90.0f;
+                out.setPixelColour (x, y, juce::Colour (byte (r0 * v * k * 1.06f), byte ((g0 * v + cool * 0.4f) * k), byte ((b0 * v + cool * 0.7f) * k), alpha));
+            }
+        return image;
+    }
+
+    juce::Image sheet, scaled;
+    std::map<std::pair<int, bool>, juce::Image> faces;
+};
+
+/** A place sunk into the sheet: soot, with its upper edge in the shade and its lower edge in the light. */
+inline void sunk (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour = Colours::well)
+{
+    g.setColour (colour);
+    g.fillRect (r);
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillRect (r.withHeight (2.0f));
+    g.setColour (Colours::line.withAlpha (0.45f));
+    g.fillRect (r.withTop (r.getBottom() - 1.0f));
+}
+
+/** Metal out of the fire, from its faint end to its hottest. */
+inline juce::ColourGradient heat (juce::Point<float> faint, juce::Point<float> hottest, float alpha = 1.0f)
+{
+    juce::ColourGradient c (Colours::ember.withAlpha (alpha), faint, Colours::white.withAlpha (alpha), hottest, false);
+    c.addColour (0.5, Colours::glow.withAlpha (alpha));
+    c.addColour (0.8, Colours::gold.withAlpha (alpha));
+    return c;
+}
+/** The same under a curve: hot along the top, gone at the bottom. */
+inline juce::ColourGradient heatUnder (float top, float bottom)
+{
+    juce::ColourGradient c (Colours::glow.withAlpha (0.62f), 0.0f, top, Colours::area.withAlpha (0.10f), 0.0f, bottom, false);
+    c.addColour (0.45, Colours::ember.withAlpha (0.42f));
+    return c;
 }
 
 enum class Size   { small = 0, body, title, name };     // 15, 17, 22 and 40 units
@@ -152,11 +297,18 @@ inline void chevron (juce::Graphics& g, juce::Point<float> at, float half, Towar
     g.strokePath (p, juce::PathStrokeType (thickness), juce::AffineTransform::rotation (turn * juce::MathConstants<float>::twoPi).translated (at));
 }
 
-/** The lamp of a switch: filled gold when it is on, an empty ring when it is off. */
+/** The lamp of a switch: hot when it is on, an empty ring when it is off. */
 inline void lamp (juce::Graphics& g, juce::Point<float> at, bool on, bool pointedAt, float radius = 7.0f)
 {
     const auto r = juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre (at);
-    if (on) { g.setColour (Colours::gold); g.fillEllipse (r); return; }
+    if (on)                                                    // a drop of hot metal
+    {
+        juce::ColourGradient drop (Colours::white, at, Colours::glow, at.translated (radius, 0.0f), true);
+        drop.addColour (0.55, Colours::gold);
+        g.setGradientFill (drop);
+        g.fillEllipse (r);
+        return;
+    }
     g.setColour (pointedAt ? Colours::print : Colours::soft);
     g.drawEllipse (r.reduced (0.9f), 1.8f);
 }
@@ -181,7 +333,7 @@ inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
 }
 
 /** The name, 182 units wide and 39 high at scale 1, standing on its baseline. */
-inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale, juce::Colour colour)
+inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale)
 {
     static const juce::Path name = []
     {
@@ -224,8 +376,13 @@ inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float 
         outline.applyTransform (juce::AffineTransform::translation (2.2f, 0.0f));
         return outline;
     }();
-    g.setColour (colour);
-    g.fillPath (name, juce::AffineTransform::scale (scale).translated (baselineLeft));
+    const auto place = juce::AffineTransform::scale (scale).translated (baselineLeft);
+    g.setColour (juce::Colours::black.withAlpha (0.5f));                                                                                         // cast, and set on the plate
+    g.fillPath (name, place.translated (0.0f, 1.8f * scale));
+    juce::ColourGradient cast (Colours::white, 0.0f, baselineLeft.y - 38.0f * scale, Colours::brass, 0.0f, baselineLeft.y, false);
+    cast.addColour (0.55, Colours::gold.interpolatedWith (Colours::white, 0.45f));
+    g.setGradientFill (cast);
+    g.fillPath (name, place);
 }
 
 //==============================================================================
@@ -293,9 +450,10 @@ public:
     void drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox& box) override
     {
         const bool lit = box.isEnabled() && (box.isMouseOver (true) || box.isPopupActive());
-        g.setColour (lit ? Colours::raised : box.findColour (juce::ComboBox::backgroundColourId));
-        g.fillRect (0, 0, width, height);
         const bool inTable = isBare (box);
+        const auto place = juce::Rectangle<int> (width, height).toFloat();
+        if (! inTable) sunk (g, place, lit ? Colours::raised : Colours::well);
+        else if (lit) { g.setColour (Colours::raised); g.fillRect (place); }
         if (lit || ! inTable)
             chevron (g, { (float) width - (inTable ? 10.0f : 14.0f), (float) height * 0.5f }, inTable ? 4.0f : 5.0f, Towards::down, lit ? Colours::print : Colours::soft);
     }
@@ -378,7 +536,7 @@ public:
     }
 
     //==============================================================================
-    /** Tool tips are paper labels: navy on white. */
+    /** Tool tips are paper labels: dark on cream. */
     juce::Rectangle<int> getTooltipBounds (const juce::String& tip, juce::Point<int> at, juce::Rectangle<int> parentArea) override
     {
         const auto layout = tipLayout (tip);

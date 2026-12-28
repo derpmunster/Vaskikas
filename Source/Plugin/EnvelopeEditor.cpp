@@ -82,7 +82,7 @@ public:
     //==============================================================================
     void paint (juce::Graphics& g) override
     {
-        g.fillAll (Colours::well);
+        sunk (g, getLocalBounds().toFloat());
         const auto small = letters (Size::small);
         if (shown < 0)
         {
@@ -116,7 +116,7 @@ public:
         under.lineTo (L.xR, plot.getBottom());
         under.lineTo (L.x0, plot.getBottom());
         under.closeSubPath();
-        g.setColour (Colours::area);
+        g.setGradientFill (heatUnder (plot.getY(), plot.getBottom()));
         g.fillPath (under);
         g.setColour (Colours::print);
         g.strokePath (curve, juce::PathStrokeType (2.2f));

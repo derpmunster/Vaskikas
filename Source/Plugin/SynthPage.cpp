@@ -37,9 +37,15 @@ void XYPad::tick (float addedX, float addedY)
 void XYPad::paint (juce::Graphics& g)
 {
     const auto r = field();
-    g.setColour (Colours::well);
-    g.fillRect (r);
+    sunk (g, r);
     drawSign (g, juce::Rectangle<float> (240.0f, 240.0f).withCentre (r.getCentre()), Colours::panel);
+    const auto at = [&] (float x, float y) { return juce::Point<float> (r.getX() + juce::jlimit (0.0f, 1.0f, x) * r.getWidth(), r.getBottom() - juce::jlimit (0.0f, 1.0f, y) * r.getHeight()); };
+    const auto inside = [&] (juce::Point<float> p) { return r.reduced (11.0f).getConstrainedPoint (p); };
+    const auto set = inside (at (px.getValue(), py.getValue())), now = inside (at (px.getValue() + addX, py.getValue() + addY));
+    juce::ColourGradient hearth (Colours::glow.withAlpha (0.62f), now, Colours::ember.withAlpha (0.0f), now.translated (210.0f, 0.0f), true);     // the fire is where the sound is
+    hearth.addColour (0.35, Colours::ember.withAlpha (0.40f));
+    g.setGradientFill (hearth);
+    g.fillRect (r);
     g.setColour (isMouseOver() ? Colours::soft : Colours::line);
     g.fillRect (r.getCentreX() - 0.6f, r.getY(), 1.2f, r.getHeight());
     g.fillRect (r.getX(), r.getCentreY() - 0.6f, r.getWidth(), 1.2f);
@@ -53,11 +59,7 @@ void XYPad::paint (juce::Graphics& g)
     print (g, "Granular", r.getRight() - 10.0f, r.getCentreY() - 8.0f, side, Colours::print, Align::right);
 
     // The ring is where the pad is set, the gold point where the sound is now.
-    const auto at = [&] (float x, float y) { return juce::Point<float> (r.getX() + juce::jlimit (0.0f, 1.0f, x) * r.getWidth(), r.getBottom() - juce::jlimit (0.0f, 1.0f, y) * r.getHeight()); };
-    const auto inside = [&] (juce::Point<float> p) { return r.reduced (11.0f).getConstrainedPoint (p); };
-    const auto set = inside (at (px.getValue(), py.getValue())), now = inside (at (px.getValue() + addX, py.getValue() + addY));
-    g.setColour (Colours::gold);
-    g.fillEllipse (juce::Rectangle<float> (14.0f, 14.0f).withCentre (now));
+    lamp (g, now, true, false, 8.0f);
     g.setColour (Colours::print);
     g.drawEllipse (juce::Rectangle<float> (20.0f, 20.0f).withCentre (set), held || isMouseOver() ? 3.0f : 2.0f);
 }
@@ -146,7 +148,7 @@ void GateGrid::paint (juce::Graphics& g)
         if (i >= used) continue;                               // past the end of the pattern
         const auto level = cell.withTrimmedTop ((cell.getHeight() - 3.0f) * (1.0f - steps[(size_t) i]->getValue()));
         const bool now = i == playing && isOn (gateOn);
-        g.setColour (now ? Colours::gold : Colours::bar);
+        if (now) g.setGradientFill (heat (cell.getBottomLeft(), cell.getTopLeft())); else g.setColour (Colours::bar);
         g.fillRect (level);
         g.setColour (now ? Colours::gold : Colours::soft);
         g.fillRect (level.withHeight (3.0f));

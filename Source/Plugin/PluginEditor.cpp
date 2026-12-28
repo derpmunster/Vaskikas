@@ -20,7 +20,7 @@ namespace
     struct NameButton : juce::Button
     {
         NameButton() : juce::Button ("About Vaskikas")      { setMouseCursor (juce::MouseCursor::PointingHandCursor); }
-        void paintButton (juce::Graphics& g, bool, bool) override { drawName (g, { 0.0f, (float) getHeight() - 3.0f }, 1.0f, Colours::print); }
+        void paintButton (juce::Graphics& g, bool, bool) override { drawName (g, { 0.0f, (float) getHeight() - 3.0f }, 1.0f); }
     };
 
     /** To the preset before this one, or the one after it. */
@@ -62,7 +62,7 @@ private:
     juce::String name, tags;
 };
 
-/** The level that leaves the synth, gold while it sounds and red when the limiter has to hold it back, and how many notes
+/** The level that leaves the synth, hot while it sounds and red when the limiter has to hold it back, and how many notes
     play at the moment. */
 class VaskikasEditor::OutputMeter : public juce::Component, public juce::SettableTooltipClient
 {
@@ -87,7 +87,7 @@ public:
         const auto font = letters (Size::small);
         g.setColour (Colours::line);
         g.fillRect (0, 29, getWidth(), 6);
-        g.setColour (loud ? Colours::red : Colours::gold);
+        if (loud) g.setColour (Colours::red); else g.setGradientFill (heat ({}, { (float) getWidth(), 0.0f }));
         g.fillRect (0, 29, shown, 6);
         print (g, "Output", 0.0f, 20.0f, font, Colours::soft);
         print (g, topText, (float) getWidth(), 20.0f, loud ? letters (Size::small, Weight::semibold) : font, loud ? Colours::print : Colours::soft, Align::right);
@@ -265,8 +265,11 @@ private:
 //==============================================================================
 void VaskikasEditor::Canvas::paint (juce::Graphics& g)
 {
-    g.fillAll (Colours::panel);
-    g.setColour (Colours::print);
+    const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
+    const auto& sheet = metal->sheetFor (scale);
+    g.setOpacity (1.0f);
+    g.drawImageTransformed (sheet, juce::AffineTransform::scale (1.0f / scale));
+    g.setColour (Colours::brass);
     g.fillRect (0, Grid::header - 1, kDesignWidth, 2);
 }
 

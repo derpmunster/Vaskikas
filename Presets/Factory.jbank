@@ -1144,7 +1144,7 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
-    <Param id="windAir" value="0.72"/>
+    <Param id="windAir" value="0.58"/>
     <Param id="windBright" value="0.42"/>
     <Param id="windDynamics" value="0.45"/>
     <Param id="outputGain" value="0.11"/>
@@ -1209,8 +1209,8 @@
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.12"/>
-    <Param id="windAir" value="0.7"/>
-    <Param id="outputGain" value="-1.04"/>
+    <Param id="windAir" value="0.57"/>
+    <Param id="outputGain" value="-1.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Lo-fi Flute" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
                    description="A flute on an old sampler, for beats.">
@@ -1229,7 +1229,7 @@
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.12"/>
-    <Param id="windAir" value="0.8"/>
+    <Param id="windAir" value="0.6"/>
     <Param id="windVibrato" value="0.7"/>
     <Param id="fxDistOn" value="1"/>
     <Param id="fxDistMix" value="0.25"/>
@@ -1262,7 +1262,7 @@
     <Param id="windStage" value="0.12"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.6"/>
-    <Param id="windAir" value="0.75"/>
+    <Param id="windAir" value="0.59"/>
     <Param id="outputGain" value="-0.93"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute" category="Solo Woodwinds" genre="Ambient" character="Acoustic" version="1"
@@ -1301,7 +1301,7 @@
     <Param id="fxRvDecay" value="3.2"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
-    <Param id="windAir" value="0.7"/>
+    <Param id="windAir" value="0.57"/>
     <Param id="windSlur" value="0.45"/>
     <Param id="windVibrato" value="0.4"/>
     <Param id="fxDlOn" value="1"/>
@@ -1331,7 +1331,7 @@
     <Param id="fxRvDecay" value="3.2"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
-    <Param id="windAir" value="0.95"/>
+    <Param id="windAir" value="0.66"/>
     <Param id="windFrill" value="2"/>
     <Param id="windFrills" value="0.4"/>
     <Param id="windVibrato" value="0.8"/>
@@ -1339,7 +1339,7 @@
     <Param id="bowPhrase" value="1218"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="-0.64"/>
+    <Param id="outputGain" value="-0.63"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute Close" category="Solo Woodwinds" genre="Ambient" character="Acoustic" version="1"
                    description="Dry and warm.">
@@ -1358,8 +1358,8 @@
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.1"/>
-    <Param id="windAir" value="0.62"/>
-    <Param id="outputGain" value="-0.73"/>
+    <Param id="windAir" value="0.54"/>
+    <Param id="outputGain" value="-0.72"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Piccolo" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
                    description="The top of the orchestra.">
@@ -3816,7 +3816,7 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
-    <Param id="windAir" value="0.62"/>
+    <Param id="windAir" value="0.54"/>
     <Param id="outputGain" value="0.85"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Band" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3983,7 +3983,7 @@
     <Param id="windPlayers" value="0.6"/>
     <Param id="windVibrato" value="0.2"/>
     <Param id="windBright" value="0.55"/>
-    <Param id="outputGain" value="2.29"/>
+    <Param id="outputGain" value="2.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reed Choir" category="Sections" genre="Cinematic" character="Acoustic" version="1"
                    description="Several English horns, for sorrow.">
@@ -4170,7 +4170,7 @@
     <Param id="orgStop14" value="0.9"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-0.77"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Everything that is loud.">
@@ -4204,7 +4204,7 @@
     <Param id="orgStop14" value="1"/>
     <Param id="orgStop15" value="0.8"/>
     <Param id="orgStop16" value="1"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-1.05"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hymn Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="To sing with.">
@@ -4241,7 +4241,7 @@
     <Param id="bowPhrase" value="1253"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Principal 8 Alone" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="The organ's own voice, one pipe to a key.">
@@ -4275,7 +4275,7 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-0.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soft Flutes" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Quiet and round.">
@@ -4309,7 +4309,7 @@
     <Param id="orgStop14" value="0.5"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="2.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flutes and Tremulant" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="The slow movement.">
@@ -4344,7 +4344,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgTremulant" value="0.5"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gedackt 8" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="One stopped rank with a clear start to every note.">
@@ -4378,7 +4378,7 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-0.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Little Chamber Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="For playing along with strings.">
@@ -4413,7 +4413,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="0.69"/>
   </VaskikasPreset>
   <VaskikasPreset name="Voix Celeste" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Two soft ranks that beat against each other.">
@@ -4448,7 +4448,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSwell" value="0.7"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="5.42"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gamba and Bourdon" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Strings with a shadow.">
@@ -4482,7 +4482,7 @@
     <Param id="orgStop14" value="0.6"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="2.23"/>
   </VaskikasPreset>
   <VaskikasPreset name="Solo Trumpet Stop" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="A tune over another hand.">
@@ -4517,7 +4517,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="5.42"/>
+    <Param id="outputGain" value="-1.65"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Stop" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="A small reed for a melody.">
@@ -4553,7 +4553,7 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgTremulant" value="0.3"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="3.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Tune" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Brides come in.">
@@ -4587,7 +4587,7 @@
     <Param id="orgStop14" value="0.9"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="5.9"/>
+    <Param id="outputGain" value="-1.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Toccata Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Fast hands in a big room.">
@@ -4625,7 +4625,7 @@
     <Param id="bowPhrase" value="1254"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="5.49"/>
+    <Param id="outputGain" value="-1.6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Quint Color" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="A twelfth over the tone: hollow and nasal.">
@@ -4659,7 +4659,7 @@
     <Param id="orgStop14" value="0.4"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="0.22"/>
   </VaskikasPreset>
   <VaskikasPreset name="Cornet" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Old solo color from the first five overtones.">
@@ -4694,7 +4694,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="0.32"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bells of the Mixture" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Glitter at the top.">
@@ -4728,7 +4728,7 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
-    <Param id="outputGain" value="5.5"/>
+    <Param id="outputGain" value="-1.59"/>
   </VaskikasPreset>
   <VaskikasPreset name="Deep Pedal" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Only the low pipes, over the whole keyboard.">
@@ -4763,7 +4763,7 @@
     <Param id="orgStop15" value="1"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="84"/>
-    <Param id="outputGain" value="5.57"/>
+    <Param id="outputGain" value="-1.52"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pedal Reeds" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="The big reeds in the floor.">
@@ -4798,7 +4798,7 @@
     <Param id="orgStop15" value="0.5"/>
     <Param id="orgStop16" value="1"/>
     <Param id="orgSplit" value="84"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-1.13"/>
   </VaskikasPreset>
   <VaskikasPreset name="Swell Reeds, Shut" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Reeds behind closed shutters. A breath controller opens them.">
@@ -4872,7 +4872,7 @@
     <Param id="bowPhrase" value="1256"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="5.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Echo Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
                    description="Behind the altar, up under the roof.">
@@ -4907,7 +4907,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSwell" value="0.6"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.39"/>
   </VaskikasPreset>
   <VaskikasPreset name="Old Village Organ" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Tired bellows, honest pipes.">
@@ -4948,7 +4948,7 @@
     <Param id="bowPhrase" value="1257"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="5.67"/>
+    <Param id="outputGain" value="-1.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Baroque Organ" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Clear starts and a living wind.">
@@ -4985,7 +4985,7 @@
     <Param id="orgChiff" value="0.85"/>
     <Param id="orgWind" value="0.5"/>
     <Param id="windBright" value="0.58"/>
-    <Param id="outputGain" value="5.31"/>
+    <Param id="outputGain" value="-1.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Romantic Organ" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Dark, broad and slow.">
@@ -5023,7 +5023,7 @@
     <Param id="orgSpeech" value="0.7"/>
     <Param id="windBright" value="0.42"/>
     <Param id="orgSwell" value="0.8"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.22"/>
   </VaskikasPreset>
   <VaskikasPreset name="French Reeds" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Fire from the back wall.">
@@ -5058,7 +5058,7 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="1"/>
     <Param id="orgSwell" value="0.9"/>
-    <Param id="outputGain" value="4.96"/>
+    <Param id="outputGain" value="-2.13"/>
   </VaskikasPreset>
   <VaskikasPreset name="Broken Bellows" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Somebody should look at this organ.">
@@ -5097,7 +5097,7 @@
     <Param id="orgTremulant" value="0.2"/>
     <Param id="orgTremRate" value="2.9"/>
     <Param id="orgAir" value="0.9"/>
-    <Param id="outputGain" value="4.94"/>
+    <Param id="outputGain" value="-2.15"/>
   </VaskikasPreset>
   <VaskikasPreset name="Regal" category="Pipe Organ" genre="Church" character="Classic" version="1"
                    description="Small and buzzing, for a table.">
@@ -5133,7 +5133,7 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
     <Param id="windBright" value="0.62"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="3.24"/>
   </VaskikasPreset>
   <VaskikasPreset name="Space Organ" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="Slow arpeggios among the stars.">
@@ -5178,7 +5178,7 @@
     <Param id="bowPhrase" value="1255"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Haunted Organ" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="It plays by itself at midnight.">
@@ -5216,7 +5216,7 @@
     <Param id="orgTremRate" value="6.6"/>
     <Param id="orgMistuned" value="1"/>
     <Param id="orgWind" value="0.8"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="0.75"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Swell" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="Soft and without edges.">
@@ -5254,7 +5254,7 @@
     <Param id="windDynamics" value="0"/>
     <Param id="orgSwell" value="0.6"/>
     <Param id="orgChiff" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="2.08"/>
   </VaskikasPreset>
   <VaskikasPreset name="Icy Organ" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="Only the small pipes.">
@@ -5290,7 +5290,7 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
     <Param id="orgSwell" value="0.8"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="1.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Monolith" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="A wall that hums.">
@@ -5326,7 +5326,7 @@
     <Param id="orgStop16" value="1"/>
     <Param id="orgSplit" value="72"/>
     <Param id="windBright" value="0.55"/>
-    <Param id="outputGain" value="3.91"/>
+    <Param id="outputGain" value="-3.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ and Its Shadow" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
                    description="Grains of the pipes, an octave below.">
@@ -5363,12 +5363,12 @@
     <Param id="granFrom" value="2"/>
     <Param id="granPitch" value="-12"/>
     <Param id="xyX" value="0.7"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="-0.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Cathedral Machine" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="Pipes and a slow synth on the same bellows.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5404,12 +5404,12 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgWind" value="0.7"/>
     <Param id="orgTremulant" value="0.15"/>
-    <Param id="outputGain" value="5.48"/>
+    <Param id="outputGain" value="2.42"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Under Water" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="The tremulant is a wave.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5449,12 +5449,12 @@
     <Param id="fxPhMix" value="0.4"/>
     <Param id="fxPhRate" value="0.15"/>
     <Param id="fxPhDepth" value="0.6"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="5.35"/>
   </VaskikasPreset>
   <VaskikasPreset name="Glass Organ" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="Small pipes and a thin bright pad.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5490,12 +5490,12 @@
     <Param id="orgStop16" value="0"/>
     <Param id="resonance" value="0.14"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="2.86"/>
   </VaskikasPreset>
   <VaskikasPreset name="Church in the Clouds" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="The pipes turn to mist an octave higher.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0.3"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5533,12 +5533,12 @@
     <Param id="granFrom" value="2"/>
     <Param id="xyX" value="0.75"/>
     <Param id="orgSplit" value="0"/>
-    <Param id="outputGain" value="2.26"/>
+    <Param id="outputGain" value="-0.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dark Nave" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="Low, slow, no windows.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5573,12 +5573,12 @@
     <Param id="orgStop15" value="0.8"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="60"/>
-    <Param id="outputGain" value="1.92"/>
+    <Param id="outputGain" value="0.13"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hammering Nave" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
                    description="An organ through a trance gate.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.6"/>
+    <Param id="xyY" value="0.45"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.6"/>
     <Param id="saturation" value="0"/>
@@ -5634,7 +5634,7 @@
     <Param id="gateStep14" value="0"/>
     <Param id="gateStep15" value="0.66667"/>
     <Param id="gateStep16" value="1"/>
-    <Param id="outputGain" value="6"/>
+    <Param id="outputGain" value="4.07"/>
   </VaskikasPreset>
   <VaskikasPreset name="Synth Through a Horn" category="Hybrids" genre="Cinematic" character="Unique" version="1"
                    description="No player is heard: a saw blown through a French horn, breathing as a horn player does.">
@@ -5784,7 +5784,7 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="28"/>
     <Param id="toneMorph" value="0.8"/>
-    <Param id="windAir" value="0.75"/>
+    <Param id="windAir" value="0.59"/>
     <Param id="fxDlOn" value="1"/>
     <Param id="fxDlMix" value="0.16"/>
     <Param id="fxDlTime" value="6"/>
@@ -6454,8 +6454,8 @@
     <Param id="cutoff" value="1400"/>
     <Param id="ampAttack" value="1.2"/>
     <Param id="ampRelease" value="3"/>
-    <Param id="windAir" value="0.8"/>
-    <Param id="outputGain" value="5.84"/>
+    <Param id="windAir" value="0.6"/>
+    <Param id="outputGain" value="5.85"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pad Becomes Horn" category="Hybrids" genre="Ambient" character="Morphing" version="1"
                    description="The pad comes first, and somebody was playing all along.">
@@ -6577,7 +6577,7 @@
     <Param id="grainSize" value="0.45"/>
     <Param id="granSpread" value="1.2"/>
     <Param id="xyX" value="0.8"/>
-    <Param id="windAir" value="0.7"/>
+    <Param id="windAir" value="0.57"/>
     <Param id="outputGain" value="0.37"/>
   </VaskikasPreset>
   <VaskikasPreset name="Clarinet Sea" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6738,13 +6738,13 @@
     <Param id="fxRvSize" value="0.92"/>
     <Param id="fxRvDecay" value="4.4"/>
     <Param id="fxRvDamp" value="0.5"/>
-    <Param id="windAir" value="0.75"/>
+    <Param id="windAir" value="0.59"/>
     <Param id="fxDlOn" value="1"/>
     <Param id="fxDlMix" value="0.18"/>
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.5"/>
     <Param id="fxDlTone" value="0.5"/>
-    <Param id="outputGain" value="0.74"/>
+    <Param id="outputGain" value="0.75"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns Under Ice" category="Pads" genre="Ambient" character="Unique" version="1"
                    description="Far below, metal moves.">
@@ -7300,7 +7300,7 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windAir" value="1"/>
     <Param id="windBright" value="0.3"/>
-    <Param id="outputGain" value="1.26"/>
+    <Param id="outputGain" value="1.28"/>
   </VaskikasPreset>
   <VaskikasPreset name="Velvet Flugelhorns" category="Pads" genre="Indie" character="Unique" version="1"
                    description="Late summer evening.">
@@ -7630,7 +7630,7 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="26"/>
     <Param id="toneMorph" value="0.5"/>
-    <Param id="windAir" value="0.8"/>
+    <Param id="windAir" value="0.6"/>
     <Param id="outputGain" value="-1.36"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bone Whistle" category="Leads" genre="Hip-hop" character="Unique" version="1"
@@ -7925,7 +7925,7 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="32"/>
     <Param id="toneMorph" value="1"/>
-    <Param id="windAir" value="0.7"/>
+    <Param id="windAir" value="0.57"/>
     <Param id="windHuman" value="0.2"/>
     <Param id="outputGain" value="2.06"/>
   </VaskikasPreset>
@@ -9260,13 +9260,13 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
-    <Param id="windAir" value="0.75"/>
+    <Param id="windAir" value="0.59"/>
     <Param id="fxDlOn" value="1"/>
     <Param id="fxDlMix" value="0.22"/>
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.5"/>
     <Param id="fxDlTone" value="0.5"/>
-    <Param id="outputGain" value="3.89"/>
+    <Param id="outputGain" value="3.9"/>
   </VaskikasPreset>
   <VaskikasPreset name="Machine Room Brass" category="Rhythmic" genre="House" character="Unique" version="1"
                    description="Pistons.">
@@ -9574,7 +9574,7 @@
     <Param id="fxRvSize" value="0.75"/>
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
-    <Param id="windAir" value="0.75"/>
+    <Param id="windAir" value="0.59"/>
     <Param id="outputGain" value="-2.48"/>
   </VaskikasPreset>
   <VaskikasPreset name="Toy Reed Organ" category="Keys &amp; Plucks" genre="Indie" character="Unique" version="1"

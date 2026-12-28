@@ -50,9 +50,6 @@ Third-party components
     SIL Open Font License 1.1: Copyright 2017 The Barlow Project Authors
     (https://github.com/jpt/barlow). The license text is in
     Resources/Fonts/OFL-Barlow.txt and is reproduced at the end of this file.
-  * The colors are inspired by those of the Finnish ice hockey team Jukurit.
-    No team name, logo or artwork is used; Vaskikas is not affiliated with
-    or endorsed by the team.
 
 TapparSAW - MIT License
 -----------------------

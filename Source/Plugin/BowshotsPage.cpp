@@ -141,7 +141,7 @@ public:
     {
         const float w = (float) getWidth(), h = (float) getHeight(), left = 36.0f, top = 26.0f;
         const auto small = letters (Size::small);
-        g.fillAll (Colours::well);
+        sunk (g, getLocalBounds().toFloat());
 
         int lo = 127, hi = 0;
         for (auto& n : notes) { lo = std::min (lo, n.note); hi = std::max (hi, n.note); }

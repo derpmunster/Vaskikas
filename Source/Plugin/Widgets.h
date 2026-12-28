@@ -150,6 +150,7 @@ private:
     static float angleOf (float place)          { return juce::MathConstants<float>::pi * (1.5f * place - 0.75f); }
 
     const Rank rank;
+    juce::SharedResourcePointer<Metal> metal;
     juce::Path scale;
     float added = 0.0f;
 };

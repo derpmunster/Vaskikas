@@ -55,6 +55,9 @@ inline constexpr const char* kWindFrillNames[] { "None", "By feel", "Scoop", "Fa
 
 /** Who sits in a group. */
 struct WindRow { int instrument, players, low, high; float db, x; };
+/** dB. The breath of a flute is measured close to the lips; an owner who listened from a chair found that far too much of it. */
+inline constexpr float kFluteCalm = 6.0f;
+
 struct WindGroup { const char* name; bool oneEach; int rows; WindRow row[6]; };        // oneEach: every note goes to the one player it suits best who is free
 inline constexpr int kWindGroups = 9;
 inline const WindGroup* windGroups() noexcept
@@ -458,7 +461,7 @@ private:
                 const float sing = 2.0f * want.vibrato * l.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
-                WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
+                WindColor color = open; if (w.family == WindFamily::flutes) color.air -= kFluteCalm; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
                 const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;

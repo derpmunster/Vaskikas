@@ -241,7 +241,7 @@ private:
             const bool reed = stop.family == 3;
             const float cents = p.off * want.mistuned * 5.0f + strain * (reed ? 35.0f : 130.0f) - (reed ? 0.0f : 22.0f * std::exp (-p.since / (0.5f * p.riseFirst + 0.004f)));
             const float hz = midiNoteToHz (p.pitch + p.bent + want.tune + 0.01f * cents), dp = hz / sr;
-            const float level = 0.075f * quiet * blow * p.gain * p.stopNow * p.vol * std::max (0.0f, 1.0f + (reed ? 1.6f : 1.1f) * strain), over = 1.0f + p.early * std::exp (-p.since / p.chiffFor);
+            const float level = 0.24f * quiet * blow * p.gain * p.stopNow * p.vol * std::max (0.0f, 1.0f + (reed ? 1.6f : 1.1f) * strain), over = 1.0f + p.early * std::exp (-p.since / p.chiffFor);
             alignas (16) float next[kOver] {}; const int count = std::min (p.over, (int) (0.46f / dp));
             for (int h = 0; h < count; ++h)
             {
