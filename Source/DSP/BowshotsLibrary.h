@@ -80,8 +80,8 @@ struct BowInfo
     int32_t first, numNotes;                         // its notes in bowdata::kNotes
 };
 
-constexpr int kBowGenres = 11, kBowMoods = 5, kBowRoles = 5;
-inline const char* const kBowGenreNames[kBowGenres] = { "Classical", "Cinematic", "Jazz", "Soul", "Gospel", "Trance", "House", "Hip-hop", "Pop", "Folk", "Ambient" };
+constexpr int kBowGenres = 12, kBowMoods = 5, kBowRoles = 5;
+inline const char* const kBowGenreNames[kBowGenres] = { "Classical", "Cinematic", "Jazz", "Soul", "Gospel", "Trance", "House", "Hip-hop", "Pop", "Folk", "Ambient", "Drum & Bass" };
 inline const char* const kBowMoodNames[kBowMoods] = { "Beautiful", "Dark", "Transcendent", "Groovy", "Melancholic" };
 inline const char* const kBowRoleNames[kBowRoles] = { "Swell", "Progression", "Sequence", "Line", "Players" };
 enum BowRole { kRoleSwell = 0, kRoleProgression = 1, kRoleSequence = 2, kRoleLine = 3, kRolePlayers = 4 };

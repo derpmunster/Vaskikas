@@ -265,7 +265,8 @@ inline int eqStages(const float* v, float sr, EqBand* b, int* slots) { // "slots
 constexpr int kNumFx13 = 6; // the effects that have a mix knob
 
 // Vaskikas' own additions (FxExtras.h) are called after each effect: they are not part of TapparSAW's suite.
-struct FxHooks { virtual ~FxHooks() = default; virtual void after(int effect, float* L, float* R, int n, const float* v, float mix) noexcept = 0; };
+struct FxHooks { virtual ~FxHooks() = default; virtual void after(int effect, float* L, float* R, int n, const float* v, float mix) noexcept = 0;
+    virtual int chorusType(int asked, int n) noexcept { (void)n; return asked; } virtual float chorusShare() const noexcept { return 1; } }; // a chorus type of Vaskikas' own: what the suite plays meanwhile, and how much of it
 
 class Effects {
 public:
@@ -324,7 +325,7 @@ public:
             switch (f) {
                 case FxDistort: distort(L, R, n, (int)v[DistType], v[DistDrive], v[DistTone], mx[f]); break;
                 case FxPhaser: phase(L, R, n, v[PhRate], v[PhDepth], v[PhFeed], v[PhPan], mx[f]); break;
-                case FxChorus: chorus(L, R, n, (int)v[ChType], v[ChRate], v[ChDepth], mx[f]); break;
+                case FxChorus: { const int type = hooks ? hooks->chorusType((int)v[ChType], n) : std::min(8, (int)v[ChType]); chorus(L, R, n, type, v[ChRate], v[ChDepth], mx[f] * (hooks ? hooks->chorusShare() : 1)); break; }
                 case FxDelay: delay(L, R, n, v, mx[f], bpm); break;
                 case FxEq: equalize(L, R, n, v, mx[f]); break;
                 default: reverb(L, R, n, v[RvSize], v[RvDecay], v[RvDamp], v[RvAir], mx[f]);

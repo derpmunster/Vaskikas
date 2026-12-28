@@ -1161,6 +1161,23 @@ int main (int argc, char** argv)
             }
         }
 
+        {   // Smoke, the chorus type of Vaskikas' own: it glows with the music, goes out after it, and takes over without a click
+            auto p = dryP; p.fx.v[(size_t) fx::ChMix] = 0.8f; p.fx.v[(size_t) fx::ChType] = (float) fx::kSmoke; p.fx.v[(size_t) fx::ChNoise] = 0.0f;
+            std::vector<float> L, R, L2, R2; renderWith (p, L, R);
+            p.fx.v[(size_t) fx::ChNoise] = 1.0f; renderWith (p, L2, R2);
+            const auto between = [&] (double from, double to) { double d = 0, s = 0; for (size_t i = (size_t) (from * kSampleRate); i < (size_t) (to * kSampleRate); ++i) { d += (L2[i] - L[i]) * (L2[i] - L[i]); s += L[i] * L[i]; } const double n = (to - from) * kSampleRate; return std::pair { 10.0 * std::log10 (d / n + 1e-15), 10.0 * std::log10 (s / n + 1e-15) }; };
+            const auto playing = between (0.5, 1.4), over = between (3.2, 3.5);
+            std::printf ("  the air of Smoke: %.1f dB under the music, and %.1f dB once it is over\n", playing.second - playing.first, over.first);
+            check (playing.second - playing.first > 10.0 && playing.second - playing.first < 40.0 && over.first < playing.first - 12.0, "Smoke glows with the music and goes out after it");
+            const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); p.fx.v[(size_t) fx::ChGate] = 1.0f; e->setParameters (p, true); L2.clear(); R2.clear(); render (*e, 0.5, L2, R2);
+            float most = 0.0f; for (float x : L2) most = std::max (most, std::abs (x));
+            check (most < 1.0e-6f, "and nothing is heard of it before the first note");
+            int kind = 0; p.fx.v[(size_t) fx::ChNoise] = 0.0f;
+            renderWith (p, L, R, [&] (double t) { const int k = (int) (t / 0.2); if (k != kind) { kind = k; p.fx.v[(size_t) fx::ChType] = k % 2 ? 0.0f : (float) fx::kSmoke; } });
+            float step = 0.0f, dryStep = 0.0f; for (size_t i = 1; i < (size_t) (1.5 * kSampleRate); ++i) { step = std::max (step, std::abs (L[i] - L[i - 1])); dryStep = std::max (dryStep, std::abs (dryL[i] - dryL[i - 1])); }
+            check (step < 1.6f * dryStep, "changing to it and back while playing: no clicks (max step " + std::to_string (step) + ", dry " + std::to_string (dryStep) + ")");
+        }
+
         {   // reordering while playing does not click; the FX Chain preset renders
             auto p = loadPreset ("TEST FX Chain");
             std::vector<float> L, R;

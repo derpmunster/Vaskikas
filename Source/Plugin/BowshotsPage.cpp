@@ -72,7 +72,7 @@ private:
     void paintItem (juce::Graphics& g, int item, float width, float height, bool isCurrent, bool) override
     {
         const auto& info = dsp::kBowPhrases[item];
-        const float y = height * 0.5f + 6.0f, role = width - 82.0f, mood = role - 94.0f, genre = mood - 76.0f;
+        const float y = height * 0.5f + 6.0f, role = width - 82.0f, mood = role - 94.0f, genre = mood - 90.0f;
         const auto small = letters (Size::small);
         const bool automated = dsp::bowAutomationOf (item) != nullptr;
         const auto second = isCurrent ? Colours::print : Colours::soft;

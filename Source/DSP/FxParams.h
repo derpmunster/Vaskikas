@@ -61,7 +61,8 @@ enum class FxKind { percent, bipolar, log, linear, choice };
 
 inline const char* const kDistNames[]   = { "Warm", "Hard", "Fold", "Tube", "Tape", "Diode", "Overdrive", "Fuzz", "Octave", "Zigzag",
                                             "Bitcrush", "Lo-fi", "Console", "Transformer", "Exciter", "Rectify", "Bias", "Squash", nullptr };
-inline const char* const kChorusNames[] = { "Wide", "June I", "June II", "June I+II", "Jove 4", "Solana", "Polyhex", "C-sharp 80", "Space D", nullptr };
+inline const char* const kChorusNames[] = { "Wide", "June I", "June II", "June I+II", "Jove 4", "Solana", "Polyhex", "C-sharp 80", "Space D", "Smoke", nullptr };
+constexpr int kSmoke = 9;       // a type of Vaskikas' own (FxExtras.h)
 inline const char* const kDelayTimes[]  = { "1/16", "1/8 T", "1/8", "1/8 D", "1/4 T", "1/4", "1/4 D", "1/2", "Free", nullptr };
 constexpr int kFreeTime = 8;   // the delay runs on its own time in ms, not on the tempo
 inline const char* const kDelayRoutes[] = { "Ping-pong", "Stereo", "Mono", nullptr };
@@ -91,7 +92,7 @@ inline constexpr FxParamInfo kFxParams[kNumFxParams] = {
     { "fxPhPan",     "Phaser Pan",       "Pan",    FxKind::bipolar, -1, 1, 0,      "%",  nullptr },
     { "fxPhMix",     "Phaser Mix",       "Mix",    FxKind::percent, 0, 1, 0.5f,    "%",  nullptr },
 
-    { "fxChType",    "Chorus Type",      "Type",   FxKind::choice,  0, 8, 0,       "",   kChorusNames },
+    { "fxChType",    "Chorus Type",      "Type",   FxKind::choice,  0, 9, 0,       "",   kChorusNames },
     { "fxChRate",    "Chorus Rate",      "Rate",   FxKind::log,     0.05f, 8, 0.5f, "Hz", nullptr },
     { "fxChDepth",   "Chorus Depth",     "Depth",  FxKind::percent, 0, 1, 0.5f,    "%",  nullptr },
     { "fxChMix",     "Chorus Mix",       "Mix",    FxKind::percent, 0, 1, 0.5f,    "%",  nullptr },

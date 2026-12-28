@@ -49,7 +49,7 @@ STEPS = [[0, 2, 3, 5, 7, 8, 10], [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 9, 10],
          [0, 2, 4, 5, 7, 9, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 3, 5, 7, 8, 11], [0, 2, 3, 5, 7, 9, 11]]
 
 GENRES = ["Classical", "Cinematic", "Jazz", "Soul", "Gospel", "Trance", "House", "Hip-hop"]
-ALL_GENRES = GENRES + ["Pop", "Folk", "Ambient"]           # (the last three only for players, so far)
+ALL_GENRES = GENRES + ["Pop", "Folk", "Ambient", "Drum & Bass"]           # (the last four only for players, so far)
 MOODS = ["Beautiful", "Dark", "Transcendent", "Groovy", "Melancholic"]
 ROLES = ["Swell", "Progression", "Sequence", "Line"]
 ALL_ROLES = ROLES + ["Players"]

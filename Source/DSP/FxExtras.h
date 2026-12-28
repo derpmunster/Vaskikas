@@ -8,7 +8,11 @@
 
       Distortion  an output Level, so more drive need not mean more volume
       Chorus      the hiss of a bucket-brigade chorus (Noise), with a Gate that
-                  lets it fade away when nothing plays, as a noise gate would
+                  lets it fade away when nothing plays, as a noise gate would.
+                  And a type of its own, Smoke: a small room late at night, heard
+                  from an old record. The sound sways a little and warms up; the
+                  air glows around it for as long as something plays, with an
+                  ember in it now and then (Noise)
       EQ          four more bells (3 to 6). Each bell has an On switch, which is
                   how the EQ picture adds and removes points.
   ==============================================================================
@@ -19,6 +23,8 @@
 #include "FxParams.h"
 #include "FxSuite.h"
 #include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace vaskikas::dsp
 {
@@ -34,12 +40,22 @@ public:
         for (auto& x : hp) x = 0.0f;
         for (auto& x : lp) x = 0.0f;
         for (auto& b : bells) b = Bell{};
+        smoke.clear (sr); classic = 0; turned = 0.0f;
     }
+
+    int chorusType (int asked, int n) noexcept override
+    {
+        const float to = asked == fx::kSmoke ? 1.0f : 0.0f, step = (float) n / (0.008f * sr);
+        turned += clampf (to - turned, -step, step);                             // (one gives way to the other in 8 ms)
+        if (asked != fx::kSmoke) classic = asked;
+        return classic;
+    }
+    float chorusShare() const noexcept override { return 1.0f - turned; }
 
     void after (int effect, float* L, float* R, int n, const float* v, float mix) noexcept override
     {
         if (effect == fx::FxDistort)      level (L, R, n, v, mix);
-        else if (effect == fx::FxChorus)  hiss (L, R, n, v, mix);
+        else if (effect == fx::FxChorus)  { if (turned < 1.0f) hiss (L, R, n, v, mix * (1.0f - turned)); if (turned > 0.0f || smoke.on) smoke.process (L, R, n, v, mix * turned); }
         else if (effect == fx::FxEq)      moreBells (L, R, n, v);
     }
 
@@ -94,6 +110,58 @@ private:
         }
     }
 
+    // ---- Chorus, type Smoke ---------------------------------------------------------------
+    struct Smoke
+    {
+        void clear (float sampleRate) { sr = sampleRate; for (auto& l : line) l.assign (kLine, 0.0f); *this = Smoke (std::move (line[0]), std::move (line[1]), sr); }
+        Smoke() = default;
+        Smoke (std::vector<float>&& a, std::vector<float>&& b, float rate) : sr (rate) { line[0] = std::move (a); line[1] = std::move (b); }
+
+        void process (float* L, float* R, int n, const float* v, float mix) noexcept
+        {
+            on = true;
+            const float speed = clampf (v[fx::ChRate], 0.05f, 8.0f), noise = clampf (v[fx::ChNoise], 0.0f, 1.0f); const bool follows = v[fx::ChGate] > 0.5f;
+            const float slow = 1.0f - std::exp (-1.0f / (0.03f * sr)), ms = 0.001f * sr, sway = 0.6f * clampf (v[fx::ChDepth], 0.0f, 1.0f) * ms * std::min (1.0f, 1.0f / speed);
+            const float rises = 1.0f - std::exp (-1.0f / (0.012f * sr)), falls = 1.0f - std::exp (-1.0f / (0.8f * sr)), body = 1.0f - std::exp (-kTwoPi * 260.0f / sr), top = 1.0f - std::exp (-kTwoPi * 3200.0f / sr);
+            const float ember = 1.0f - std::exp (-1.0f / (0.00016f * sr)), often = noise * noise * 11.0f / sr;
+            for (int i = 0; i < n; ++i)
+            {
+                amount += (mix - amount) * slow;
+                // It sways: slowly, and with a small flutter on top.
+                phase += speed / sr; if (phase >= 1.0f) phase -= 1.0f; flutter += 6.3f / sr; if (flutter >= 1.0f) flutter -= 1.0f;
+                const float back = amount * (sway * (1.05f + std::sin (kTwoPi * phase)) + 0.03f * ms * (1.0f + std::sin (kTwoPi * flutter)));
+                float x[2] { L[i], R[i] }; const float loud = std::max (std::abs (x[0]), std::abs (x[1]));
+                glow += (loud - glow) * (loud > glow ? rises : falls);
+                const float air = noise * (follows ? glow : std::max (glow, 0.08f));
+                if (next() < often * 0.5f) { const float how = next(); tick = (0.25f + how * how * how) * (next() < 0.5f ? -1.0f : 1.0f); side = 0.35f + 0.3f * next(); }
+                const float spark = tick; tick = 0.0f;
+                for (int c = 0; c < 2; ++c)
+                {
+                    line[c][at] = x[c]; const float from = (float) at - back; const int whole = (int) std::floor (from); const float part = from - (float) whole;
+                    const float a = line[c][(size_t) (whole & (kLine - 1))], b = line[c][(size_t) ((whole + 1) & (kLine - 1))];
+                    float y = a + (b - a) * part;
+                    // It is warm: a little of the even overtones, and none of it at the top.
+                    const float w = 0.55f * amount, bent = y + 0.22f * w * (y * y - still[c]); still[c] += (y * y - still[c]) * 0.0004f; y = bent / (1.0f + 0.35f * w * std::abs (bent));
+                    // The air glows with it, and an ember goes now and then.
+                    const float white = 2.0f * next() - 1.0f; low[c] += (white - low[c]) * body; soft[c] += (white - low[c] - soft[c]) * top;
+                    fire[c][0] += ember * (spark * (c == 0 ? side : 1.0f - side) / (0.37f * ember) - fire[c][0]); fire[c][1] += ember * (fire[c][0] - fire[c][1]);
+                    y += amount * air * (0.32f * noise * soft[c] + 0.9f * fire[c][1]);
+                    (c == 0 ? L[i] : R[i]) = y;
+                }
+                at = (at + 1) & (kLine - 1);
+            }
+            if (mix <= 0.0f && amount < 1.0e-4f) { on = false; amount = 0.0f; }
+        }
+
+        bool on = false;
+
+    private:
+        static constexpr int kLine = 1024;                                       // (over 10 ms at 96 kHz, 5 ms at 192 kHz: it needs less than 2)
+        float next() noexcept { seed = seed * 1664525u + 1013904223u; return (float) (seed >> 8) * (1.0f / 16777216.0f); }
+        std::vector<float> line[2]; float sr = 48000.0f, amount = 0.0f, phase = 0.0f, flutter = 0.0f, glow = 0.0f, tick = 0.0f, side = 0.5f, low[2] {}, soft[2] {}, still[2] {}, fire[2][2] {};
+        int at = 0; uint32_t seed = 0x51f0a3u;
+    };
+
     // ---- EQ: bells 3 to 6 --------------------------------------------------------------------
     struct Bell { float amount = 0.0f, z1[2] = { 0, 0 }, z2[2] = { 0, 0 }; };
 
@@ -136,6 +204,7 @@ private:
     float hp[2] = { 0, 0 }, lp[2] = { 0, 0 };
     uint32_t seed = 0x1F2E3D4Cu;
     std::array<Bell, 4> bells {};
+    Smoke smoke; int classic = 0; float turned = 0.0f;       // the type the suite plays, and how far Smoke has taken over
 };
 
 } // namespace vaskikas::dsp

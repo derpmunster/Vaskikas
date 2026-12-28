@@ -91,3 +91,9 @@ Heard as "a synth filter" on the loud notes of the tuba and the saxes. Measured 
 - **Filling.** A low loud note of a tuba is all there after 0.2 to 0.4 s, its upper overtones last. `WindStroke::fills` (solo tuba and bassoon) starts it up to 11 dB softer and fills it by a curve that is steep first.
 - **Ring.** `Chamber.h`, parameter `windChamber` "Instrument Ring": eight short paths (5 to 39 ms) that ring for half a second.
 Sounds that were approved before have none of the four; proven by comparing the renders of all of them with the version before.
+
+## Somebody in front (28 Dec 2026, after the first listening to the Forgeruns)
+"The tuba sounds too reverby and a bit hollow" (March, Score, Parade, Ska). Each part was rendered alone and compared with the approved Marching Tuba:
+- In Full Brass a bass trombone plays along on keys 34 to 50, 1 dB under the tuba, 14 dB stronger at 1.5 to 2.2 kHz and cut off above; in Pop Horns the bass was baritone sax, trombone and tenor sax in one. Two or three low players in unison, on different chairs, by way of the hall: that is what was hollow.
+- The groups were approved with it, so they stay. **Marching Brass** and **Street Horns** are the same bands with one tuba under them (`WindRow::front`): alone on its keys, blown as the soloist is (rugged, filling, whole), 1.25 times the dynamics, with 45 % of the others' way through the hall, and the ring (`windChamber`) is its alone. Above key 51 the two are the old groups, note for note.
+- Low trombones that growl: in close fifths (C2 G2 C3) the level of the 250 to 700 Hz band moved by 23 to 32 % at 20 to 90 Hz, in an octave with the fifth on top (C2 C3 G3), softer and darker, by 13 %.

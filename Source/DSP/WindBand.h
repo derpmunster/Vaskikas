@@ -55,10 +55,11 @@ enum class WindFrill : int { none = 0, automatic, scoop, fall, doit, shake, tril
 inline constexpr const char* kWindFrillNames[] { "None", "By feel", "Scoop", "Fall", "Doit", "Shake", "Trill", "Flutter tongue", "Growl" };
 
 /** Who sits in a group. */
-struct WindRow { int instrument, players, low, high; float db, x; };
+struct WindRow { int instrument, players, low, high; float db, x; bool front = false; };      // front: stands before the others and is blown as the soloist is, with a ring of its own
 
 struct WindGroup { const char* name; bool oneEach; int rows; WindRow row[6]; };        // oneEach: every note goes to the one player it suits best who is free
-inline constexpr int kWindGroups = 9, kPopHorns = 4, kSaxQuartet = 6;
+inline bool hasFront (const WindGroup& g) noexcept { for (int r = 0; r < g.rows; ++r) if (g.row[r].front) return true; return false; }
+inline constexpr int kWindGroups = 11, kPopHorns = 4, kSaxQuartet = 6, kStreetHorns = 10;     // (new ones at the end: sounds store the place in the list)
 inline const WindGroup* windGroups() noexcept
 {
     static const WindGroup all[kWindGroups]
@@ -72,6 +73,9 @@ inline const WindGroup* windGroups() noexcept
         { "Sax Quartet",           true,  4, { { idSopranoSax, 1, 60, 127, -1, -1.6f }, { idAltoSax, 1, 53, 77, 0, -0.5f }, { idTenorSax, 1, 45, 72, 0, 0.6f }, { idBariSax, 1, 0, 60, 1, 1.6f } } },
         { "Wind Quintet",          true,  5, { { idFlute, 1, 67, 127, 0, -1.8f }, { idOboe, 1, 62, 86, -1, -0.8f }, { idClarinet, 1, 52, 80, 0, 0.8f }, { idHorn, 1, 41, 67, -1, 0.1f }, { idBassoon, 1, 0, 60, 1, 1.8f } } },
         { "Orchestral Woodwinds",  false, 5, { { idPiccolo, 1, 94, 127, -4, -1.0f }, { idFlute, 2, 70, 96, 0, -0.9f }, { idOboe, 2, 64, 84, -1, 0.8f }, { idClarinet, 2, 52, 76, 0, -0.8f }, { idBassoon, 2, 0, 58, 1, 0.9f } } },
+        // The full brass and the pop horns once more, with one tuba under them that carries the bass alone.
+        { "Marching Brass",        false, 4, { { idTuba, 1, 0, 51, -1.5f, 0.9f, true }, { idTrombone, 2, 52, 62, 0, 1.2f }, { idHorn, 2, 53, 69, 0, -2.5f }, { idTrumpet, 2, 61, 127, -1, -0.5f } } },
+        { "Street Horns",          false, 4, { { idTrumpet, 1, 58, 127, -2, -0.8f }, { idTenorSax, 1, 52, 76, -3, 0.0f }, { idTrombone, 1, 52, 72, -3, 0.9f }, { idTuba, 1, 0, 51, -3.5f, 0.9f, true } } },
     };
     return all;
 }
@@ -247,7 +251,7 @@ public:
 private:
     static constexpr double kTogether = 0.035;
     struct Key { NoteKey key; int note; float velocity; };
-    struct Desk { WindPart part; bool live = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f, thin = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
+    struct Desk { WindPart part; bool live = false, front = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f, thin = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
     struct Line
     {
         std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
@@ -274,12 +278,12 @@ private:
     void seat (Line& l, int note) noexcept
     {
         int n = 0; l.choice = want.choice;
-        const auto add = [&] (int instrument, int players, float db, float x)
+        const auto add = [&] (int instrument, int players, float db, float x, bool front = false)
         {
             for (int p = 0; p < players && n < kDesks; ++p, ++n)
             {
                 auto& d = l.desks[(size_t) n]; const float spread = 3.3f * l.expression.pan + (players > 1 ? 1.1f * ((float) p / (float) (players - 1) - 0.5f) : 0.0f);
-                d.instrument = instrument; d.db = db - 8.0f * std::log10 ((float) players);
+                d.instrument = instrument; d.front = front; d.db = db - 8.0f * std::log10 ((float) players);
                 d.place = clampi ((int) std::lround ((x + spread) * (1.0f / 1.1f)) + kPlaces / 2, 0, kPlaces - 1);
             }
         };
@@ -307,7 +311,7 @@ private:
                 l.row = colors[(size_t) l.color].row = best; add (g.row[best].instrument, 1, g.row[best].db, g.row[best].x);
             }
             else
-                for (int r = 0; r < g.rows; ++r) if (note >= g.row[r].low && note <= g.row[r].high) add (g.row[r].instrument, count (g.row[r].players), g.row[r].db, g.row[r].x);
+                for (int r = 0; r < g.rows; ++r) if (note >= g.row[r].low && note <= g.row[r].high) add (g.row[r].instrument, count (g.row[r].players), g.row[r].db, g.row[r].x, g.row[r].front);
         }
         l.players = n;
     }
@@ -357,14 +361,14 @@ private:
         }
         ornaments (l, s, lane, brass, note, velocity, lasts, since, slurs);
         // A long tube takes its time to fill: the lower and the louder, the later the note is all there. (The other players were approved without it.)
-        if (! slurs && want.choice < kWindFirstGroup && (want.choice == idTuba || want.choice == idBassoon))
-            s.fills = (0.035f + 0.075f * clampf (((want.choice == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : 1.0f);
+        if (! slurs && (want.choice < kWindFirstGroup || l.desks[0].front) && (first == idTuba || first == idBassoon))
+            s.fills = (0.035f + 0.075f * clampf (((first == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : 1.0f);
         const float level = levelOf (velocity);
         for (int i = 0; i < l.players; ++i)
         {
             auto& d = l.desks[(size_t) i]; const bool crowd = l.players > 1;
             const float g = rng.nextBipolar() + rng.nextBipolar();
-            d.stroke = s; d.key = (float) note; d.level = level + (crowd ? 1.1f * human * g : 0.0f);
+            d.stroke = s; d.key = (float) note; d.level = (d.front ? 40.0f * std::min (1.0f, 1.25f * want.dynamics) * (velocity - 0.63f) + 1.0f : level) + (crowd ? 1.1f * human * g : 0.0f);      // (who stands in front plays out)
             if (i > 0) { const auto keep = d.stroke; if (slurs) { d.stroke = windJoin (d.instrument, true, step, want.slur); d.stroke.trill = keep.trill; d.stroke.shake = keep.shake; d.stroke.fall = keep.fall; d.stroke.steps = keep.steps; } }
             if (! slurs) d.cents = crowd ? 3.0f * human * (rng.nextBipolar() + rng.nextBipolar()) : 0.0f;
             if (! d.live) { d.part.rest(); d.part.turnTo (rng.nextUnipolar()); }
@@ -438,7 +442,8 @@ private:
         if (! playing && tail == 0) return;
         const float wetWant = std::sqrt (clampf (want.stage, 0.0f, 1.0f)); if (wetNow < 0.0f) wetNow = wetWant;
         stand();
-        float mono[kPlaces][64]; bool used[kPlaces] {}; const float dryGain = 1.0f - 0.85f * wetNow;
+        const bool ring = want.chamber > 0.0f && ! (want.choice >= kWindFirstGroup && want.choice < kWindFirstGroup + kWindGroups && hasFront (windGroups()[want.choice - kWindFirstGroup]));      // (with somebody in front, the ring is theirs alone)
+        float mono[kPlaces][64], front[kPlaces][64]; bool used[kPlaces] {}, fore[kPlaces] {}, anyFore = false; const float dryGain = 1.0f - 0.85f * wetNow;
         const float breathDb = breathUsed ? 34.0f * (breath - 0.75f) : 0.0f, near = 1.0f - std::exp (-dt / 0.012f);
         WindColor open; open.bright = 14.0f * (want.bright - 0.5f); open.air = want.air < 0.5f ? 40.0f * (want.air - 0.5f) : 24.0f * (want.air - 0.5f);
         if (want.other >= 0 && want.other < kWindInstruments && want.morph > 0.0f) { const auto& o = windInstruments()[want.other]; open.other = o.tone; open.otherShift = o.lower; open.morph = clampf (want.morph, 0.0f, 1.0f); }
@@ -471,15 +476,17 @@ private:
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
                 WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
+                if (d.front) color.bright += 1.5f;
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
+                if (d.front && ! fore[d.place]) { fore[d.place] = anyFore = true; std::fill (front[d.place], front[d.place] + block, 0.0f); }
                 const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
                 // (The trombone and the large sections were approved as they are, 28 Dec 2026: they stay so, until they are given a ring.)
-                color.whole = (d.instrument != idTrombone || want.chamber > 0.0f) && ! windInstruments()[d.instrument].asRecorded && (want.chamber > 0.0f || want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet);
-                color.rugged = want.choice == idTuba || want.choice == idBassoon || want.choice == idAltoSax || want.choice == idTenorSax || want.choice == idBariSax || want.choice == idSopranoSax || want.choice == idFlugelhorn || want.choice == idBaritone || want.choice == idBassTrombone;
+                color.whole = (d.instrument != idTrombone || ring) && ! windInstruments()[d.instrument].asRecorded && (d.front || ring || want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet || want.choice == kWindFirstGroup + kStreetHorns);
+                color.rugged = (d.front || want.choice < kWindFirstGroup) && (d.instrument == idTuba || d.instrument == idBassoon || d.instrument == idAltoSax || d.instrument == idTenorSax || d.instrument == idBariSax || d.instrument == idSopranoSax || d.instrument == idFlugelhorn || d.instrument == idBaritone || d.instrument == idBassTrombone);
                 d.thin = l.held ? 0.0f : d.thin + (want.endsThin - d.thin) * std::min (1.0f, dt / 0.03f); color.thin = 20.0f * d.thin;
-                d.part.render (mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
+                d.part.render (d.front ? front[d.place] : mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
                 if (i == 0) l.sways = d.part.getPitch() - ask.bend - (float) l.note;
                 if (d.part.isSilent() && d.out <= 0.0f && d.wait < 0.0f) d.live = false; else alive = true;
             }
@@ -487,9 +494,15 @@ private:
         }
         // Where they sit: straight from there, and by way of the hall.
         const float wetStep = (wetWant - wetNow) * near;
+        float leads[64]; if (anyFore) std::fill (leads, leads + block, 0.0f);
         for (int p = 0; p < kPlaces; ++p)
         {
             if (! used[p]) { std::fill (mono[p], mono[p] + block, 0.0f); if (! playing && wetNow <= 0.0f) continue; }
+            if (fore[p])                                                                      // who stands in front is heard from there first, and only then by way of the hall
+            {
+                constexpr float kLess = 0.45f; const float w = kLess * wetNow, nearer = (1.0f - 0.85f * w) - dryGain * kLess; float fl, fr; equalPowerPan (0.24f * (float) (p - kPlaces / 2), fl, fr);
+                for (int i = 0; i < block; ++i) { leads[i] += front[p][i]; left[i] += nearer * fl * front[p][i]; right[i] += nearer * fr * front[p][i]; mono[p][i] += kLess * front[p][i]; }
+            }
             float gl, gr; equalPowerPan (0.24f * (float) (p - kPlaces / 2), gl, gr);
             if (used[p]) for (int i = 0; i < block; ++i) { left[i] += dryGain * gl * mono[p][i]; right[i] += dryGain * gr * mono[p][i]; }
             if (wetNow > 0.001f)
@@ -502,7 +515,7 @@ private:
         if (want.chamber > 0.0f || ringing > 0.0f)
         {
             ringing += (want.chamber - ringing) * near; if (ringing < 1.0e-4f && want.chamber <= 0.0f) { ringing = 0.0f; chamber.reset(); }
-            float all[64]; std::fill (all, all + block, 0.0f); for (int p = 0; p < kPlaces; ++p) if (used[p]) for (int i = 0; i < block; ++i) all[i] += mono[p][i];
+            float all[64]; std::fill (all, all + block, 0.0f); if (anyFore) std::copy (leads, leads + block, all); else if (ring || want.chamber <= 0.0f) for (int p = 0; p < kPlaces; ++p) if (used[p]) for (int i = 0; i < block; ++i) all[i] += mono[p][i];
             chamber.process (all, 0.55f * ringing, left, right, block);
         }
         wetNow += wetStep; at += (size_t) block;

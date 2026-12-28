@@ -51,9 +51,10 @@ eff_b = eff_b.replace(old_sig,
 
 # --- Vaskikas' own additions hook in after each effect (Source/DSP/FxExtras.h) -----------
 for old, new in [
-    ('class Effects {\npublic:\n', "// Vaskikas' own additions (FxExtras.h) are called after each effect: they are not part of TapparSAW's suite.\nstruct FxHooks { virtual ~FxHooks() = default; virtual void after(int effect, float* L, float* R, int n, const float* v, float mix) noexcept = 0; };\n\nclass Effects {\npublic:\n    FxHooks* hooks = nullptr;\n"),
+    ('class Effects {\npublic:\n', "// Vaskikas' own additions (FxExtras.h) are called after each effect: they are not part of TapparSAW's suite.\nstruct FxHooks { virtual ~FxHooks() = default; virtual void after(int effect, float* L, float* R, int n, const float* v, float mix) noexcept = 0;\n    virtual int chorusType(int asked, int n) noexcept { (void)n; return asked; } virtual float chorusShare() const noexcept { return 1; } }; // a chorus type of Vaskikas' own: what the suite plays meanwhile, and how much of it\n\nclass Effects {\npublic:\n    FxHooks* hooks = nullptr;\n"),
     ('            if (mx[f] <= 0) continue;\n            switch (f) {', '            if (mx[f] <= 0) { if (hooks) hooks->after(f, L, R, n, v, 0); continue; }\n            switch (f) {'),
     ('                default: reverb(L, R, n, v[RvSize], v[RvDecay], v[RvDamp], v[RvAir], mx[f]);\n            }', '                default: reverb(L, R, n, v[RvSize], v[RvDecay], v[RvDamp], v[RvAir], mx[f]);\n            }\n            if (hooks) hooks->after(f, L, R, n, v, mx[f]);'),
+    ('case FxChorus: chorus(L, R, n, (int)v[ChType], v[ChRate], v[ChDepth], mx[f]); break;', 'case FxChorus: { const int type = hooks ? hooks->chorusType((int)v[ChType], n) : std::min(8, (int)v[ChType]); chorus(L, R, n, type, v[ChRate], v[ChDepth], mx[f] * (hooks ? hooks->chorusShare() : 1)); break; }'),
 ]:
     assert old in eff_b, old
     eff_b = eff_b.replace(old, new, 1)

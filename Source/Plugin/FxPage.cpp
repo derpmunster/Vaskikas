@@ -566,11 +566,11 @@ FxPage::FxPage (VaskikasProcessor& p) : processor (p), state (p.getState())
 
     // ---- Chorus -----------------------------------------------------------------------------
     auto& chorus = effect (fx::FxChorus, 680, 152, 240, "Copies that drift in time, for width");
-    chorus.choice (state, 800, 157, 120, idOf (fx::ChType), {}, "Wide, or the character of a classic unit");
+    chorus.choice (state, 800, 157, 120, idOf (fx::ChType), {}, "Wide, the character of a classic unit, or Smoke: an old record in a small, late room");
     chorus.knob (state, 720, upper, idOf (fx::ChRate),  "Speed", "How fast the copies drift");
     chorus.knob (state, 800, upper, idOf (fx::ChDepth), "Depth", "How far they drift");
     chorus.knob (state, 880, upper, idOf (fx::ChMix),   "Mix",   "How much of them is heard beside the clean sound");
-    chorus.knob (state, 720, lower, idOf (fx::ChNoise), "Noise", "The hiss of the bucket-brigade chips in the old units");
+    chorus.knob (state, 720, lower, idOf (fx::ChNoise), "Noise", "The hiss of the bucket-brigade chips in the old units. With Smoke: the glowing air, and the embers in it");
     chorus.lamp (state, 776, lower - 14, idOf (fx::ChGate), "Noise gate", "The hiss stops when the sound does");
 
     // ---- Delay ------------------------------------------------------------------------------

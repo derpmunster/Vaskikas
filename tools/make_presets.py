@@ -14,7 +14,7 @@ TRIMS = ROOT / "tools/preset_trims.json"
 # ---- Words for numbers (the order of the lists in the engine) ------------------------------------------------------------------
 WHO = {n: i for i, n in enumerate("trumpet horn trombone tuba flute oboe clarinet bassoon altosax barisax flugel baritone englishhorn bassclarinet basstrombone sopranosax altoflute piccolo tenorsax".split())}
 OTHER = {n: i + 1 for n, i in WHO.items()} | {n: 25 + i for i, n in enumerate("saw square pulse soft glass ah oo bars".split())}
-WHO |= dict(trumpets=40, horns=41, trombones=42, brass=43, pophorns=44, saxes=45, saxquartet=46, quintet=47, winds=48, organ=60)
+WHO |= dict(trumpets=40, horns=41, trombones=42, brass=43, pophorns=44, saxes=45, saxquartet=46, quintet=47, winds=48, marching=49, street=50, organ=60)
 MUTE = dict(open=0, straight=1, cup=2, harmon=3, plunger=4, bucket=5, stopped=6)
 FRILL = dict(none=0, feel=1, scoop=2, fall=3, doit=4, shake=5, trill=6, flutter=7, growl=8)
 LANE = {n: i for i, n in enumerate("auto tongued soft staccato accented legato slurred double scoop fall doit shake trill flutter growl".split())}
@@ -90,7 +90,7 @@ TARGET = -19.0                   # dB, the loudest 0.2 s of a chord (tools/prese
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
 # (their phrases go up to the loudest a player can: room for that, dB)
 ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Brass Rubber Bass": -1, "Horn Choir": 1,
-        "Swing Forge": -6, "Ska Forge": -5, "March Forge": -4, "Parade Forge": -3, "Doom Forge": -3, "Trance Forge": -1, "Dawn Forge": -1, "Score Forge": -1, "Bass Trombone": -2}
+        "Swing Forge": -6, "Ska Forge": -5, "March Forge": -4, "Parade Forge": -3, "Doom Forge": -3, "Trance Forge": -3, "Polka Forge": -4, "Jungle Forge": -3, "Liquid Forge": -2, "Dawn Forge": -1, "Score Forge": -1, "Bass Trombone": -2}
 
 def write(trims):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- Vaskikas factory presets. Freeware - free to use, free to share. Written by tools/make_presets.py. -->', '<VaskikasBank name="Factory" version="1">']
@@ -138,6 +138,7 @@ if __name__ == "__main__":
     assert not twice, f"two presets with one name: {twice}"
     carried(); phrases(); checked()
     trims = json.loads(TRIMS.read_text()) if TRIMS.exists() else {}
+    before = dict(trims)
     if "--keep" not in sys.argv:
         organs = {p["name"] for p in BANK if p["category"] == "Pipe Organ"}
         for turn in range(2 if len(trims) == len(BANK) else 4):
@@ -146,7 +147,8 @@ if __name__ == "__main__":
                 want = TARGET + (ORGAN if n in organs else 0) + ROOM.get(n, 0) - s["loud"]; want = min(want, -2.0 - s["peak"])          # (and nothing runs into the limiter)
                 trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + (1.0 if turn == 0 else .8) * want)), 2)
         write(trims); with_its_phrase(trims)
-        trims = {n: trims[n] for n in names}; TRIMS.write_text(json.dumps(trims, indent=0) + "\n")
+        # (a level that is right within half a decibel stays as it was: what was approved does not move)
+        trims = {n: before[n] if abs(before.get(n, 99) - trims[n]) < .5 else trims[n] for n in names}; TRIMS.write_text(json.dumps(trims, indent=0) + "\n")
     write(trims)
     kinds = {}
     for p in BANK: kinds[p["category"]] = kinds.get(p["category"], 0) + 1
