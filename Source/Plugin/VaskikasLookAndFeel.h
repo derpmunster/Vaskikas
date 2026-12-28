@@ -180,7 +180,7 @@ inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
     g.fillPath (p);
 }
 
-/** The name, 210 units wide and 39 high at scale 1, standing on its baseline. */
+/** The name, 182 units wide and 39 high at scale 1, standing on its baseline. */
 inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale, juce::Colour colour)
 {
     static const juce::Path name = []
@@ -198,21 +198,30 @@ inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float 
             arc (x + 3.95f,  -7.95f, 5.05f, 0.0f, 2.0f);
             arc (x,          -7.95f, 5.05f, 2.0f, 2.5f);
         };
-        p.startNewSubPath (14.4f, -36.0f);   arc (6.2f, -11.1f, 8.2f, 1.0f, 2.5f);                                                                     // J
-        arc (32.8f, -14.9f, 8.2f, 3.0f, 5.0f, true);   arc (32.8f, -11.1f, 8.2f, 1.0f, 3.0f);   p.closeSubPath();                                     // o
-        p.startNewSubPath (51.6f, -26.0f);   arc (59.8f, -11.1f, 8.2f, 3.0f, 1.0f);   stem (68.0f, -26.0f);                                            // u
-        letterS (83.25f);
-        stem (102.6f, -26.0f);                                                                                                                        // i
-        stem (114.4f, -26.0f);                                                                                                                        // m
-        for (const float x : { 121.6f, 136.0f }) { arc (x, -15.9f, 7.2f, 3.0f, 5.0f, true); p.lineTo (x + 7.2f, 0.0f); }
-        stem (154.8f, -26.0f);                                                                                                                        // i
-        p.startNewSubPath (165.4f, -12.6f);  p.lineTo (181.8f, -12.6f);   arc (173.6f, -14.9f, 8.2f, 1.0f, -1.0f);   arc (173.6f, -11.1f, 8.2f, 3.0f, 1.5f);   // e
-        letterS (196.45f);
+        const auto letterA = [&] (float x)
+        {
+            arc (x + 7.2f, -14.9f, 8.2f, 3.0f, 5.0f, true);   arc (x + 7.2f, -11.1f, 8.2f, 1.0f, 3.0f);   p.closeSubPath();
+            stem (x + 15.4f, -26.0f);
+        };
+        const auto letterK = [&] (float x)
+        {
+            stem (x, -37.5f);
+            p.startNewSubPath (x + 13.2f, -26.0f);   p.lineTo (x + 2.0f, -12.4f);
+            p.startNewSubPath (x + 5.4f, -15.4f);    p.lineTo (x + 14.4f, 0.0f);
+        };
+        p.startNewSubPath (0.6f, -36.0f);   p.lineTo (11.8f, -2.6f);   p.lineTo (13.4f, -2.6f);   p.lineTo (24.6f, -36.0f);                             // V
+        letterA (31.0f);
+        letterS (60.4f);
+        letterK (80.0f);
+        stem (106.4f, -26.0f);                                                                                                                        // i
+        letterK (118.0f);
+        letterA (141.0f);
+        letterS (170.4f);
 
         juce::Path outline;
         juce::PathStrokeType (5.8f, juce::PathStrokeType::mitered, juce::PathStrokeType::butt).createStrokedPath (outline, p, {}, 8.0f);
-        for (const float x : { 102.6f, 154.8f }) outline.addQuadrilateral (x, -38.4f, x + 4.7f, -33.7f, x, -29.0f, x - 4.7f, -33.7f);           // the points
-        outline.applyTransform (juce::AffineTransform::translation (1.65f, 0.0f));                                                            // (the J ends left of its curve)
+        outline.addQuadrilateral (106.4f, -38.4f, 111.1f, -33.7f, 106.4f, -29.0f, 101.7f, -33.7f);                                               // the point
+        outline.applyTransform (juce::AffineTransform::translation (2.2f, 0.0f));
         return outline;
     }();
     g.setColour (colour);
