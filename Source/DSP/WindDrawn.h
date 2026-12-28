@@ -100,8 +100,9 @@ public:
             const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
             const float own = b.lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
                             + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
+            const float kept = kMostWander * std::tanh (own / kMostWander);      // (a player's tone moves, but no part of it ever breaks out)
             const float wide = b.lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
-            next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + own - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
+            next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + kept - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
         }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
         alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];
@@ -146,6 +147,7 @@ public:
 
 private:
     static constexpr int kRow = windtone::kOvertones + windtone::kNoiseBands, kGroups = 11, kMost = 64;
+    static constexpr float kMostWander = 8.0f;      // dB
     static constexpr float kCentre[kBands] { 180.0f, 370.0f, 740.0f, 1500.0f, 2500.0f, 3700.0f, 5400.0f, 7700.0f };
     static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 4.1f) * 43758.547f; return 0.18f * (v - std::floor (v)); }
     /** out k = the first turned k + 1 times. */

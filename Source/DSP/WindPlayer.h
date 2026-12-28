@@ -113,7 +113,7 @@ public:
             const float loose = how.hard > 0.0f ? 1.0f - 0.4f * how.hard : 1.0f;
             scoop = my.scoopMean + my.scoopSpread * loose * (rng.nextBipolar() + rng.nextBipolar()) * 0.8f;
             vibPhase = rng.nextUnipolar(); vibDeep = 0.5f + 0.9f * rng.nextUnipolar(); vibSpeed = 1.0f + 0.07f * rng.nextBipolar();
-            lively = std::exp (0.45f * (rng.nextBipolar() + rng.nextBipolar()));
+            lively = std::exp (0.35f * (rng.nextBipolar() + rng.nextBipolar()));
             pitchSlow.start (rng); breathSlow.start (rng); started = false;
         }
         sounding = true; joined = going; age = going ? age : 0.0f; noteAge = 0.0f; ending = false; leaving = 0.0f; trillPhase = 0.0f; shakePhase = 0.0f;

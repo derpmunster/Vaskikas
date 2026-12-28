@@ -49,3 +49,13 @@ note stays locked to its overtones, and nearly every note is tongued, so there i
 notes. What the tubes did badly: the flute needs 80 ms to speak at any pressure that sounds right, and the lips burst into
 noise at the tongue. Two attempts were made at both, not three. The tubes stay in the code (`WindTubes.h`) for the
 hybrids, where a synth is blown through a horn.
+
+## Listening round 1 (28 Dec 2026)
+
+- Side by side with recorded players on the same notes, single long notes broke out: overtones 8 to 14 up to 25 dB too strong. The overtones' own wandering
+  (fitted at its limit, 6 dB, times the restlessness of a note) had a tail without an end. It is now held within 8 dB (`kMostWander`), and the restlessness is drawn narrower.
+- Set-aside pieces, before and after: tone 3.4 to 3.2 dB (trumpet), 4.2 to 4.0 (trombone), 4.1 to 3.8 (tuba), 1.6 to 1.5 (flute), 3.0 to 2.9 (oboe), 3.9 (clarinet), 4.0 to 3.7 (alto sax), 3.2 to 2.8 (baritone sax);
+  apart 0.70 to 0.94 (0.04 to 0.08 more than before; two real players: 0.56 to 1.25). Horn and bassoon have no set-aside piece.
+- Habits: these players hardly use vibrato, but for the flute (13 to 17 cents, 2 dB, 5 a second, growing from 0.3 to 1 s); trumpet about 5 cents, alto sax 5 to 10.
+  A slur dips by 3 to 6 dB (treble 7 to 25) for 15 to 30 ms. A note's end falls from 3 to 20 dB down in 60 to 120 ms.
+- Trap: the engine's grains are on by default (15 %, an octave down). A preset of soloists has to set granMix to 0.
