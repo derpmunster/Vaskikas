@@ -57,7 +57,7 @@ inline constexpr const char* kWindFrillNames[] { "None", "By feel", "Scoop", "Fa
 struct WindRow { int instrument, players, low, high; float db, x; };
 
 struct WindGroup { const char* name; bool oneEach; int rows; WindRow row[6]; };        // oneEach: every note goes to the one player it suits best who is free
-inline constexpr int kWindGroups = 9;
+inline constexpr int kWindGroups = 9, kPopHorns = 4, kSaxQuartet = 6;
 inline const WindGroup* windGroups() noexcept
 {
     static const WindGroup all[kWindGroups]
@@ -105,6 +105,7 @@ struct WindParams
     float stage = 0.3f;                  // 0 close and dry .. 1 far back in the hall
     float blow = 0.0f, tune = 0.0f;      // dB and semitones that everybody gets (the mod matrix; Master tune)
     float ends = 0.3f;                   // how long a note rings out
+    float endsThin = 0.0f;               // 0 all of it .. 1 without its lows, so that a bass leaves room for the next note
     float start = 0.0f, startTime = 0.25f;                                         // who has the start of a note and who the rest (see HybridParams)
     OrganParams organ;                   // the pipe organ's own
 };
@@ -243,7 +244,7 @@ public:
 private:
     static constexpr double kTogether = 0.035;
     struct Key { NoteKey key; int note; float velocity; };
-    struct Desk { WindPart part; bool live = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
+    struct Desk { WindPart part; bool live = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f, thin = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
     struct Line
     {
         std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
@@ -468,6 +469,9 @@ private:
                 const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
+                // (The trombone and the large sections were approved as they are, 28 Dec 2026: they stay so.)
+                color.whole = d.instrument != idTrombone && ! windInstruments()[d.instrument].asRecorded && (want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet);
+                d.thin = l.held ? 0.0f : d.thin + (want.endsThin - d.thin) * std::min (1.0f, dt / 0.03f); color.thin = 20.0f * d.thin;
                 d.part.render (mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
                 if (i == 0) l.sways = d.part.getPitch() - ask.bend - (float) l.note;
                 if (d.part.isSilent() && d.out <= 0.0f && d.wait < 0.0f) d.live = false; else alive = true;

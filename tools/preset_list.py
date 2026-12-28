@@ -280,7 +280,7 @@ add("Pipe Organ", "Church", "Acoustic", organ(**CHURCH), [
 ("Solo Trumpet Stop", stops(trumpet8=1, principal8=.4, octave4=.3) | dict(orgSplit=0), "A tune over another hand."),
 ("Oboe Stop", stops(oboe8=1, flute8=.5) | dict(orgTremulant=.3, orgSplit=0), "A small reed for a melody."),
 ("Trumpet Tune", stops(principal8=1, octave4=.9, octave2=.7, mixture=.5, trumpet8=1, subbass=.9), "Brides come in."),
-("Toccata Organ", stops(bourdon16=.6, principal8=1, octave4=1, quint=.6, octave2=1, mixture=1, trumpet8=.7, subbass=1, open32=.6, trombone16=.8) | dict(orgChiff=.7, **room(.36, .95, 5.5)), "Fast hands in a big room."),
+("Toccata Organ", stops(bourdon16=.6, principal8=1, octave4=1, quint=.6, octave2=1, mixture=1, trumpet8=.7, subbass=1, open32=.6, trombone16=.8) | dict(orgChiff=.85, orgSpeech=.3, **room(.36, .95, 5.5)), "Fast hands in a big room."),
 ("Quint Color", stops(gedackt8=1, quint=.8, flute4=.4, subbass=.4), "A twelfth over the tone: hollow and nasal."),
 ("Cornet", stops(flute8=1, flute4=.8, quint=.8, octave2=.7) | dict(orgSplit=0), "Old solo color from the first five overtones."),
 ("Bells of the Mixture", stops(mixture=1, gedackt8=.5, octave2=.4), "Glitter at the top."),
@@ -439,7 +439,7 @@ add("Basses", "House", "Unique", bass("tuba"), [
 ("Tuba and Saw", {}, "The tuba gives the weight, the saw the line."),
 ("Bari Bass", dict(windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
 ("Bass Clarinet Sub", dict(windWho=WHO["bassclarinet"], sawLevel=0, subLevel=1, cutoff=500, xyY=.6), "Wood on top, sine below."),
-("Reed Rubber Bass", dict(windWho=WHO["barisax"], xyY=.72, windOther=OTHER["basstrombone"], toneMorph=.45, windBright=.72, windDynamics=.7, windFrill=FRILL["growl"], windFrills=.25, windSlur=.75, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=900, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A baritone sax and a bass trombone in one throat. Overlap the notes and it bounces between them."),
+("Reed Rubber Bass", dict(windWho=WHO["barisax"], xyY=.72, windOther=OTHER["basstrombone"], toneMorph=.45, windBright=.72, windDynamics=.7, windFrill=FRILL["growl"], windFrills=.25, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=900, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A baritone sax and a bass trombone in one throat. Overlap the notes and it bounces between them."),
 ("Brass Edge Bass", dict(windWho=WHO["basstrombone"], hybHorn=1, hybBrass=1, xyY=.3, cutoff=5000), "Play it hard: the horn tears the wave."),
 ])
 add("Basses", "Hip-hop", "Unique", bass("tuba"), [
@@ -482,7 +482,7 @@ add("Pads", "House", "Unique", pad("pophorns", **HALL), [
 ("Saxes Through a Wall", dict(windWho=WHO["saxes"], xyY=.75, cutoff=500, windBright=.3, windStage=.8), "The party is next door."),
 ])
 add("Hybrids", "Cinematic", "Unique", both("trombones", **HALL), [
-("Braam", dict(windWho=WHO["brass"], xyY=.75, windBright=.85, windPlayers=1, windDynamics=.9, windStage=.6, windEnds=.6, hybBreath=.9, hybHorn=1, hybBrass=1, hybBell=1 + WHO["basstrombone"], sawLevel=.6, subLevel=1, detune=5, drift=.7, ensMix=.15, cutoff=2400, **env(.01, .9, .9, 1.6), **dirt(.2, 7, .35), **room(.34, .95, 5)), "Every low brass player there is, at full strength, and the ground under them. One low key is enough."),
+("Braam", dict(windWho=WHO["brass"], xyY=.58, windBright=.34, windPlayers=1, windDynamics=.9, windHuman=.75, windStage=.6, windEnds=.6, hybBreath=.9, hybHorn=1, hybBrass=.35, hybBell=1 + WHO["basstrombone"], sawLevel=1, subLevel=1, detune=7, drift=1, ensMix=0, cutoff=700, **fenv(1.8, .03, 1, .2, 1), **env(.01, 1.2, .7, 1.6), fxEOn=1, fxELoF=130, fxELoG=2.5, fxE2F=2400, fxE2G=-2.5, fxE2Q=.7, **room(.34, .95, 5)), "Every low brass player there is, at full strength, and the ground under them. One low key is enough."),
 ("Two Horns, One Real", dict(windWho=WHO["horn"], windPlayers=0, xyY=.5, hybHorn=1, hybBreath=1, hybBrass=.7, sawLevel=1, cutoff=4200, **env(.03, .3, 1, .4), ensMix=.1), "A player on one side, a machine through the same horn on the other."),
 ("Organ With Lungs", dict(windWho=WHO["winds"], xyY=.75, windOther=OTHER["bars"], toneMorph=.5, windVibrato=.2, cutoff=2400), "Woodwinds that lean toward an electric organ."),
 ])

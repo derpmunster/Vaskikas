@@ -159,8 +159,8 @@ public:
             float pitch = key, joint = 0.0f;
             if (joined && noteAge < 0.4f)
             {
-                const float m = stroke.moveTime, x = clampf (noteAge / std::max (m, 0.001f), 0.0f, 1.0f), go = x * x * (3.0f - 2.0f * x); pitch = from + (key - from) * go;
-                const float d = (noteAge - 0.5f * m) / (stroke.dipTime + 0.25f * m), dip = std::exp (-0.7f * d * d);
+                const float m = stroke.moveTime, x = clampf ((noteAge - 0.003f) / std::max (m, 0.001f), 0.0f, 1.0f), go = x * x * (3.0f - 2.0f * x); pitch = from + (key - from) * go;
+                const float d = (noteAge - 0.003f - 0.5f * m) / (stroke.dipTime + 0.25f * m), dip = std::exp (-0.7f * d * d) * smooth (noteAge / 0.009f);      // (it begins from where the note was: at once, it would be a pop)
                 joint = stroke.dip * dipped * dip; b.dark = 2.6f * joint;
             }
             if (std::abs (stroke.trill) > 0.0f && noteAge > 0.03f) { trillPhase += dt * stroke.trillRate * (0.88f + 0.12f * std::min (1.0f, noteAge / 0.5f)); const float x = trillPhase - std::floor (trillPhase); if (x < 0.5f) pitch += stroke.trill; const float e = std::min (std::abs (x - 0.5f), std::min (x, 1.0f - x)) / stroke.trillRate; if (e < 0.008f) { target -= 3.0f * (1.0f - e / 0.008f); b.dark += 6.0f * (1.0f - e / 0.008f); } }
@@ -201,6 +201,7 @@ public:
     }
 
 private:
+    static float smooth (float x) noexcept { x = clampf (x, 0.0f, 1.0f); return x * x * (3.0f - 2.0f * x); }
     static constexpr float kLeast = 0.055f;
     WindHabits my; Random rng; WindStroke stroke;
     Wander pitchSlow, pitchFast, breathSlow, breathFast;
