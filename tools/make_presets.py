@@ -64,6 +64,9 @@ def phrases():
 # ---- Writing -------------------------------------------------------------------------------------------------------------------
 TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
+# (their phrases go up to the loudest a player can: room for that, dB)
+ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Horn Choir": -2, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -2}
+
 def write(trims):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- Vaskikas factory presets. Freeware - free to use, free to share. Written by tools/make_presets.py. -->', '<VaskikasBank name="Factory" version="1">']
     for p in BANK:
@@ -104,7 +107,7 @@ if __name__ == "__main__":
         for turn in range(4):
             write(trims); got = measured()
             for n, s in got.items():
-                want = TARGET + (ORGAN if n in organs else 0) - s["loud"]; want = min(want, -2.0 - s["peak"])          # (and nothing runs into the limiter)
+                want = TARGET + (ORGAN if n in organs else 0) + ROOM.get(n, 0) - s["loud"]; want = min(want, -2.0 - s["peak"])          # (and nothing runs into the limiter)
                 trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + (1.0 if turn == 0 else .8) * want)), 2)
         trims = {n: trims[n] for n in names}; TRIMS.write_text(json.dumps(trims, indent=0) + "\n")
     write(trims)

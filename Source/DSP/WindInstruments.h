@@ -29,6 +29,8 @@ struct WindInstrument
     float lungs;                                     // seconds that a breath lasts at a middle loudness
     bool  slide = false;                             // no valves: from note to note the pitch is on its way
     float lower = 0.0f;                              // its table is that of a relative who sounds so many keys higher (or lower)
+    float calm = 0.0f;                               // dB of breath that were on the recordings and are too much from a chair (28 Dec 2026)
+    bool  asRecorded = false;                        // the owner approved it with the breath as it was measured
 };
 
 inline WindInstrument* windInstruments() noexcept
@@ -36,27 +38,27 @@ inline WindInstrument* windInstruments() noexcept
     using namespace windtone; using namespace windfit; using enum WindFamily;
     static WindInstrument all[]
     {
-        { "trumpet",      "Trumpet",       &windtone::trumpet,      trumpetLife,      trumpetHabits,      brass,  52, 86, { 6.0f, 0.3f, 5.1f }, 12.0f },
-        { "horn",         "French Horn",   &windtone::horn,         hornLife,         hornHabits,         brass,  34, 77, { 0.0f, 0.0f, 5.0f }, 10.0f },
-        { "trombone",     "Trombone",      &windtone::trombone,     tromboneLife,     tromboneHabits,     brass,  40, 74, { 5.0f, 0.4f, 4.9f },  9.0f, true },
-        { "tuba",         "Tuba",          &windtone::tuba,         tubaLife,         tubaHabits,         brass,  26, 65, { 3.0f, 0.3f, 4.6f },  6.0f },
-        { "flute",        "Flute",         &windtone::flute,        fluteLife,        fluteHabits,        flutes, 59, 96, { 13.0f, 1.9f, 5.0f }, 8.0f },
-        { "oboe",         "Oboe",          &windtone::oboe,         oboeLife,         oboeHabits,         reeds,  58, 91, { 7.0f, 1.3f, 5.3f }, 16.0f },
-        { "clarinet",     "Clarinet",      &windtone::clarinet,     clarinetLife,     clarinetHabits,     reeds,  50, 94, { 0.0f, 0.0f, 5.0f }, 13.0f },
-        { "bassoon",      "Bassoon",       &windtone::bassoon,      bassoonLife,      bassoonHabits,      reeds,  34, 76, { 8.0f, 1.2f, 5.0f }, 10.0f },
-        { "altosax",      "Alto Sax",      &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  49, 81, { 10.0f, 0.8f, 4.9f }, 10.0f },
-        { "barisax",      "Baritone Sax",  &windtone::barisax,      barisaxLife,      barisaxHabits,      reeds,  36, 69, { 8.0f, 0.7f, 4.6f }, 7.0f },
-        { "flugelhorn",   "Flugelhorn",    &windtone::flugelhorn,   flugelhornLife,   flugelhornHabits,   brass,  52, 82, { 6.0f, 0.4f, 4.9f }, 11.0f },
-        { "baritone",     "Baritone Horn", &windtone::baritone,     baritoneLife,     baritoneHabits,     brass,  40, 70, { 6.0f, 0.4f, 4.9f },  9.0f },
-        { "englishhorn",  "English Horn",  &windtone::englishhorn,  englishhornLife,  englishhornHabits,  reeds,  52, 81, { 7.0f, 1.3f, 5.1f }, 14.0f },
-        { "bassclarinet", "Bass Clarinet", &windtone::bassclarinet, bassclarinetLife, bassclarinetHabits, reeds,  34, 77, { 0.0f, 0.0f, 4.8f },  9.0f },
+        { "trumpet",      "Trumpet",       &windtone::trumpet,      trumpetLife,      trumpetHabits,      brass,  52, 86, { 6.0f, 0.3f, 5.1f }, 12.0f, false, 0.0f, 4.0f },
+        { "horn",         "French Horn",   &windtone::horn,         hornLife,         hornHabits,         brass,  34, 77, { 0.0f, 0.0f, 5.0f }, 10.0f, false, 0.0f, 2.0f },
+        { "trombone",     "Trombone",      &windtone::trombone,     tromboneLife,     tromboneHabits,     brass,  40, 74, { 5.0f, 0.4f, 4.9f },  9.0f, true, 0.0f, 8.0f },
+        { "tuba",         "Tuba",          &windtone::tuba,         tubaLife,         tubaHabits,         brass,  26, 65, { 3.0f, 0.3f, 4.6f },  6.0f, false, 0.0f, 14.0f },
+        { "flute",        "Flute",         &windtone::flute,        fluteLife,        fluteHabits,        flutes, 59, 96, { 13.0f, 1.9f, 5.0f }, 8.0f, false, 0.0f, 6.0f },
+        { "oboe",         "Oboe",          &windtone::oboe,         oboeLife,         oboeHabits,         reeds,  58, 91, { 7.0f, 1.3f, 5.3f }, 16.0f, false, 0.0f, 0.0f, true },
+        { "clarinet",     "Clarinet",      &windtone::clarinet,     clarinetLife,     clarinetHabits,     reeds,  50, 94, { 0.0f, 0.0f, 5.0f }, 13.0f, false, 0.0f, 0.0f, true },
+        { "bassoon",      "Bassoon",       &windtone::bassoon,      bassoonLife,      bassoonHabits,      reeds,  34, 76, { 8.0f, 1.2f, 5.0f }, 10.0f, false, 0.0f, 0.0f },
+        { "altosax",      "Alto Sax",      &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  49, 81, { 10.0f, 0.8f, 4.9f }, 10.0f, false, 0.0f, 5.0f },
+        { "barisax",      "Baritone Sax",  &windtone::barisax,      barisaxLife,      barisaxHabits,      reeds,  36, 69, { 8.0f, 0.7f, 4.6f }, 7.0f, false, 0.0f, 14.0f },
+        { "flugelhorn",   "Flugelhorn",    &windtone::flugelhorn,   flugelhornLife,   flugelhornHabits,   brass,  52, 82, { 6.0f, 0.4f, 4.9f }, 11.0f, false, 0.0f, 5.0f },
+        { "baritone",     "Baritone Horn", &windtone::baritone,     baritoneLife,     baritoneHabits,     brass,  40, 70, { 6.0f, 0.4f, 4.9f },  9.0f, false, 0.0f, 2.0f },
+        { "englishhorn",  "English Horn",  &windtone::englishhorn,  englishhornLife,  englishhornHabits,  reeds,  52, 81, { 7.0f, 1.3f, 5.1f }, 14.0f, false, 0.0f, 0.0f },
+        { "bassclarinet", "Bass Clarinet", &windtone::bassclarinet, bassclarinetLife, bassclarinetHabits, reeds,  34, 77, { 0.0f, 0.0f, 4.8f },  9.0f, false, 0.0f, 14.0f },
         // Only single notes of these were at hand: they are played as their nearest relatives are.
-        { "basstrombone", "Bass Trombone", &windtone::basstrombone, tromboneLife,     tromboneHabits,     brass,  34, 67, { 4.0f, 0.3f, 4.7f },  7.0f, true },
-        { "sopranosax",   "Soprano Sax",   &windtone::sopranosax,   altosaxLife,      altosaxHabits,      reeds,  56, 87, { 8.0f, 0.7f, 5.2f }, 12.0f },
-        { "altoflute",    "Alto Flute",    &windtone::altoflute,    fluteLife,        fluteHabits,        flutes, 55, 91, { 14.0f, 1.7f, 4.8f }, 7.0f },
+        { "basstrombone", "Bass Trombone", &windtone::basstrombone, tromboneLife,     tromboneHabits,     brass,  34, 67, { 4.0f, 0.3f, 4.7f },  7.0f, true, 0.0f, 8.0f },
+        { "sopranosax",   "Soprano Sax",   &windtone::sopranosax,   altosaxLife,      altosaxHabits,      reeds,  56, 87, { 8.0f, 0.7f, 5.2f }, 12.0f, false, 0.0f, 5.0f },
+        { "altoflute",    "Alto Flute",    &windtone::altoflute,    fluteLife,        fluteHabits,        flutes, 55, 91, { 14.0f, 1.7f, 4.8f }, 7.0f, false, 0.0f, 8.0f },
         // And nothing at all of these: a relative, built smaller or larger.
-        { "piccolo",      "Piccolo",       &windtone::flute,        fluteLife,        fluteHabits,        flutes, 74, 108, { 9.0f, 1.4f, 5.4f }, 9.0f, false, 12.0f },
-        { "tenorsax",     "Tenor Sax",     &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  44, 76, { 10.0f, 0.8f, 4.8f }, 8.0f, false, -5.0f },
+        { "piccolo",      "Piccolo",       &windtone::flute,        fluteLife,        fluteHabits,        flutes, 74, 108, { 9.0f, 1.4f, 5.4f }, 9.0f, false, 12.0f, 6.0f },
+        { "tenorsax",     "Tenor Sax",     &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  44, 76, { 10.0f, 0.8f, 4.8f }, 8.0f, false, -5.0f, 6.0f },
     };
     return all;
 }
@@ -106,7 +108,13 @@ public:
     void become (int instrument) noexcept
     {
         if (instrument == which) return;
-        const auto& w = windInstruments()[instrument]; player.habitsOf (w.habits); drawn.become (*w.tone, w.life, w.lower); which = instrument;
+        const auto& w = windInstruments()[instrument]; WindLife life = w.life;
+        if (! w.asRecorded)                          // (the fits gave the breath everything at a start that the overtones could not explain: heard, it was a puff of air at every note)
+        {
+            life.noiseStart = std::min (5.0f, 0.3f * life.noiseStart); life.noiseTop = std::min (5.0f, 0.3f * life.noiseTop); life.pulse = 0.85f;
+            for (float& n : life.noise) n -= w.calm;
+        }
+        player.habitsOf (w.habits); drawn.become (*w.tone, life, w.lower); which = instrument;
     }
     int  instrument() const noexcept { return which; }
     void begin (float key, float level, const WindStroke& how) noexcept { player.begin (key, level, how); }

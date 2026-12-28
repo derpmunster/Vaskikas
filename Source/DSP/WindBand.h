@@ -55,8 +55,6 @@ inline constexpr const char* kWindFrillNames[] { "None", "By feel", "Scoop", "Fa
 
 /** Who sits in a group. */
 struct WindRow { int instrument, players, low, high; float db, x; };
-/** dB. The breath of a flute is measured close to the lips; an owner who listened from a chair found that far too much of it. */
-inline constexpr float kFluteCalm = 6.0f;
 
 struct WindGroup { const char* name; bool oneEach; int rows; WindRow row[6]; };        // oneEach: every note goes to the one player it suits best who is free
 inline constexpr int kWindGroups = 9;
@@ -330,7 +328,11 @@ private:
         if (! slurs)
         {
             s.hard = velocity < 0.34f ? -0.25f - 0.5f * (0.34f - velocity) / 0.34f : accent();
-            if (reads && lasts > 0.0f) { if (lasts < 0.14f) s.shortens = std::max (0.055f, 0.85f * lasts); else if (lasts < 0.35f) s.shortens = 0.78f * lasts; else if (lasts > 1.2f && since > 0.9f && velocity < 0.6f) s.hard -= 0.25f; }
+            if (reads && lasts > 0.0f)
+            {
+                const bool loud = brass || first == idAltoSax || first == idTenorSax || first == idBariSax || first == idSopranoSax;      // (these speak at once, and a short note of theirs is a whole one)
+                if (loud && lasts < 0.35f) { s.shortens = std::max (0.105f, 0.92f * lasts); s.hard = std::max (s.hard, clampf (0.35f + 0.8f * (velocity - 0.6f), 0.0f, 0.9f)); }
+                else if (lasts < 0.14f) s.shortens = std::max (0.055f, 0.85f * lasts); else if (lasts < 0.35f) s.shortens = 0.78f * lasts; else if (lasts > 1.2f && since > 0.9f && velocity < 0.6f) s.hard -= 0.25f; }
             const bool twice = (reads || lane == (int) WindLane::doubleTongue) && since < 0.15f && since > 0.03f;
             c.syllable = twice ? c.syllable ^ 1 : 0;
             if (twice) { s.gap = 0.012f; if (c.syllable) { s.louder -= 1.5f; s.hard = std::min (s.hard, 0.0f) - 0.15f; } }
@@ -338,7 +340,7 @@ private:
             switch (lane)
             {
                 case (int) WindLane::soft:         s.hard = -0.8f; break;
-                case (int) WindLane::staccato:     s.hard = 0.15f + 0.6f * accent(); s.shortens = lasts > 0.0f ? clampf (0.5f * lasts, 0.06f, 0.2f) : 0.11f; break;
+                case (int) WindLane::staccato:     s.hard = 0.3f + 0.5f * accent(); s.shortens = lasts > 0.0f ? clampf (0.6f * lasts, 0.08f, 0.2f) : 0.12f; break;
                 case (int) WindLane::accented:     s.hard = 0.7f + 0.3f * accent(); s.louder += 2.0f; break;
                 case (int) WindLane::legatoTongue: s.join = WindStroke::legatoTongue; s.hard = -0.2f; s.gap = 0.014f; break;
                 default: break;
@@ -461,7 +463,7 @@ private:
                 const float sing = 2.0f * want.vibrato * l.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
-                WindColor color = open; if (w.family == WindFamily::flutes) color.air -= kFluteCalm; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
+                WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
                 const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;

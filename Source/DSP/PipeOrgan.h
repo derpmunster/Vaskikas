@@ -95,7 +95,7 @@ public:
         for (auto& p : *pipes) { p.live = false; p.key = -1; }
         for (auto& k : keys) k = {};
         for (auto& p : places) p.clear();
-        pressure = 1.0f; moving = 0.0f; have = 0; tail = 0; tremPhase = 0.0f; tremNow = 0.0f; swellNow = -1.0f; quiet = -1.0f; ages = 0; air1.fill (0.0f); air2.fill (0.0f); air3.fill (0.0f); air4.fill (0.0f);
+        pressure = 1.0f; moving = 0.0f; have = 0; tail = 0; tremPhase = 0.0f; tremNow = 0.0f; swellNow = -1.0f; boxNow = 0.0f; quiet = -1.0f; ages = 0; air1.fill (0.0f); air2.fill (0.0f); air3.fill (0.0f); air4.fill (0.0f);
     }
     void setParameters (const OrganParams& p) noexcept { want = p; }
 
@@ -213,7 +213,9 @@ private:
         // How much of the whole organ is drawn: a full one is louder, but it does not have to break anything.
         float drawn = 0.0f; for (int s = 0; s < kOrganStops; ++s) drawn += want.stops[(size_t) s] * want.stops[(size_t) s] * dbToGain (2.0f * organStops()[s].db);
         const float q = std::pow (std::max (drawn, 0.3f), -0.32f); quiet = quiet < 0.0f ? q : quiet + (q - quiet) * near;
-        swellNow = swellNow < 0.0f ? want.swell : swellNow + (want.swell - swellNow) * near * 0.5f; const float shut = 1.0f - swellNow;
+        swellNow = swellNow < 0.0f ? want.swell : swellNow + (want.swell - swellNow) * near * 0.5f; float ask = 0.0f; int down = 0; for (auto& k : keys) if (k.used && k.held) { ask += k.expression.swell; ++down; }      // (a phrase that swells moves the pedal: 15 dB is the whole way)
+        if (down > 0) boxNow += (clampf (ask / (-15.0f * (float) down), 0.0f, 1.0f) - boxNow) * near * 0.3f;
+        const float shut = 1.0f - swellNow * (1.0f - 0.9f * boxNow);
         const float bright = 9.0f * (want.bright - 0.5f), blow = dbToGain (want.blow);
         for (int i = 0; i < kKeysDown; ++i)
         {
@@ -252,7 +254,7 @@ private:
             }
             if (! used[p.place]) { used[p.place] = true; std::fill (mono[p.place], mono[p.place] + block, 0.0f); }
             draw (p, dp, next, count, mono[p.place]);
-            const float puff = level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * shut);
+            const float puff = 0.4f * level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * shut);
             breath[p.place][hz < 700.0f ? 0 : 1] += puff * puff;
         }
         for (int i = 0; i < kKeysDown; ++i) if (keys[(size_t) i].used && ! alive[(size_t) i] && ! keys[(size_t) i].held)
@@ -317,7 +319,7 @@ private:
     static constexpr float kOct[kOver] { 0.0f, 1.0f, 1.585f, 2.0f, 2.322f, 2.585f, 2.807f, 3.0f, 3.17f, 3.322f, 3.459f, 3.585f, 3.7f, 3.807f, 3.907f, 4.0f, 4.087f, 4.17f, 4.248f, 4.322f, 4.392f, 4.459f, 4.524f, 4.585f };
     std::unique_ptr<std::array<Pipe, kPipes>> pipes; std::array<Key, kKeysDown> keys; std::array<StagePlace, kPlaces> places; OrganParams want; Random rng;
     std::array<float, 2 * kPlaces> air1 {}, air2 {}, air3 {}, air4 {}, airNow {};
-    float sr = 48000.0f, dt = 0.001f, duller = 0.3f, pressure = 1.0f, moving = 0.0f, tremPhase = 0.0f, tremNow = 0.0f, strainNow = 0.0f, breeze = 0.0f, swellNow = -1.0f, quiet = -1.0f, turnC[kOver] {}, turnS[kOver] {};
+    float sr = 48000.0f, dt = 0.001f, duller = 0.3f, pressure = 1.0f, moving = 0.0f, tremPhase = 0.0f, tremNow = 0.0f, strainNow = 0.0f, breeze = 0.0f, swellNow = -1.0f, boxNow = 0.0f, quiet = -1.0f, turnC[kOver] {}, turnS[kOver] {};
     int block = 32, have = 0, tail = 0, stoodFor = -1; size_t mask = 0, written = 0; uint64_t ages = 0;
     float left[64] {}, right[64] {};
 };

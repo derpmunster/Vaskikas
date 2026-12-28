@@ -27,6 +27,7 @@ struct WindLife
     float follow = 0.8f;                             // dB: how much brighter the tenth gets when the breath stirs by 1 dB
     float noiseStart = 0.0f, noiseTop = 0.0f;        // dB: more breath at a start, at the bottom and at the top
     float noise[8] {};                               // dB: the breath in eight bands, against the table
+    float pulse = 0.0f;                              // 0 the breath streams evenly .. 1 it comes in puffs, one each time reed or lips open
 };
 
 /** What the sound goes through on its way out, and what else colors it. One for all players of a kind of instrument. */
@@ -135,13 +136,15 @@ public:
         const Four A0 = Four::from (fa), G0 = Four::from (fg), A1 = Four::from (fa + 4), G1 = Four::from (fg + 4), K (fk[0]);
         Four z1 = Four::from (s1), z2 = Four::from (s2), y1 = Four::from (s1 + 4), y2 = Four::from (s2 + 4), h0 = Four::from (hissAmp), h1 = Four::from (hissAmp + 4);
         Four p1 = Four::from (q1), p2 = Four::from (q2), r1 = Four::from (q1 + 4), r2 = Four::from (q2 + 4);
+        const float turnIn = std::cos (w), turnOut = std::sin (w), even1 = 1.0f / std::sqrt (1.0f + 0.5f * life.pulse * life.pulse), deep = life.pulse * even1; float px = std::cos (a), py = std::sin (a);
         const Four d0 = (Four::from (ng) - h0) * Four (per), d1 = (Four::from (ng + 4) - h1) * Four (per), two (2.0f);
         const auto band = [two] (Four v, Four& z, Four& y, Four A, Four G) { const Four mid = A * (z + G * (v - y)), l = y + G * mid; z = two * mid - z; y = two * l - y; return mid; };
         for (int n = 0; n < size; ++n)
         {
             const Four v = hiss.nextBipolar(); h0 = h0 + d0; h1 = h1 + d1;
             const Four low = band (K * band (v, z1, z2, A0, G0), p1, p2, A0, G0), high = band (K * band (v, y1, y2, A1, G1), r1, r2, A1, G1);
-            out[n] += (sum[n] + K * (low * h0 + high * h1)).sum();
+            const float open = even1 + deep * px, t = px * turnIn - py * turnOut; py = py * turnIn + px * turnOut; px = t;
+            out[n] += (sum[n] + K * Four (open) * (low * h0 + high * h1)).sum();
         }
         z1.to (s1); z2.to (s2); y1.to (s1 + 4); y2.to (s2 + 4); p1.to (q1); p2.to (q2); r1.to (q1 + 4); r2.to (q2 + 4); for (int j = 0; j < kBands; ++j) hissAmp[j] = ng[j];
     }
