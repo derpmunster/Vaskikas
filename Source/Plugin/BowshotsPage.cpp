@@ -306,8 +306,8 @@ BowshotsPage::BowshotsPage (VaskikasProcessor& p) : processor (p), state (p.getS
 
     // ---- Automation -----------------------------------------------------------------------------
     section (720, 452, 1080, "Automation");
-    choice (state, 836, 454, 124, bowAuto, "", "As written: a few phrases move something of the sound while they play, most do not. Off: only the notes. Your own: the four lanes below");
-    automation = label ({ 976, 454, 824, 28 }, Size::body, juce::Justification::centredLeft);
+    choice (state, 850, 454, 124, bowAuto, "", "As written: a few phrases move something of the sound while they play, most do not. Off: only the notes. Your own: the four lanes below");
+    automation = label ({ 990, 454, 810, 28 }, Size::body, juce::Justification::centredLeft);
     lanes = &add<Page> (kWindow);
     for (int i = 0; i < dsp::kBowLanes; ++i)
     {

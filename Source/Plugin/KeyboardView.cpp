@@ -104,8 +104,10 @@ void KeyboardView::drawKey (juce::Graphics& g, int note) const
         g.setColour (Colours::panel);
         g.fillRect (place.expanded (2.0f, 0.0f).withBottom (place.getBottom() + 2.0f));
     }
-    g.setColour (on ? Colours::gold : black ? Colours::disc : Colours::print);
+    g.setColour (on ? Colours::gold : black ? Colours::disc : Colours::ivory);
     g.fillRect (place);
+    if (! Looks::scenic()) { g.setColour (Colours::line); g.drawRect (place, 1.0f); }
+    const auto ink = on ? Colours::onGold : black ? Colours::ivory : Colours::onIvory;
 
     const auto font = letters (Size::small, Weight::medium);
     static const char* const typed = "ZSXDCVGBHNJM";
@@ -114,9 +116,9 @@ void KeyboardView::drawKey (juce::Graphics& g, int note) const
     if (step >= 0 && step < 29)
     {
         const auto letter = juce::String::charToString ((juce::juce_wchar) (step < 12 ? typed[step] : above[step - 12]));
-        print (g, letter, place.getCentreX(), place.getBottom() - (black ? 8.0f : 26.0f), font, black && ! on ? Colours::print : Colours::panel, Align::centre);
+        print (g, letter, place.getCentreX(), place.getBottom() - (black ? 8.0f : 26.0f), font, ink, Align::centre);
     }
-    if (note % 12 == 0) print (g, processor.getNoteName (note), place.getCentreX(), place.getBottom() - 8.0f, font, Colours::panel, Align::centre);
+    if (note % 12 == 0) print (g, processor.getNoteName (note), place.getCentreX(), place.getBottom() - 8.0f, font, ink, Align::centre);
 }
 
 void KeyboardView::paint (juce::Graphics& g)

@@ -22,7 +22,7 @@ namespace vaskikas
 class PresetsPage;
 class KeyboardView;
 
-class VaskikasEditor : public juce::AudioProcessorEditor, private juce::Timer
+class VaskikasEditor : public juce::AudioProcessorEditor, private juce::Timer, private juce::ChangeListener
 {
 public:
     explicit VaskikasEditor (VaskikasProcessor&);
@@ -48,14 +48,19 @@ private:
     {
         Canvas()                                 { setComponentID (kCanvasID); setOpaque (true); }
         void paint (juce::Graphics&) override;
-        juce::SharedResourcePointer<Metal> metal;
+        juce::SharedResourcePointer<Rooms> rooms;
+        int page = 0;                            // which room of the Scene
     };
     class PresetTitle;
     class OutputMeter;
     class Controllers;
     class About;
 
+    /** Makes everything in the window, in the look that is on. */
+    void build();
     void buildHeader();
+    void changeListenerCallback (juce::ChangeBroadcaster*) override;      // another look has been chosen, here or in another window
+    void showLooks();
     void showPage (int page);
     void showAbout (bool shouldBeShown);
     /** Makes room for the keyboard, or takes it away. The scale stays, unless the screen is too low for it. */
@@ -66,17 +71,19 @@ private:
 
     VaskikasProcessor& processor;
     APVTS& state;
+    juce::SharedResourcePointer<Looks> looks;               // (first: the others take their colours from it)
     juce::SharedResourcePointer<VaskikasLookAndFeel> lnf;   // one for all open windows; also the default, so menus and tool tips match
     Canvas canvas;
     std::array<std::unique_ptr<juce::Component>, numPages> pages;
     PresetsPage* presetsPage = nullptr;
 
-    Page header;
+    std::unique_ptr<Page> header;
     PresetTitle* presetTitle = nullptr;
     OutputMeter* meter = nullptr;
     std::array<WordButton*, numPages> tabs {};
     juce::Label* keysLabel = nullptr;            // standalone: where the computer keyboard starts
     Lamp* keyboardLamp = nullptr;
+    juce::Button* lookButton = nullptr;
     Controllers* controllers = nullptr;          // standalone: the MIDI controllers
     std::unique_ptr<KeyboardView> keyboard;
     float scaleBefore = 0.0f, scaleSince = 0.0f; // where the keyboard has made the window smaller: from what, to what

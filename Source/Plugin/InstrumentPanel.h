@@ -24,6 +24,7 @@ public:
     explicit InstrumentPanel (VaskikasProcessor&);
     /** Follows the instrument that is chosen, and greys what is not heard. */
     void tick();
+    void paint (juce::Graphics&) override;
 
 private:
     class ColorPlace;
@@ -36,6 +37,7 @@ private:
     Choice* mute = nullptr;
     Knob* open = nullptr;
     int tab = 0, organ = -1;
+    juce::SharedResourcePointer<Rooms> rooms;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (InstrumentPanel)
 };

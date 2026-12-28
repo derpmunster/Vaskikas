@@ -23,6 +23,18 @@ namespace
         void paintButton (juce::Graphics& g, bool, bool) override { drawName (g, { 0.0f, (float) getHeight() - 3.0f }, 1.0f); }
     };
 
+    /** The list of looks. */
+    struct LookButton : juce::Button
+    {
+        LookButton() : juce::Button ("Look") {}
+        void paintButton (juce::Graphics& g, bool over, bool down) override
+        {
+            if (over || down) g.fillAll (Colours::raised);
+            print (g, "Look", 10.0f, (float) getHeight() * 0.5f + 6.0f, letters (Size::body), Colours::print);
+            chevron (g, { (float) getWidth() - 14.0f, (float) getHeight() * 0.5f + 1.0f }, 5.0f, Towards::down, Colours::print);
+        }
+    };
+
     /** To the preset before this one, or the one after it. */
     struct StepButton : juce::Button
     {
@@ -52,9 +64,9 @@ public:
     void paintButton (juce::Graphics& g, bool over, bool down) override
     {
         const float room = (float) getWidth() - 16.0f;
-        // (Set as the synth's own name is. A long name gets smaller letters, never a cut.)
-        auto font = art().isEmpty() ? letters (Size::name, Weight::semibold) : nameLetters (27.0f);
-        if (const float wide = widthOf (name, font); art().isNotEmpty() && wide > room) font = nameLetters (27.0f * room / wide);
+        // (In the Scene it is set as the synth's own name is. A long name gets smaller letters, never a cut.)
+        auto font = Looks::scenic() ? nameLetters (27.0f) : letters (Size::name, Weight::semibold);
+        if (const float wide = widthOf (name, font); Looks::scenic() && wide > room) font = nameLetters (27.0f * room / wide);
         if (over || down) { g.setColour (Colours::raised); g.fillRect (0.0f, 0.0f, juce::jmin (room, juce::jmax (widthOf (name, font), widthOf (tags, letters (Size::small)))) + 16.0f, (float) getHeight()); }
         print (g, name, 8.0f, 37.0f, font, Colours::print, Align::left, room);
         print (g, tags, 9.0f, 58.0f, letters (Size::small), over ? Colours::print : Colours::soft, Align::left, room);
@@ -225,12 +237,13 @@ public:
         print (g, "What you may do with it", kSecond, upper, title, Colours::print);
         table (kSecond, upper, 70.0f, {
             { "Use it", "for any music, also music you sell" },   { "Share it", "with anyone, as it is" },                 { "Never", "sell it, alone or with something else" } });
-        print (g, "The whole licence is in LICENSE.txt.", kSecond, line (upper, 3), body, Colours::soft);
+        print (g, "The whole license is in LICENSE.txt.", kSecond, line (upper, 3), body, Colours::soft);
 
         print (g, "Whose work is in it", kFirst, lower, title, Colours::print);
         table (kFirst, lower, 160.0f, {
             { "JUCE 8", "Raw Material Software" },                { "VST3 SDK", "Steinberg" },
-            { "FL Studio SDK", "Image-Line" },                    { "Barlow", "The Barlow Project Authors" } });
+            { "FL Studio SDK", "Image-Line" },                    { "Barlow", "The Barlow Project Authors" },
+            { "Uncial Antiqua", "Astigmatic" },                   { "Almendra", "Ana Sanfelippo" } });
 
         print (g, "More about it", kSecond, lower, title, Colours::print);
         print (g, "Vaski is an old Finnish word for copper and brass.", kSecond, line (lower, 0), body, Colours::soft);
@@ -267,13 +280,19 @@ private:
 //==============================================================================
 void VaskikasEditor::Canvas::paint (juce::Graphics& g)
 {
-    const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
-    if (art().isNotEmpty()) { g.setImageResamplingQuality (juce::Graphics::highResamplingQuality); g.drawImage (metal->fine, juce::Rectangle<float> (1840.0f, 880.0f)); return; }
-    const auto& sheet = metal->sheetFor (scale);
-    g.setOpacity (1.0f);
-    g.drawImageTransformed (sheet, juce::AffineTransform::scale (1.0f / scale));
-    g.setColour (Colours::brass);
-    g.fillRect (0, Grid::header - 1, kDesignWidth, 2);
+    g.fillAll (Colours::panel);
+    if (! Looks::scenic())
+    {
+        g.setColour (Colours::plate);
+        g.fillRect (0, 0, kDesignWidth, Grid::header);
+        g.setColour (Colours::rule);
+        g.fillRect (0, Grid::header - 1, kDesignWidth, 2);
+        return;
+    }
+    rooms->draw (g, page);
+    if (getHeight() <= kDesignHeight) return;
+    g.setGradientFill ({ Colours::well.darker (0.6f), 0.0f, (float) kDesignHeight, Colours::well, 0.0f, (float) getHeight(), false });     // the keyboard stands on soot
+    g.fillRect (0, kDesignHeight, kDesignWidth, getHeight() - kDesignHeight);
 }
 
 //==============================================================================
@@ -291,6 +310,23 @@ VaskikasEditor::VaskikasEditor (VaskikasProcessor& p)
     pcKeyboard = processor.isStandalone();
     if (pcKeyboard) setWantsKeyboardFocus (true);
 
+    build();
+    setResizable (true, true);
+    setSize (kDesignWidth * 9 / 10, kDesignHeight * 9 / 10);
+    showKeyboard (processor.isKeyboardShown());
+
+    timerCallback();
+    startTimerHz (30);
+    looks->addChangeListener (this);
+}
+
+void VaskikasEditor::build()
+{
+    // (in this order: what points at a page goes before it)
+    presetTitle = nullptr; meter = nullptr; keysLabel = nullptr; keyboardLamp = nullptr; controllers = nullptr; lookButton = nullptr; presetsPage = nullptr; tabs.fill (nullptr);
+    about.reset(); keyboard.reset(); header.reset();
+    for (auto& page : pages) page.reset();
+
     auto browser = std::make_unique<PresetsPage> (processor);
     presetsPage = browser.get();
     pages[synth]    = std::make_unique<SynthPage> (processor);
@@ -304,57 +340,75 @@ VaskikasEditor::VaskikasEditor (VaskikasProcessor& p)
     canvas.addChildComponent (*keyboard);
     if (pcKeyboard) keyboard->setLetters (12 * (pcOctave + 1));
 
-    canvas.addAndMakeVisible (header);
-    header.setBounds (kWindow.withHeight (Grid::header));
+    header = std::make_unique<Page>();
+    canvas.addAndMakeVisible (*header);
+    header->setBounds (kWindow.withHeight (Grid::header));
     buildHeader();
     about = std::make_unique<About> ([this] { showAbout (false); });
     about->setBounds (kWindow.withTrimmedTop (Grid::header + 1));
     canvas.addChildComponent (*about);
-    showPage (synth);
+    showPage (canvas.page);
+}
 
-    setResizable (true, true);
-    setSize (kDesignWidth * 9 / 10, kDesignHeight * 9 / 10);
-    showKeyboard (processor.isKeyboardShown());
-
+void VaskikasEditor::changeListenerCallback (juce::ChangeBroadcaster*)
+{
+    releasePcKeys();
+    lnf->takeColours();
+    const bool withKeyboard = keyboard->isVisible();
+    build();
+    keyboard->setVisible (withKeyboard);
+    keyboardLamp->setToggleState (withKeyboard, juce::dontSendNotification);
+    sendLookAndFeelChange();
     timerCallback();
-    startTimerHz (30);
+    repaint();
+}
+
+void VaskikasEditor::showLooks()
+{
+    juce::PopupMenu menu;
+    static const char* const about[] = { "Scene: a brassworks at night", "Dark: plain and clear", "Light: plain and clear" };
+    for (int i = 0; i < 3; ++i) menu.addItem (about[i], true, (int) Looks::now() == i, [i] { juce::SharedResourcePointer<Looks>()->set ((Look) i); });
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (lookButton));
 }
 
 void VaskikasEditor::buildHeader()
 {
-    auto& name = header.add<NameButton> ({ 40, 12, 212, 44 });
+    auto& name = header->add<NameButton> ({ 40, 12, 212, 44 });
     name.setTooltip ("About Vaskikas, and how its controls work");
     name.onClick = [this] { showAbout (! about->isVisible()); };
 
-    keyboardLamp = &header.add<Lamp> ({ 276, pcKeyboard ? 12 : 22, 10, 28 }, "Keyboard");
+    keyboardLamp = &header->add<Lamp> ({ 276, pcKeyboard ? 12 : 22, 10, 28 }, "Keyboard");
     keyboardLamp->setSize (keyboardLamp->bestWidth(), 28);
     keyboardLamp->setTooltip ("Shows a keyboard under the pages, to play with the mouse: the lower on a key, the harder. Keys that sound are gold");
     keyboardLamp->onClick = [this] { showKeyboard (keyboardLamp->getToggleState()); };
-    if (pcKeyboard) controllers = &header.add<Controllers> ({ 274, 40, 190, 24 }, processor);
+    lookButton = &header->add<LookButton> ({ 384, pcKeyboard ? 12 : 22, 76, 28 });
+    lookButton->setTooltip ("How the window looks: the brassworks, or plain and clear, dark or light. It goes for every window and is no part of a preset");
+    lookButton->onClick = [this] { showLooks(); };
+    if (pcKeyboard) controllers = &header->add<Controllers> ({ 274, 40, 190, 24 }, processor);
 
-    auto& before = header.add<StepButton> ({ 472, 16, 36, 40 }, "Previous preset", Towards::left);
-    auto& after  = header.add<StepButton> ({ 508, 16, 36, 40 }, "Next preset", Towards::right);
+    auto& before = header->add<StepButton> ({ 472, 16, 36, 40 }, "Previous preset", Towards::left);
+    auto& after  = header->add<StepButton> ({ 508, 16, 36, 40 }, "Next preset", Towards::right);
     before.setTooltip ("The preset before this one, in the list of the Presets page");
     after.setTooltip ("The next preset, in the list of the Presets page");
     before.onClick = [this] { presetsPage->step (-1); };
     after.onClick  = [this] { presetsPage->step (+1); };
-    presetTitle = &header.add<PresetTitle> ({ 544, 4, 520, 66 });
+    presetTitle = &header->add<PresetTitle> ({ 544, 4, 520, 66 });
     presetTitle->setTooltip ("The preset that is loaded. A click opens the Presets page");
     presetTitle->onClick = [this] { showPage (presets); };
 
-    auto& save = header.add<WordButton> ({ 1068, 18, 62, 36 }, "Save", WordButton::Kind::plain);
+    auto& save = header->add<WordButton> ({ 1068, 18, 62, 36 }, "Save", WordButton::Kind::plain);
     save.setTooltip ("Saves the sound as a preset of your own");
     save.onClick = [this] { showPage (presets); presetsPage->startSaving(); };
 
     const std::pair<const char*, const char*> words[] = {
         { "Synth",    "The sound: instrument, tone, envelopes and what moves them" },
-        { "FX",       "Distortion, phaser, chorus, delay, reverb, equaliser and compressor, in any order" },
+        { "FX",       "Distortion, phaser, chorus, delay, reverb, equalizer and compressor, in any order" },
         { "Forgeruns", "Phrases in the key you hold, in time with the song" },
         { "Presets",  "Every preset by category, genre and character, your own, and packs" } };
     int x = 1172;
     for (int i = 0; i < numPages; ++i)
     {
-        auto& tab = header.add<WordButton> ({ x, 18, 10, 36 }, words[i].first, WordButton::Kind::page, Size::title);
+        auto& tab = header->add<WordButton> ({ x, 18, 10, 36 }, words[i].first, WordButton::Kind::page, Size::title);
         tab.setSize (tab.bestWidth(), 36);
         tab.setTooltip (words[i].second);
         tab.setRadioGroupId (0x7AB5);
@@ -363,14 +417,14 @@ void VaskikasEditor::buildHeader()
         tabs[(size_t) i] = &tab;
     }
 
-    meter = &header.add<OutputMeter> ({ 1560, 8, 160, 60 });
-    auto& panic = header.add<WordButton> ({ 1750, 18, 62, 36 }, "Panic", WordButton::Kind::careful);
+    meter = &header->add<OutputMeter> ({ 1560, 8, 160, 60 });
+    auto& panic = header->add<WordButton> ({ 1750, 18, 62, 36 }, "Panic", WordButton::Kind::careful);
     panic.setTooltip ("Stops all sound at once");
     panic.onClick = [this] { processor.requestPanic(); };
 
     if (pcKeyboard)
     {
-        keysLabel = &header.add<juce::Label> ({ 1690, 46, 110, 20 });
+        keysLabel = &header->add<juce::Label> ({ 1690, 46, 110, 20 });
         keysLabel->setFont (letters (Size::small));
         keysLabel->setColour (juce::Label::textColourId, Colours::soft);
         keysLabel->setJustificationType (juce::Justification::centredRight);
@@ -454,6 +508,7 @@ void VaskikasEditor::visibilityChanged()
 
 VaskikasEditor::~VaskikasEditor()
 {
+    looks->removeChangeListener (this);
     releasePcKeys();
     keyboard.reset();
     setLookAndFeel (nullptr);
@@ -465,6 +520,8 @@ VaskikasEditor::~VaskikasEditor()
 void VaskikasEditor::showPage (int page)
 {
     showAbout (false);
+    canvas.page = page;
+    if (Looks::scenic()) canvas.repaint();
     for (int i = 0; i < numPages; ++i)
     {
         pages[(size_t) i]->setVisible (i == page);

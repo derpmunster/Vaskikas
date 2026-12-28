@@ -34,6 +34,7 @@ public:
         g.fillAll (isMouseOver() ? Colours::raised : Colours::well);
         g.setColour (Colours::note (color));
         g.fillRect (0, 0, 6, getHeight());
+        if (! Looks::scenic()) { g.setColour (Colours::line); g.drawRect (0, 0, 6, getHeight(), 1); }
         const float baseline = (float) getHeight() * 0.5f + 5.5f;
         print (g, juce::String (color + 1), 12.0f, baseline, letters (Size::small), Colours::soft);
         print (g, dsp::kWindLaneNames[lane], 36.0f, baseline, letters (Size::small, Weight::medium), Colours::print, Align::left, (float) getWidth() - 38.0f);
@@ -164,9 +165,18 @@ InstrumentPanel::InstrumentPanel (VaskikasProcessor& p) : state (p.getState())
     tick();
 }
 
+/** In the Scene the knobs of the Tone tab are in the picture of the room. The other tabs have boards of their own over it. */
+void InstrumentPanel::paint (juce::Graphics& g)
+{
+    if (Looks::scenic() && ! leaf[tone]->isVisible() && g.clipRegionIntersects (Rooms::boards))
+        rooms->draw (g, leaf[blend]->isVisible() ? Rooms::blendBoards : leaf[wind]->isVisible() ? Rooms::windBoards : Rooms::bareBoards);
+    Page::paint (g);
+}
+
 void InstrumentPanel::show (int which)
 {
     tab = which;
+    repaint (Rooms::boards);
     const int shown = organ > 0 ? (tab == 0 ? stops : tab == 1 ? wind : blend) : tab;
     for (int i = 0; i < leaves; ++i) leaf[(size_t) i]->setVisible (i == shown);
     for (int i = 0; i < 3; ++i) tabs[(size_t) i]->setToggleState (i == tab, juce::dontSendNotification);

@@ -6,21 +6,26 @@
     and distance is named here by the job it does, and nothing in the window sets
     one of its own.
 
-    The idea is a forge for copper, bronze and brass: vaski is an old Finnish word
-    for them. The window is a sheet of bronze that was hammered by hand, and it
-    keeps still: marks and sheen lie low enough that every word stands clear.
+    There are three looks, and one of them is on in every window (Looks):
 
-      bronze  the panel, hammered. The header is a plate of copper
-      soot    under graphs, lists and choices: sunk into the sheet
-      brass   what is turned by hand: the faces of the knobs, the name
-      cream   everything that is printed: words, scales, curves
-      patina  the green of old copper: what is shown or picked, or pointed at
-      heat    only what is on, or sounding at this moment: metal out of the fire,
-              dark red when it is faint, orange, then yellow
+      Scene   a brassworks at night: a rendered picture of a workshop for each page,
+              with a fire in the hearth behind the pad. The one it comes with
+      Dark    flat umber, and nothing drawn that is not read or turned
+      Light   the same on paper
+
+    Dark and Light are for clarity: every word has a contrast of 7 to 1 with what is
+    behind it, a word that is switched off 4.5 to 1, and a line that means something
+    3 to 1 (tools/bench/contrast.py checks it). A thing that is on is never told by its
+    colour alone: a lamp is filled when it is on and hollow when it is off.
+
+    What the colours are for:
+
+      panel   the ground everything stands on. The header has a plate of its own
+      well    under graphs, lists and choices
+      print   everything that is printed: words, scales, curves
+      raised  what is shown or picked, or pointed at
+      heat    only what is on, or sounding at this moment: ember, glow, gold, white
       red     only what calls for care: too loud, delete, panic
-
-    The surfaces (Metal) are worked out once, when the first window opens, and are
-    pictures from then on: they cost nothing while the synth plays.
 
     One more set of colours is not the panel's own: the sixteen note colours of
     FL Studio's piano roll (Colours::note). They appear only as the small swatches
@@ -29,8 +34,9 @@
 
     Letters: Barlow Semi Condensed (SIL Open Font License 1.1, Resources/Fonts/
     OFL-Barlow.txt), embedded so the window looks the same on every computer, in
-    four sizes and three weights, with figures of equal width. The name is drawn
-    lettering of its own: one stroke width, every open end cut at 45 degrees.
+    four sizes and three weights, with figures of equal width. The name is set in
+    Uncial Antiqua in every look; in the Scene the name of the preset is too, and the
+    titles are in Almendra (both SIL Open Font License 1.1).
   ==============================================================================
 */
 #pragma once
@@ -42,35 +48,78 @@
 namespace vaskikas
 {
 
-/** Trial of the brassworks: a folder with sheet.png and title.ttf. */
-inline const juce::String& art() { static const juce::String a = juce::SystemStats::getEnvironmentVariable ("VASKIKAS_ART", {}); return a; }
+/** How the window looks. The numbers are not stored, the names are. */
+enum class Look { scene = 0, dark, light };
+inline constexpr const char* kLookNames[] = { "Scene", "Dark", "Light" };
 
+/** Every colour of a look, by the job it does. */
+struct Palette
+{
+    juce::Colour panel, plate, well, stripe, raised,            // the ground, the header, under graphs and lists, every other row, what is picked
+                 print, soft, off,                              // names and curves; values and second words; what is switched off
+                 line, rule, grid, area, bar,                   // hairlines, over a section, in a graph, under a curve, bars that can be dragged
+                 gold, red,                                     // on, or sounding now; careful
+                 ember, glow, white,                            // the heat around gold: its faint end, its middle, its hottest
+                 knob, pointer,                                 // the face of a knob where it is not in the picture, and what points on it
+                 ivory, disc, onIvory, onGold,                  // the white keys and the black ones, and what is printed on a white and on a lit one
+                 name, nameFoot,                                // the synth's name, from its top to its foot
+                 careful;                                       // behind the words of what calls for care, when it is pointed at
+};
+inline constexpr juce::uint32 kPalettes[][27] = {
+    // panel      plate       well        stripe      raised      print       soft        off         line        rule        grid        area        bar         gold
+    // red        ember       glow        white       knob        pointer     ivory       disc        onIvory     onGold      name        nameFoot    careful
+    { 0xff2d1f18, 0xff713b23, 0xff150e0b, 0xff241812, 0xff7a4a1a, 0xfff8ecdb, 0xffd8bd9e, 0xff9c8873, 0xff94694a, 0xffd79a5a, 0xff33231a, 0xff5a2c14, 0xff8a5330, 0xffffbc42,
+      0xfff0341f, 0xffb8330f, 0xffff7d1f, 0xffffedb5, 0xff8a5a30, 0xff1a0e08, 0xfff8ecdb, 0xff1d130e, 0xff2d1f18, 0xff2d1f18, 0xffffe0a0, 0xffd99a3c, 0xffb3230f },
+    { 0xff1d1714, 0xff2b221d, 0xff100c0a, 0xff181310, 0xff1d574a, 0xfffbf5ec, 0xffdccdbd, 0xffa39383, 0xff93806f, 0xffc08a55, 0xff372d27, 0xff4a2a16, 0xffa36c45, 0xffffb938,
+      0xffe8503a, 0xffc25a1c, 0xffff8c2e, 0xffffe9ad, 0xff40342c, 0xfffbf5ec, 0xfff3ebdf, 0xff0c0908, 0xff1d1714, 0xff1d1714, 0xffffdc96, 0xffe6a84a, 0xff8f1d13 },
+    { 0xfff3eee6, 0xffe4dacb, 0xfffffdf9, 0xffebe3d8, 0xffb9ddd0, 0xff1b1410, 0xff463a31, 0xff6a5d52, 0xff83715f, 0xff8a5524, 0xffdcd2c5, 0xffefcfa9, 0xffa8683a, 0xff9e4300,
+      0xffc4201a, 0xffb8691a, 0xffa85200, 0xff7a2c00, 0xfffffdf9, 0xff1b1410, 0xfffffdf9, 0xff2b221c, 0xff1b1410, 0xfffffdf9, 0xff8a4a12, 0xff5e2f0a, 0xffffc2b8 } };
+
+inline Palette paletteOf (Look look)
+{
+    const auto& c = kPalettes[(int) look]; const auto at = [&c] (int i) { return juce::Colour (c[i]); };
+    return { at (0), at (1), at (2), at (3), at (4), at (5), at (6), at (7), at (8), at (9), at (10), at (11), at (12), at (13), at (14), at (15), at (16), at (17),
+             at (18), at (19), at (20), at (21), at (22), at (23), at (24), at (25), at (26) };
+}
+
+/** Which look is on: one for the whole computer, kept beside the user's presets, and in no preset or project. Every window
+    listens and builds itself anew when it changes. */
+class Looks : public juce::ChangeBroadcaster
+{
+public:
+    Looks()                                                    { const auto kept = file().loadFileAsString().trim(); for (int i = 0; i < 3; ++i) if (kept == kLookNames[i]) use ((Look) i); }
+    static Look now() noexcept                                 { return look; }
+    static bool scenic() noexcept                              { return look == Look::scene; }
+    void set (Look wanted)
+    {
+        if (wanted == look) return;
+        use (wanted);
+        if (file().getParentDirectory().createDirectory()) file().replaceWithText (kLookNames[(int) wanted]);
+        sendChangeMessage();
+    }
+    static const Palette& colours() noexcept                   { return palette; }
+
+private:
+    static void use (Look l)                                   { look = l; palette = paletteOf (l); }
+    static juce::File file()                                   { return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Vaskikas/Look.txt"); }
+    inline static Look look = Look::scene;
+    inline static Palette palette = paletteOf (Look::scene);   // (message thread only, as all drawing is)
+};
+
+/** The colours of the look that is on. */
 namespace Colours
 {
-    // The sheet
-    inline const juce::Colour panel   { 0xff2d1f18 };   // the front panel, where it is flat
-    inline const juce::Colour well    { 0xff150e0b };   // under graphs, lists and choices
-    inline const juce::Colour stripe  { 0xff241812 };   // every other row of a table
-    inline const juce::Colour raised  { 0xff7a4a1a };   // what is shown or picked, and what the mouse points at
-    inline const juce::Colour disc    { 0xff1d130e };   // the black keys
-    // The print
-    inline const juce::Colour print   { 0xfff8ecdb };   // names, curves
-    inline const juce::Colour soft    { 0xffd8bd9e };   // values and second words
-    inline const juce::Colour line    { 0xff94694a };   // hairlines
-    inline const juce::Colour grid    { 0xff33231a };   // the lines of a graph
-    inline const juce::Colour area    { 0xff5a2c14 };   // under a curve
-    inline const juce::Colour bar     { 0xff8a5330 };   // bars that can be dragged
-    // The signals
-    inline const juce::Colour gold    { 0xffffbc42 };   // on, or sounding now
-    inline const juce::Colour red     { 0xfff0341f };   // careful
+    #define VASKIKAS_COLOUR(name) inline const juce::Colour& name = Looks::colours().name;
+    VASKIKAS_COLOUR (panel)  VASKIKAS_COLOUR (plate)  VASKIKAS_COLOUR (well)   VASKIKAS_COLOUR (stripe) VASKIKAS_COLOUR (raised)
+    VASKIKAS_COLOUR (print)  VASKIKAS_COLOUR (soft)   VASKIKAS_COLOUR (off)    VASKIKAS_COLOUR (line)   VASKIKAS_COLOUR (rule)
+    VASKIKAS_COLOUR (grid)   VASKIKAS_COLOUR (area)   VASKIKAS_COLOUR (bar)    VASKIKAS_COLOUR (gold)   VASKIKAS_COLOUR (red)
+    VASKIKAS_COLOUR (ember)  VASKIKAS_COLOUR (glow)   VASKIKAS_COLOUR (white)  VASKIKAS_COLOUR (knob)   VASKIKAS_COLOUR (pointer)
+    VASKIKAS_COLOUR (ivory)  VASKIKAS_COLOUR (disc)   VASKIKAS_COLOUR (onIvory) VASKIKAS_COLOUR (onGold) VASKIKAS_COLOUR (name)
+    VASKIKAS_COLOUR (nameFoot) VASKIKAS_COLOUR (careful)
+    #undef VASKIKAS_COLOUR
 
-    // The metal
-    inline const juce::Colour copper  { 0xff713b23 };   // the plate of the header
-    inline const juce::Colour brass   { 0xffd79a5a };   // the face of a knob, in the middle of its sheen
-    inline const juce::Colour groove  { 0xff1a0e08 };   // what is cut into metal: the pointer of a knob
-    inline const juce::Colour ember   { 0xffb8330f };   // the faint end of the heat
-    inline const juce::Colour glow    { 0xffff7d1f };   // its middle
-    inline const juce::Colour white   { 0xffffedb5 };   // its hottest
+    /** What is not heard at the moment. In the Scene it fades into the picture; the other two keep it readable. */
+    inline juce::Colour dimmed (juce::Colour c)                { return Looks::scenic() ? c.withMultipliedAlpha (0.5f) : off; }
 
     /** The note colors of FL Studio's piano roll, first to sixteenth, for the swatches of a legend. FL Studio hands no table
         of them to a plugin, and its user can change them (they are kept with its theme), so these are a likeness of the ones
@@ -94,129 +143,56 @@ namespace Grid
 }
 
 //==============================================================================
-/** The surfaces: the hammered sheet and the turned faces of the knobs. Worked out once and shared while any window is open. */
-class Metal
+/** The rooms of the Scene, one for each page, shared while any window is open. Knobs, frames and the hearth are in the picture,
+    at the places the pages give them (tools/look/hall.py). Only what the screen needs is kept: the pictures are twice as large. */
+class Rooms
 {
 public:
-    static constexpr int width = 1840, height = 1040;
+    enum Which { synth = 0, fx, runs, presets, bareBoards, blendBoards, windBoards, count };       // the boards: behind the other tabs of the players
+    static constexpr juce::Rectangle<int> boards { 24, 156, 432, 320 };                             // where they lie on the Synth page
 
-    /** The sheet at the size it has on the screen, so that drawing it is copying. */
-    const juce::Image& sheetFor (float scale)
+    /** Draws one, so that its left upper corner is that of the design, or of the boards. Drawing it is copying, but for the first time at a size. */
+    void draw (juce::Graphics& g, int which)
     {
-        const int w = juce::roundToInt ((float) width * scale), h = juce::roundToInt ((float) height * scale);
-        if (w == width && h == height) return sheet;
-        if (scaled.getWidth() != w) scaled = sheet.rescaled (w, h, juce::Graphics::highResamplingQuality);
-        return scaled;
+        const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
+        auto& room = rooms[(size_t) juce::jlimit (0, (int) count - 1, which)];
+        const bool whole = which < bareBoards;
+        const int w = juce::roundToInt ((whole ? 1840.0f : (float) boards.getWidth()) * scale), h = juce::roundToInt ((whole ? 880.0f : (float) boards.getHeight()) * scale);
+        if (room.getWidth() != w || room.getHeight() != h) room = unpacked (which).rescaled (w, h, juce::Graphics::highResamplingQuality);
+        g.setOpacity (1.0f);
+        g.drawImageTransformed (room, juce::AffineTransform::scale (1.0f / scale).translated (whole ? 0.0f : (float) boards.getX(), whole ? 0.0f : (float) boards.getY()));
     }
-
-    /** The face of a knob, turned on a lathe: rings, and the sheen that stands still while the pointer moves. */
-    const juce::Image& faceFor (float radius, bool lit)
-    {
-        auto& face = faces[{ juce::roundToInt (radius * 4.0f), lit }];
-        if (face.isNull()) face = turned (radius, lit);
-        return face;
-    }
-
-    Metal() : sheet (juce::Image::RGB, width, height, false)
-    {
-        hammer();
-        if (art().isEmpty()) return;
-        const auto painted = juce::ImageFileFormat::loadFrom (juce::File (art()).getChildFile ("sheet.png"));
-        juce::Graphics (sheet).drawImage (painted, juce::Rectangle<float> (1840.0f, 880.0f));
-        fine = painted;
-    }
-    juce::Image fine;
 
 private:
-    static float noise (int x, int y, juce::uint32 seed = 0) noexcept                   // 0 to 1, the same every time
+    const juce::Image& unpacked (int which)                     // (the last one stays, for a window that is being pulled larger)
     {
-        auto h = (juce::uint32) x * 374761393u + (juce::uint32) y * 668265263u + seed * 2246822519u;
-        h = (h ^ (h >> 13)) * 1274126177u;
-        return (float) ((h ^ (h >> 16)) & 0xffff) / 65535.0f;
+        if (which == last && ! picture.isNull()) return picture;
+        const std::pair<const char*, int> files[count] = {
+            { BinaryData::synth_jpg, BinaryData::synth_jpgSize },           { BinaryData::fx_jpg, BinaryData::fx_jpgSize },
+            { BinaryData::runs_jpg, BinaryData::runs_jpgSize },             { BinaryData::presets_jpg, BinaryData::presets_jpgSize },
+            { BinaryData::panel_bare_jpg, BinaryData::panel_bare_jpgSize }, { BinaryData::panel_blend_jpg, BinaryData::panel_blend_jpgSize },
+            { BinaryData::panel_wind_jpg, BinaryData::panel_wind_jpgSize } };
+        last = which;
+        return picture = juce::ImageFileFormat::loadFrom (files[which].first, (size_t) files[which].second);
     }
-    static float cloud (float x, float y, juce::uint32 seed) noexcept
-    {
-        const int i = (int) std::floor (x), j = (int) std::floor (y);
-        float u = x - (float) i, v = y - (float) j;
-        u = u * u * (3.0f - 2.0f * u); v = v * v * (3.0f - 2.0f * v);
-        return (noise (i, j, seed) * (1.0f - u) + noise (i + 1, j, seed) * u) * (1.0f - v) + (noise (i, j + 1, seed) * (1.0f - u) + noise (i + 1, j + 1, seed) * u) * v;
-    }
-    static juce::uint8 byte (float v) noexcept { return (juce::uint8) juce::jlimit (0.0f, 255.0f, v); }
-
-    /** Every blow of the hammer leaves a shallow bowl; where two meet there is an edge. The light comes from above, a little from the left. */
-    void hammer()
-    {
-        constexpr float cell = 36.0f;
-        const juce::Image::BitmapData out (sheet, juce::Image::BitmapData::writeOnly);
-        for (int y = 0; y < height; ++y)
-        {
-            const bool plate = y < Grid::header;
-            const auto base = plate ? Colours::copper : Colours::panel;
-            const float r = (float) base.getRed(), g = (float) base.getGreen(), b = (float) base.getBlue(), depth = plate ? 0.17f : 0.15f;
-            const float edge = plate ? 0.10f * std::exp (-(float) y / 3.0f) - 0.22f * std::exp (-(float) (Grid::header - y) / 5.0f) : -0.55f * std::exp (-(float) (y - Grid::header) / 5.0f);
-            for (int x = 0; x < width; ++x)
-            {
-                const int i = (int) ((float) x / cell), j = (int) ((float) y / cell);
-                float far[9], bowls[9], nearest = 1.0e9f;
-                for (int k = 0; k < 9; ++k)
-                {
-                    const int ci = i + k % 3 - 1, cj = j + k / 3 - 1;
-                    const float ex = (float) x - ((float) ci + 0.1f + 0.8f * noise (ci, cj, 1)) * cell, ey = (float) y - ((float) cj + 0.1f + 0.8f * noise (ci, cj, 2)) * cell;
-                    far[k] = std::sqrt (ex * ex + ey * ey); nearest = std::min (nearest, far[k]);
-                    bowls[k] = 1.25f * (ex * 0.45f + ey * 0.9f) / cell + 0.16f * (noise (ci, cj, 3) - 0.5f);      // the far side of a bowl catches the light, and none is like the one beside it
-                }
-                float bowl = 0.0f, sum = 0.0f;                                           // the edge between two is worn round
-                for (int k = 0; k < 9; ++k)
-                    if (const float beyond = (far[k] - nearest) * (1.0f / 7.0f); beyond < 1.0f) { const float w = (1.0f - beyond) * (1.0f - beyond); bowl += w * bowls[k]; sum += w; }
-                bowl /= sum;
-                const float shade = 1.0f + depth * bowl + 0.045f * (noise (x, y, 4) - 0.5f) + 0.05f * (noise (x / 7, y, 6) - 0.5f) + edge;
-                const float patina = juce::jmax (0.0f, cloud ((float) x / 260.0f, (float) y / 170.0f, 7) - 0.52f) * (plate ? 0.0f : 0.5f);
-                const float warm = 0.9f + 0.22f * cloud ((float) x / 410.0f, (float) y / 300.0f, 8);
-                out.setPixelColour (x, y, juce::Colour (byte (r * shade * warm * (1.0f - patina)), byte (g * shade * warm * (1.0f + 0.5f * patina)), byte (b * shade * warm * (1.0f + 0.7f * patina))));
-            }
-        }
-    }
-
-    static juce::Image turned (float radius, bool lit)
-    {
-        constexpr float fine = 3.0f;                                                    // (three points a unit: sharp on every screen)
-        const float full = radius + 3.0f;
-        const int size = (int) std::ceil (full * 2.0f * fine);
-        juce::Image image (juce::Image::ARGB, size, size, true);
-        const juce::Image::BitmapData out (image, juce::Image::BitmapData::writeOnly);
-        const float r0 = (float) Colours::brass.getRed(), g0 = (float) Colours::brass.getGreen(), b0 = (float) Colours::brass.getBlue();
-        for (int y = 0; y < size; ++y)
-            for (int x = 0; x < size; ++x)
-            {
-                const float dx = ((float) x + 0.5f) / fine - full, dy = ((float) y + 0.5f) / fine - full, d = std::sqrt (dx * dx + dy * dy);
-                const float shadow = 0.6f * juce::jlimit (0.0f, 1.0f, (radius + 2.6f - std::sqrt (dx * dx + (dy - 1.6f) * (dy - 1.6f))) / 3.0f);
-                const float cover = juce::jlimit (0.0f, 1.0f, (radius - d) * fine + 0.5f);
-                if (cover <= 0.0f && shadow <= 0.0f) continue;
-                const float a = std::atan2 (dy, dx), rim = juce::jmax (1.8f, radius * 0.09f);
-                float v = 0.70f + 0.20f * std::cos (2.0f * (a + 2.2f)) + 0.09f * std::cos (4.0f * a + 1.1f) + 0.05f * (noise ((int) (d * 2.4f), 1, 9) - 0.5f);
-                if (d > radius - rim) v = 0.62f - 0.42f * (dy * 0.9f + dx * 0.45f) / juce::jmax (1.0f, d);      // the bevel round it
-                else if (d > radius - rim - 0.9f) v *= 0.6f;
-                if (lit) v = v * 1.12f + 0.06f;
-                const float alpha = cover + shadow * (1.0f - cover), k = cover / juce::jmax (0.001f, alpha), cool = juce::jmax (0.0f, v - 0.85f) * 90.0f;
-                out.setPixelColour (x, y, juce::Colour (byte (r0 * v * k * 1.06f), byte ((g0 * v + cool * 0.4f) * k), byte ((b0 * v + cool * 0.7f) * k), alpha));
-            }
-        return image;
-    }
-
-    juce::Image sheet, scaled;
-    std::map<std::pair<int, bool>, juce::Image> faces;
+    std::array<juce::Image, count> rooms;
+    juce::Image picture;
+    int last = -1;
 };
 
-/** A place sunk into the sheet: soot, with its upper edge in the shade and its lower edge in the light. */
-inline void sunk (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour = Colours::well)
+/** A place sunk into the ground, for graphs and choices: in the Scene with its upper edge in the shade, in the others with a line round it. */
+inline void sunk (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour)
 {
-    g.setColour (colour.withMultipliedAlpha (art().isEmpty() ? 1.0f : 0.72f));
+    g.setColour (colour.withMultipliedAlpha (Looks::scenic() ? 0.72f : 1.0f));
     g.fillRect (r);
+    if (! Looks::scenic()) { g.setColour (Colours::line); g.drawRect (r, 1.0f); return; }
     g.setColour (juce::Colours::black.withAlpha (0.55f));
     g.fillRect (r.withHeight (2.0f));
     g.setColour (Colours::line.withAlpha (0.45f));
     g.fillRect (r.withTop (r.getBottom() - 1.0f));
 }
+
+inline void sunk (juce::Graphics& g, juce::Rectangle<float> r) { sunk (g, r, Colours::well); }
 
 /** Metal out of the fire, from its faint end to its hottest. */
 inline juce::ColourGradient heat (juce::Point<float> faint, juce::Point<float> hottest, float alpha = 1.0f)
@@ -245,23 +221,31 @@ struct Typefaces
     std::array<juce::Typeface::Ptr, 3> faces { load (BinaryData::BarlowSemiCondensedRegular_ttf,  BinaryData::BarlowSemiCondensedRegular_ttfSize),
                                                load (BinaryData::BarlowSemiCondensedMedium_ttf,   BinaryData::BarlowSemiCondensedMedium_ttfSize),
                                                load (BinaryData::BarlowSemiCondensedSemiBold_ttf, BinaryData::BarlowSemiCondensedSemiBold_ttfSize) };
-    std::vector<juce::Font> fonts;      // size by size, three weights each
+    juce::Typeface::Ptr title { load (BinaryData::AlmendraBold_ttf, BinaryData::AlmendraBold_ttfSize) }, name { load (BinaryData::UncialAntiquaRegular_ttf, BinaryData::UncialAntiquaRegular_ttfSize) };
+    std::vector<juce::Font> plain, scenic;      // size by size, three weights each
 
     Typefaces()
     {
-        juce::MemoryBlock t;
-        const bool own = art().isNotEmpty() && juce::File (art()).getChildFile ("title.ttf").loadFileAsData (t);
         for (const float em : { 15.0f, 17.0f, 22.0f, 40.0f })
             for (auto& f : faces)
-              if (const auto face = own && em > 20.0f ? juce::Typeface::createSystemTypefaceFor (t.getData(), t.getSize()) : f)
-                fonts.emplace_back (juce::FontOptions (face).withPointHeight (em).withFeatureEnabled (juce::FontFeatureTag ("tnum")));   // (figures of equal width)
+            {
+                const auto make = [em] (const juce::Typeface::Ptr& face) { return juce::Font (juce::FontOptions (face).withPointHeight (em).withFeatureEnabled (juce::FontFeatureTag ("tnum"))); };   // (figures of equal width)
+                plain.push_back (make (f));
+                scenic.push_back (make (em > 20.0f ? title : f));
+            }
     }
 };
 
 inline juce::Font letters (Size size, Weight weight = Weight::regular)
 {
     juce::SharedResourcePointer<Typefaces> t;
-    return t->fonts[(size_t) size * 3 + (size_t) weight];
+    return (Looks::scenic() ? t->scenic : t->plain)[(size_t) size * 3 + (size_t) weight];
+}
+/** The face of the name, for the few words that are written as it is. */
+inline juce::Font nameLetters (float height)
+{
+    juce::SharedResourcePointer<Typefaces> t;
+    return juce::Font (juce::FontOptions (t->name).withPointHeight (height));
 }
 
 inline float widthOf (const juce::String& text, const juce::Font& font) { return juce::GlyphArrangement::getStringWidth (font, text); }
@@ -315,7 +299,7 @@ inline void chevron (juce::Graphics& g, juce::Point<float> at, float half, Towar
 inline void lamp (juce::Graphics& g, juce::Point<float> at, bool on, bool pointedAt, float radius = 7.0f)
 {
     const auto r = juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre (at);
-    if (on)                                                    // a drop of hot metal
+    if (on && Looks::scenic())                                 // a drop of hot metal
     {
         juce::ColourGradient drop (Colours::white, at, Colours::glow, at.translated (radius, 0.0f), true);
         drop.addColour (0.55, Colours::gold);
@@ -323,7 +307,8 @@ inline void lamp (juce::Graphics& g, juce::Point<float> at, bool on, bool pointe
         g.fillEllipse (r);
         return;
     }
-    g.setColour (pointedAt ? Colours::print : Colours::soft);
+    if (on) { g.setColour (Colours::gold); g.fillEllipse (r); }
+    g.setColour (on || pointedAt ? Colours::print : Colours::soft);
     g.drawEllipse (r.reduced (0.9f), 1.8f);
 }
 
@@ -346,71 +331,19 @@ inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
     g.fillPath (p);
 }
 
-/** The face of the name, for the few words that are written as it is. */
-inline juce::Font nameLetters (float height)
-{
-    static const auto face = [] { juce::MemoryBlock b; juce::File (art()).getChildFile ("name.ttf").loadFileAsData (b); return juce::Typeface::createSystemTypefaceFor (b.getData(), b.getSize()); }();
-    return juce::Font (juce::FontOptions (face).withPointHeight (height));
-}
 /** The name, 182 units wide and 39 high at scale 1, standing on its baseline. */
 inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale)
 {
-    if (art().isNotEmpty())
+    static const juce::Path name = []
     {
         juce::GlyphArrangement line; line.addLineOfText (nameLetters (40.0f), "Vaskikas", 0.0f, 0.0f);
         juce::Path p; line.createPath (p);
-        p.applyTransform (juce::AffineTransform::scale (scale * std::min (184.0f / p.getBounds().getWidth(), 38.0f / p.getBounds().getHeight())).translated (baselineLeft));
-        g.setColour (juce::Colours::black.withAlpha (0.55f)); g.fillPath (p, juce::AffineTransform::translation (0.0f, 1.6f));
-        g.setGradientFill ({ juce::Colour (0xffffe0a0), baselineLeft.translated (0.0f, -30.0f * scale), juce::Colour (0xffd99a3c), baselineLeft, false }); g.fillPath (p);
-        return;
-    }
-    static const juce::Path name = []
-    {
-        juce::Path p;
-        const auto stem = [&p] (float x, float top)      { p.startNewSubPath (x, top); p.lineTo (x, 0.0f); };
-        const auto arc  = [&p] (float x, float y, float r, float from, float to, bool isStart = false)      // in quarters of a turn from 12 o'clock
-        {
-            p.addCentredArc (x, y, r, r, 0.0f, from * juce::MathConstants<float>::halfPi, to * juce::MathConstants<float>::halfPi, isStart);
-        };
-        const auto letterS = [&] (float x)
-        {
-            arc (x + 3.95f, -18.05f, 5.05f, 0.5f, 0.0f, true);
-            arc (x,         -18.05f, 5.05f, 4.0f, 2.0f);
-            arc (x + 3.95f,  -7.95f, 5.05f, 0.0f, 2.0f);
-            arc (x,          -7.95f, 5.05f, 2.0f, 2.5f);
-        };
-        const auto letterA = [&] (float x)
-        {
-            arc (x + 7.2f, -14.9f, 8.2f, 3.0f, 5.0f, true);   arc (x + 7.2f, -11.1f, 8.2f, 1.0f, 3.0f);   p.closeSubPath();
-            stem (x + 15.4f, -26.0f);
-        };
-        const auto letterK = [&] (float x)
-        {
-            stem (x, -37.5f);
-            p.startNewSubPath (x + 13.2f, -26.0f);   p.lineTo (x + 2.0f, -12.4f);
-            p.startNewSubPath (x + 5.4f, -15.4f);    p.lineTo (x + 14.4f, 0.0f);
-        };
-        p.startNewSubPath (0.6f, -36.0f);   p.lineTo (11.8f, -2.6f);   p.lineTo (13.4f, -2.6f);   p.lineTo (24.6f, -36.0f);                             // V
-        letterA (31.0f);
-        letterS (60.4f);
-        letterK (80.0f);
-        stem (106.4f, -26.0f);                                                                                                                        // i
-        letterK (118.0f);
-        letterA (141.0f);
-        letterS (170.4f);
-
-        juce::Path outline;
-        juce::PathStrokeType (5.8f, juce::PathStrokeType::mitered, juce::PathStrokeType::butt).createStrokedPath (outline, p, {}, 8.0f);
-        outline.addQuadrilateral (106.4f, -38.4f, 111.1f, -33.7f, 106.4f, -29.0f, 101.7f, -33.7f);                                               // the point
-        outline.applyTransform (juce::AffineTransform::translation (2.2f, 0.0f));
-        return outline;
+        p.applyTransform (juce::AffineTransform::scale (juce::jmin (184.0f / p.getBounds().getWidth(), 38.0f / p.getBounds().getHeight())));
+        return p;
     }();
     const auto place = juce::AffineTransform::scale (scale).translated (baselineLeft);
-    g.setColour (juce::Colours::black.withAlpha (0.5f));                                                                                         // cast, and set on the plate
-    g.fillPath (name, place.translated (0.0f, 1.8f * scale));
-    juce::ColourGradient cast (Colours::white, 0.0f, baselineLeft.y - 38.0f * scale, Colours::brass, 0.0f, baselineLeft.y, false);
-    cast.addColour (0.55, Colours::gold.interpolatedWith (Colours::white, 0.45f));
-    g.setGradientFill (cast);
+    if (Looks::scenic()) { g.setColour (juce::Colours::black.withAlpha (0.55f)); g.fillPath (name, place.translated (0.0f, 1.6f)); }
+    g.setGradientFill ({ Colours::name, baselineLeft.translated (0.0f, -30.0f * scale), Colours::nameFoot, baselineLeft, false });
     g.fillPath (name, place);
 }
 
@@ -419,9 +352,12 @@ inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float 
 class VaskikasLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
-    VaskikasLookAndFeel()
-        : LookAndFeel_V4 (ColourScheme (Colours::panel, Colours::well, Colours::well, Colours::line, Colours::print, Colours::raised, Colours::print, Colours::raised, Colours::print))
+    VaskikasLookAndFeel()                                              { takeColours(); }
+
+    /** Takes the colours of the look that is on. */
+    void takeColours()
     {
+        setColourScheme ({ Colours::panel, Colours::well, Colours::well, Colours::line, Colours::print, Colours::raised, Colours::print, Colours::raised, Colours::print });
         const auto none = juce::Colours::transparentBlack;
         const std::pair<int, juce::Colour> colours[] = {
             { juce::ResizableWindow::backgroundColourId, Colours::panel },         { juce::Label::textColourId, Colours::print },
@@ -499,7 +435,7 @@ public:
         g.fillAll (label.findColour (juce::Label::backgroundColourId));
         if (label.isBeingEdited()) return;
         const auto area = label.getBorderSize().subtractedFrom (label.getLocalBounds());
-        g.setColour (label.findColour (juce::Label::textColourId).withMultipliedAlpha (label.isEnabled() ? 1.0f : 0.5f));
+        g.setColour (label.findColour (juce::Label::textColourId).withMultipliedAlpha (label.isEnabled() ? 1.0f : 0.6f));
         g.setFont (getLabelFont (label));
         g.drawText (label.getText(), area, label.getJustificationType(), true);       // (one size: what is too long ends in dots)
     }
@@ -619,7 +555,7 @@ public:
             }
             const int type;
         };
-        return new WindowButton (type == juce::DocumentWindow::closeButton ? "Close" : type == juce::DocumentWindow::minimiseButton ? "Minimise" : "Maximise", type);
+        return new WindowButton (type == juce::DocumentWindow::closeButton ? "Close" : type == juce::DocumentWindow::minimiseButton ? "Minimize" : "Maximize", type);
     }
 
 private:

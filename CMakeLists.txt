@@ -86,12 +86,19 @@ if (VASKIKAS_BUILD_PLUGIN)
 
     # The factory presets: one bank, written by tools/make_presets.py
     set (VASKIKAS_PRESET_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Presets/Factory.jbank")
-    # Fonts: Barlow Semi Condensed (SIL Open Font License 1.1, Resources/Fonts/OFL-Barlow.txt)
+    # Fonts: Barlow Semi Condensed, Uncial Antiqua, Almendra (SIL Open Font License 1.1, Resources/Fonts/OFL-*.txt)
     set (VASKIKAS_FONT_FILES
         "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/BarlowSemiCondensed-Regular.ttf"
         "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/BarlowSemiCondensed-Medium.ttf"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/BarlowSemiCondensed-SemiBold.ttf")
-    juce_add_binary_data (VaskikasData SOURCES ${VASKIKAS_PRESET_FILES} ${VASKIKAS_FONT_FILES})
+        "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/BarlowSemiCondensed-SemiBold.ttf"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/UncialAntiqua-Regular.ttf"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Fonts/Almendra-Bold.ttf")
+    # The rooms of the Scene, one for each page (rendered by tools/look/hall.py)
+    set (VASKIKAS_ROOM_FILES)
+    foreach (room synth fx runs presets panel_bare panel_blend panel_wind)
+        list (APPEND VASKIKAS_ROOM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Look/${room}.jpg")
+    endforeach()
+    juce_add_binary_data (VaskikasData SOURCES ${VASKIKAS_PRESET_FILES} ${VASKIKAS_FONT_FILES} ${VASKIKAS_ROOM_FILES})
 
     target_sources (Vaskikas PRIVATE
         Source/Plugin/PluginProcessor.cpp

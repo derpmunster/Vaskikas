@@ -396,14 +396,26 @@ void Knob::paint (juce::Graphics& g)
         g.setColour (Colours::gold);
         g.strokePath (arc, juce::PathStrokeType (s.ringWidth));
     }
-    const auto& face = metal->faceFor (s.disc, active);
-    if (art().isEmpty())
+    const auto tip = middle.getPointOnCircumference (s.pointerOut, angleOf (place())), foot = middle.getPointOnCircumference (s.pointerIn, angleOf (place()));
+    if (Looks::scenic())                                                                                     // the face is in the picture, light or dark: the pointer is pale and lies in a dark groove
     {
-    g.setColour (ink (juce::Colours::black));                                                               // (a picture takes its opacity from the ink)
-    g.drawImage (face, juce::Rectangle<float> (s.disc * 2.0f + 6.0f, s.disc * 2.0f + 6.0f).withCentre (middle));
+        if (active) { g.setColour (Colours::white.withAlpha (0.16f)); g.fillEllipse (juce::Rectangle<float> (s.disc * 2.0f, s.disc * 2.0f).withCentre (middle)); }
+        juce::Path groove; groove.startNewSubPath (foot); groove.lineTo (tip);
+        g.setColour (ink (Colours::pointer));
+        g.strokePath (groove, juce::PathStrokeType (s.pointerWidth + 2.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour (ink (Colours::print));
+        g.strokePath (groove, juce::PathStrokeType (s.pointerWidth - 0.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
     }
-    g.setColour (ink (Colours::groove));
-    g.drawLine ({ middle.getPointOnCircumference (s.pointerIn, angleOf (place())), middle.getPointOnCircumference (s.pointerOut, angleOf (place())) }, s.pointerWidth);
+    else
+    {
+        const auto face = juce::Rectangle<float> (s.disc * 2.0f, s.disc * 2.0f).withCentre (middle);
+        g.setColour (active ? Colours::raised : Colours::knob);
+        g.fillEllipse (face);
+        g.setColour (ink (active ? Colours::print : Colours::line));
+        g.drawEllipse (face.reduced (1.0f), 2.0f);
+        g.setColour (ink (Colours::pointer));
+        g.drawLine ({ foot, tip }, s.pointerWidth);
+    }
 
     if (! g.clipRegionIntersects ({ 0, s.middle + (int) s.scaleOut + 2, s.width, s.height })) return;       // only the arc has moved
     const float room = (float) s.width;
@@ -543,7 +555,7 @@ void WordButton::paintButton (juce::Graphics& g, bool over, bool down)
 {
     const bool shown = getToggleState();
     const auto under = ! isEnabled() ? juce::Colours::transparentBlack
-                       : kind == Kind::careful && (over || down || shown) ? Colours::red
+                       : kind == Kind::careful && (over || down || shown) ? Colours::careful
                        : shown ? Colours::raised
                        : over || down ? (kind == Kind::page ? Colours::well : Colours::raised)
                        : kind == Kind::field ? Colours::well : juce::Colours::transparentBlack;
@@ -789,12 +801,12 @@ void Page::paint (juce::Graphics& g)
     for (auto& s : sections)
     {
         if (! g.clipRegionIntersects ({ s.x, s.y - 2, s.width, 36 })) continue;
-        if (art().isEmpty()) hairline (g, (float) s.x, (float) (s.x + s.width), (float) s.y, Colours::brass);
+        if (! Looks::scenic()) hairline (g, (float) s.x, (float) (s.x + s.width), (float) s.y, Colours::rule);
         print (g, s.name, (float) s.x, (float) s.y + 25.0f, letters (Size::title, Weight::semibold), Colours::print, Align::left, (float) s.width);
     }
     for (auto& w : words)
         if (g.clipRegionIntersects (w.area))
-            print (g, w.text, w.at.x, w.at.y, w.font, dimmed ? w.colour.withMultipliedAlpha (kDimmed) : w.colour, w.align);
+            print (g, w.text, w.at.x, w.at.y, w.font, dimmed ? Colours::dimmed (w.colour) : w.colour, w.align);
 }
 
 void Page::nameSection (int which, const juce::String& name)
@@ -824,7 +836,7 @@ void grey (juce::Component& c, bool shouldBeGrey)
 {
     if (auto* value = dynamic_cast<ValueControl*> (&c))  value->setDimmed (shouldBeGrey);
     else if (auto* page = dynamic_cast<Page*> (&c))      page->setDimmed (shouldBeGrey);
-    else                                                  c.setAlpha (shouldBeGrey ? kDimmed : 1.0f);
+    else                                                  c.setAlpha (shouldBeGrey ? dimmedAlpha() : 1.0f);
 }
 
 Knob& Page::knob (APVTS& state, int x, int y, const juce::String& paramID, const juce::String& name, const juce::String& tip, Knob::Rank rank)

@@ -334,7 +334,7 @@ void PresetsPage::showCurrent()
     origin->setVisible (! isOwn);
     favourite->setToggleState (p != nullptr && presets.isFavourite (*p), juce::dontSendNotification);
     favourite->setEnabled (p != nullptr);
-    favourite->setAlpha (p != nullptr ? 1.0f : kDimmed);
+    favourite->setAlpha (p != nullptr ? 1.0f : dimmedAlpha());
     deleteButton->setVisible (isOwn);
     deleteButton->setButtonText ("Delete");
     deleteButton->setToggleState (false, juce::dontSendNotification);

@@ -49,8 +49,8 @@ juce::String inWords (const juce::String& name);
 inline constexpr const char* kCanvasID = "canvas";
 juce::Component* canvasOf (juce::Component& control);
 
-/** How much is left of the print on what is not heard at the moment. */
-inline constexpr float kDimmed = 0.5f;
+/** How much is left of a whole control that is not heard at the moment (words of its own take Colours::dimmed). */
+inline float dimmedAlpha()                      { return Looks::scenic() ? 0.5f : 0.72f; }
 
 /** The value of what is held, large, on a paper label that lies over everything else. */
 class ValueLabel : public juce::Component
@@ -106,7 +106,7 @@ protected:
     int   steps() const;                                        // how many places it can have, or 0 when it moves freely
     bool  isActive() const                                      { return held || editor != nullptr || (isMouseOver (true) && isEnabled()); }
     bool  isTyping() const noexcept                             { return editor != nullptr; }
-    juce::Colour ink (juce::Colour c) const                     { return dimmed ? c.withMultipliedAlpha (kDimmed) : c; }
+    juce::Colour ink (juce::Colour c) const                     { return dimmed ? Colours::dimmed (c) : c; }
 
     const juce::String name;
 
@@ -150,7 +150,6 @@ private:
     static float angleOf (float place)          { return juce::MathConstants<float>::pi * (1.5f * place - 0.75f); }
 
     const Rank rank;
-    juce::SharedResourcePointer<Metal> metal;
     juce::Path scale;
     float added = 0.0f;
 };
