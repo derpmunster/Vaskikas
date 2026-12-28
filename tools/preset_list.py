@@ -437,7 +437,7 @@ add("Keys & Plucks", "House", "Unique", key("flute"), [
 def bass(who, **k): return both(who) | dict(windPlayers=0, windStage=.05, sawLevel=1, subLevel=.7, detune=3, cutoff=1400, **fenv(1.4, .005, .3, .2, .2), **env(.005, .3, .9, .12), ensMix=0, hybBreath=.6, windEnds=.1) | room(.05, .3, .8) | k
 add("Basses", "House", "Unique", bass("tuba"), [
 ("Growling Horn Bass", dict(xyY=.35, hybHorn=.9, hybBell=1 + WHO["trombone"], hybBrass=1, windMute=MUTE["plunger"], modEnvA=.05, modEnvD=.35, **mods(("modenv", "mute", .9)), cutoff=2600), "A bass synth and a tuba, through a trombone with a plunger."),
-("Tuba and Saw", {}, "The tuba gives the weight, the saw the line."),
+("Tuba and Saw", dict(windEnds=.2, windEndsThin=1), "The tuba gives the weight, the saw the line."),
 ("Bari Bass", dict(windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
 ("Bass Clarinet Sub", dict(windWho=WHO["bassclarinet"], sawLevel=0, subLevel=1, cutoff=500, xyY=.6), "Wood on top, sine below."),
 ("Brass Rubber Bass", dict(windWho=WHO["tuba"], xyY=.72, windOther=OTHER["horn"], toneMorph=.5, windChamber=.6, windBright=1, windDynamics=1, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=1400, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A tuba and a French horn in one bell. Overlap the notes and it bounces between them."),

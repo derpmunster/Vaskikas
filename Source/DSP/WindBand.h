@@ -360,9 +360,9 @@ private:
             }
         }
         ornaments (l, s, lane, brass, note, velocity, lasts, since, slurs);
-        // A long tube takes its time to fill: the lower and the louder, the later the note is all there. (The other players were approved without it.)
+        // A long tube takes its time to fill: the lower and the louder, the later the note is all there. An accent does not wait for it. (The other players were approved without it.)
         if (! slurs && (want.choice < kWindFirstGroup || l.desks[0].front) && (first == idTuba || first == idBassoon))
-            s.fills = (0.035f + 0.075f * clampf (((first == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : 1.0f);
+            s.fills = (0.035f + 0.075f * clampf (((first == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : lane == (int) WindLane::accented ? 0.0f : 1.0f);
         const float level = levelOf (velocity);
         for (int i = 0; i < l.players; ++i)
         {

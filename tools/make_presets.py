@@ -72,6 +72,9 @@ RING = dict(tuba=.65, baritone=.5, basstrombone=.4, flugel=.3, barisax=.65, teno
 # (deep notes at full strength would be 15 dB over the rest of these: less of the range between soft and hard)
 HELD = {"Trombones of Doom", "Menacing Bass Trombone", "Growling Bari", "Rolling Reed Bass", "Honking Tenor Sax", "Barking Bass Clarinet"}
 
+# (basses for fast lines: the note before does not ring into the next one)
+QUICK = {"Tuba and Saw"}
+
 def carried():
     named = {n: w for w, n in WHO.items()}
     for p in BANK:
@@ -83,7 +86,7 @@ def carried():
         # Large instruments ring. Close to a microphone in a dry room, less of it is heard.
         if who in RING and "windChamber" not in v: v["windChamber"] = round(RING[who] * (.6 if v.get("windStage", .3) <= .12 and p["category"] != "Basses" else 1), 2)
         # The players of a bass go on for a moment after the key, without their lows: it stays tight, and nobody is cut off.
-        if p["category"] == "Basses" and v.get("windEnds", 0) > 0: v |= dict(windEnds=max(.6, v["windEnds"]), windEndsThin=1)
+        if p["category"] == "Basses" and v.get("windEnds", 0) > 0 and p["name"] not in QUICK: v |= dict(windEnds=max(.6, v["windEnds"]), windEndsThin=1)
 
 # ---- Writing -------------------------------------------------------------------------------------------------------------------
 TARGET = -19.0                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)

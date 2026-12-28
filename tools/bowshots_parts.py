@@ -558,8 +558,8 @@ shared("Glasshouse", "House", "Beautiful", "Harp of Reeds; Chiff Pluck; Clarinet
 shared("Low Gear", "Drum & Bass", "Groovy", "Tuba and Saw; Growling Horn Bass; Bari Bass; Bass Clarinet Sub; Brass Edge Bass; Dirty Bari Bass; Bassoon Robot; Rolling Reed Bass",
     174, "f", "minor", "i i i v VI VII i i",
     lead("f2/1.25> r/.25 f2/.25. ab2/.25. r/.5 eb2/.5 f2/.75 r/.25 | r/.5 f2/.5> r/.5 c3/.25. bb2/.25. ab2/.75~ f2/.25 eb2/.5 r/.5 | f2/1.25> r/.25 f2/.25. ab2/.25. r/.5 bb2/.5~ c3/.5 r/.5 | eb3/.5.> c3/.25. r/.25 bb2/.5. ab2/.25 r/.25 g2/.5 c2/1>' r/.5 |"
-         "db2/1.25> r/.25 db2/.25. f2/.25. r/.5 ab2/.5 db2/.75 r/.25 | r/.5 eb2/.5> r/.5 bb2/.25. ab2/.25. g2/.75~ eb2/.25 c2/.5 r/.5 | f2/1.25> r/.25 f2/.25. ab2/.25. r/.5 eb2/.5 f2/.75 r/.25 | f2/.25.> f2/.25. r/.5 ab2/.25.> ab2/.25. r/.5 c3/.5>~ b2/.5~ bb2/.5~ ab2/.5", 1, .82),
-        struck=(1,), groove=(.05, -.04, -.03, -.02, .03, -.04, .02, -.03), life=.7, tight={1: .026}, loud=[(0, .8), (8, .75), (15, .95), (16, .8), (28, .85), (32, 1)])
+         "db2/1.25> r/.25 db2/.25. f2/.25. r/.5 ab2/.5 db2/.75 r/.25 | r/.5 eb2/.5> r/.5 bb2/.25. ab2/.25. g2/.75~ eb2/.25 c2/.5 r/.5 | f2/1.25> r/.25 f2/.25. ab2/.25. r/.5 eb2/.5 f2/.75 r/.25 | f2/.25.> f2/.25. r/.5 ab2/.25.> ab2/.25. r/.5 c3/.5>~ b2/.5~ bb2/.5~ ab2/.5", 5, .82),
+        struck=(5,), groove=(.05, -.04, -.03, -.02, .03, -.04, .02, -.03), life=.7, tight={5: .024}, loud=[(0, .8), (8, .75), (15, .95), (16, .8), (28, .85), (32, 1)])
 shared("Sidewalk Weight", "Hip-hop", "Dark", "Parade 808; Round Horn Bass; Drone Bass Reeds; Sub Tuba",
     78, "a", "minor", "i III-V VI VII-V",
     lead("a1/1.75> a1/.25 r/.5 e2/.5 g2/.5~ a2/.5 | c2/1.5> r/.5 b1/.5 a1/.5 g1/1> | f1/1.75> f1/.25 r/.5 c2/.5 e2/.5~ f2/.5 | g1/1.5> r/.5 b1/.5 d2/.5 e2/1>", 1, .82), swing=30, life=.9)

@@ -9318,15 +9318,15 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="0.9"/>
     <Param id="ampRelease" value="0.12"/>
-    <Param id="windEnds" value="0.6"/>
+    <Param id="windEnds" value="0.2"/>
     <Param id="fxRvOn" value="1"/>
     <Param id="fxRvMix" value="0.05"/>
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windEndsThin" value="1"/>
     <Param id="windDynamics" value="1"/>
     <Param id="windChamber" value="0.65"/>
-    <Param id="windEndsThin" value="1"/>
     <Param id="bowPhrase" value="1281"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
