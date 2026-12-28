@@ -232,7 +232,7 @@ def phrase(name, genre, mood, role, sound, bpm, key, scale, chords, *parts, swin
         slurred = {(t, n, c) for some in whole for t, _, n, _, c, h in some if "~" in h}
         notes = [(2 * t, 2 * l - (1 if (t, n, c) in slurred else 0), n, v, c, (far(late), far(tail), arm, pan)) for t, l, n, v, c, (late, tail, arm, pan) in notes]
         bpm, bars = 2 * bpm, 2 * bars
-    PHRASES.append(dict(name=name, genre=genre, mood=mood, role=role, sound=sound, bpm=bpm, scale=scale, bars=bars, swing=swing, auto=list(auto),
+    PHRASES.append(dict(name=name, genre=genre, mood=mood, role=role, sound=sound, bpm=bpm, key=key, scale=scale, bars=bars, swing=swing, auto=list(auto),
                         chords=chords, notes=sorted((t, l, n - ROOT[key], round(127 * v), c, touch) for t, l, n, v, c, touch in notes)))
 
 
