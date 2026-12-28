@@ -115,7 +115,6 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     e.timbreToCutoffOct = value ("timbreCutoff", e.timbreToCutoffOct);
     e.vibratoRateHz = value ("vibratoRate", e.vibratoRateHz);
     e.voiceSpread = value ("spread", e.voiceSpread);
-    e.vowelVibratoCents = value ("vowelVibrato", e.vowelVibratoCents);
     e.synthVibratoCents = value ("synVibrato", 0.0f) * 40.0f;
     p.master.driveDb = value ("saturation", p.master.driveDb);
     p.master.outputGainDb = value ("outputGain", p.master.outputGainDb);
@@ -124,13 +123,19 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     L.granularMix = value ("granMix", L.granularMix);         L.grainSeconds = value ("grainSize", L.grainSeconds);
     L.granularPitch = value ("granPitch", L.granularPitch);   L.granularDensity = value ("granDensity", L.granularDensity);
     L.granularSpread = value ("granSpread", L.granularSpread);
-    L.vowelOn = value ("vowelOn", 0) > 0.5f;
-    L.vowelA = (Vowel) std::clamp (ivalue ("vowelA", (int) L.vowelA), 0, kNumVowels - 1);
-    L.vowelB = (Vowel) std::clamp (ivalue ("vowelB", (int) L.vowelB), 0, kNumVowels - 1);
-    L.vowelEnvSource = std::clamp (ivalue ("vowelEnvSrc", 0), 0, 3);   L.vowelEnvAmount = value ("vowelEnvAmt", 0.5f);
-    L.vowelMorph = value ("vowelMorph", L.vowelMorph);       L.vowelLfoRateHz = value ("vowelLfoRate", L.vowelLfoRateHz);
-    L.vowelLfoDepth = value ("vowelLfoDepth", L.vowelLfoDepth); L.vowelAir = value ("vowelAir", L.vowelAir);
-    L.vowelToneHz = value ("vowelTone", L.vowelToneHz);       L.xyX = value ("xyX", L.xyX);  L.xyY = value ("xyY", L.xyY);
+    L.toneEnvSource = std::clamp (ivalue ("toneEnvSrc", 0), 0, 3);   L.toneEnvAmount = value ("toneEnvAmt", 0.5f);
+    L.toneLfoRateHz = value ("toneLfoRate", L.toneLfoRateHz); L.toneLfoDepth = value ("toneLfoDepth", L.toneLfoDepth);
+    L.windsInEnsemble = value ("windEnsemble", 0) > 0.5f;
+    {
+        auto& w = p.winds;
+        w.on = value ("windOn", 0) > 0.5f; w.choice = ivalue ("windWho", 0); w.other = ivalue ("windOther", 0) - 1; w.morph = value ("toneMorph", 0.0f);
+        for (int i = 0; i < 16; ++i) w.lanes[(size_t) i] = ivalue (("windLane" + std::to_string (i + 1)).c_str(), kWindLaneOfColor[i]);
+        w.frill = ivalue ("windFrill", 0); w.frills = value ("windFrills", w.frills); w.mute = ivalue ("windMute", 0); w.muteOpen = value ("windMuteOpen", w.muteOpen);
+        w.vibrato = value ("windVibrato", w.vibrato); w.vibDelay = value ("windVibDelay", w.vibDelay); w.dynamics = value ("windDynamics", w.dynamics); w.bright = value ("windBright", w.bright);
+        w.air = value ("windAir", w.air); w.slur = value ("windSlur", w.slur); w.overlap = value ("windOverlap", 1) > 0.5f; w.breathing = value ("windLungs", w.breathing);
+        w.human = value ("windHuman", w.human); w.intonation = value ("windTuning", w.intonation); w.players = value ("windPlayers", w.players); w.stage = value ("windStage", w.stage); w.ends = value ("windEnds", w.ends);
+    }
+    L.xyX = value ("xyX", L.xyX);  L.xyY = value ("xyY", L.xyY);
 
     for (int i = 0; i < 2; ++i)
     {

@@ -81,6 +81,12 @@ public:
             return;
         }
 
+        if (m.isControllerOfType (2))   // breath controller: it blows the players
+        {
+            engine.setBreath ((float) m.getControllerValue() / 127.0f);
+            return;
+        }
+
         if (m.isAllSoundOff())
         {
             panic();

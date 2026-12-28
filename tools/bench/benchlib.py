@@ -15,7 +15,7 @@ BASE  = "Analog Night Pad"                   # any factory preset
 
 # Everything after the instrument switched off, and nothing modulated.
 DRY = dict(fxDlOn=0, fxChOn=0, fxPhOn=0, fxDistOn=0, fxRvOn=0, fxRvMix=0, fxEOn=0, fxCompOn=0, gateOn=0, granMix=0,
-           vowelOn=0, xyY=0, xyX=.3, saturation=0, outputGain=0, drift=0)
+           windOn=0, xyY=0, xyX=.3, saturation=0, outputGain=0, drift=0)
 for i in range(1, 9): DRY.update({f"mod{i}Src": 0, f"mod{i}Dst": 0, f"mod{i}Amt": 0})
 
 def play(notes, seconds, over=None, preset=BASE, sr=48000, moves=None, press=None, bow=False, bpm=120, bench=None, bank=None):

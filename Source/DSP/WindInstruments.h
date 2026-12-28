@@ -2,100 +2,89 @@
   ==============================================================================
     Vaskikas - WindInstruments.h
 
-    The instruments: for each its tone, its life and the habits of its players,
-    and WindPart, one player with their instrument.
+    The instruments: for each its tone, its life and the habits of its players;
+    the mutes; and WindPart, one player with their instrument.
   ==============================================================================
 */
 #pragma once
 
-#include <cstdio>
 #include <cstring>
-#include <string>
-#include <map>
-#include <algorithm>
 #include "WindDrawn.h"
-#include "WindTubes.h"
 #include "WindFits.h"
 
 namespace vaskikas::dsp
 {
 
-struct WindInstrument { const char* name; const windtone::Tone* tone; WindLife life; WindHabits habits; TubeKind tube; };
+enum class WindFamily : int { brass = 0, reeds, flutes };
+
+/** How players of this instrument swing a held note when they are asked to sing: about as wide as the recorded ones who
+    did (docs/WIND_NOTES.md). A knob at its middle gives this much; nothing for a horn or a clarinet, as orchestras have it. */
+struct WindVibrato { float cents, db, rate; };
+
+struct WindInstrument
+{
+    const char* id; const char* name; const windtone::Tone* tone; WindLife life; WindHabits habits;
+    WindFamily family; int low, high;                // the keys it has (it plays on outside of them)
+    WindVibrato vibrato;
+    float lungs;                                     // seconds that a breath lasts at a middle loudness
+    bool  slide = false;                             // no valves: from note to note the pitch is on its way
+    float lower = 0.0f;                              // its table is that of a relative who sounds so many keys higher (or lower)
+};
 
 inline WindInstrument* windInstruments() noexcept
 {
-    using namespace windtone; using namespace windfit; using enum TubeKind;
+    using namespace windtone; using namespace windfit; using enum WindFamily;
     static WindInstrument all[]
     {
-        { "trumpet",      &windtone::trumpet,      trumpetLife,    trumpetHabits,    lips },
-        { "horn",         &windtone::horn,         hornLife,       hornHabits,       lips },
-        { "trombone",     &windtone::trombone,     tromboneLife,   tromboneHabits,   lips },
-        { "tuba",         &windtone::tuba,         tubaLife,       tubaHabits,       lips },
-        { "flute",        &windtone::flute,        fluteLife,      fluteHabits,      jet  },
-        { "oboe",         &windtone::oboe,         oboeLife,       oboeHabits,       cone },
-        { "clarinet",     &windtone::clarinet,     clarinetLife,   clarinetHabits,   reed },
-        { "bassoon",      &windtone::bassoon,      bassoonLife,    bassoonHabits,    cone },
-        { "altosax",      &windtone::altosax,      altosaxLife,    altosaxHabits,    cone },
-        { "barisax",      &windtone::barisax,      barisaxLife,    barisaxHabits,    cone },
-        { "flugelhorn",   &windtone::flugelhorn,   flugelhornLife, flugelhornHabits, lips },
-        { "baritone",     &windtone::baritone,     baritoneLife,   baritoneHabits,   lips },
-        { "englishhorn",  &windtone::englishhorn,  englishhornLife, englishhornHabits, cone },
-        { "bassclarinet", &windtone::bassclarinet, bassclarinetLife, bassclarinetHabits, reed },
+        { "trumpet",      "Trumpet",       &windtone::trumpet,      trumpetLife,      trumpetHabits,      brass,  52, 86, { 6.0f, 0.3f, 5.1f }, 12.0f },
+        { "horn",         "French Horn",   &windtone::horn,         hornLife,         hornHabits,         brass,  34, 77, { 0.0f, 0.0f, 5.0f }, 10.0f },
+        { "trombone",     "Trombone",      &windtone::trombone,     tromboneLife,     tromboneHabits,     brass,  40, 74, { 5.0f, 0.4f, 4.9f },  9.0f, true },
+        { "tuba",         "Tuba",          &windtone::tuba,         tubaLife,         tubaHabits,         brass,  26, 65, { 3.0f, 0.3f, 4.6f },  6.0f },
+        { "flute",        "Flute",         &windtone::flute,        fluteLife,        fluteHabits,        flutes, 59, 96, { 13.0f, 1.9f, 5.0f }, 8.0f },
+        { "oboe",         "Oboe",          &windtone::oboe,         oboeLife,         oboeHabits,         reeds,  58, 91, { 7.0f, 1.3f, 5.3f }, 16.0f },
+        { "clarinet",     "Clarinet",      &windtone::clarinet,     clarinetLife,     clarinetHabits,     reeds,  50, 94, { 0.0f, 0.0f, 5.0f }, 13.0f },
+        { "bassoon",      "Bassoon",       &windtone::bassoon,      bassoonLife,      bassoonHabits,      reeds,  34, 76, { 8.0f, 1.2f, 5.0f }, 10.0f },
+        { "altosax",      "Alto Sax",      &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  49, 81, { 10.0f, 0.8f, 4.9f }, 10.0f },
+        { "barisax",      "Baritone Sax",  &windtone::barisax,      barisaxLife,      barisaxHabits,      reeds,  36, 69, { 8.0f, 0.7f, 4.6f }, 7.0f },
+        { "flugelhorn",   "Flugelhorn",    &windtone::flugelhorn,   flugelhornLife,   flugelhornHabits,   brass,  52, 82, { 6.0f, 0.4f, 4.9f }, 11.0f },
+        { "baritone",     "Baritone Horn", &windtone::baritone,     baritoneLife,     baritoneHabits,     brass,  40, 70, { 6.0f, 0.4f, 4.9f },  9.0f },
+        { "englishhorn",  "English Horn",  &windtone::englishhorn,  englishhornLife,  englishhornHabits,  reeds,  52, 81, { 7.0f, 1.3f, 5.1f }, 14.0f },
+        { "bassclarinet", "Bass Clarinet", &windtone::bassclarinet, bassclarinetLife, bassclarinetHabits, reeds,  34, 77, { 0.0f, 0.0f, 4.8f },  9.0f },
         // Only single notes of these were at hand: they are played as their nearest relatives are.
-        { "basstrombone", &windtone::basstrombone, tromboneLife,   tromboneHabits,   lips },
-        { "sopranosax",   &windtone::sopranosax,   altosaxLife,    altosaxHabits,    cone },
-        { "altoflute",    &windtone::altoflute,    fluteLife,      fluteHabits,      jet  },
+        { "basstrombone", "Bass Trombone", &windtone::basstrombone, tromboneLife,     tromboneHabits,     brass,  34, 67, { 4.0f, 0.3f, 4.7f },  7.0f, true },
+        { "sopranosax",   "Soprano Sax",   &windtone::sopranosax,   altosaxLife,      altosaxHabits,      reeds,  56, 87, { 8.0f, 0.7f, 5.2f }, 12.0f },
+        { "altoflute",    "Alto Flute",    &windtone::altoflute,    fluteLife,        fluteHabits,        flutes, 55, 91, { 14.0f, 1.7f, 4.8f }, 7.0f },
+        // And nothing at all of these: a relative, built smaller or larger.
+        { "piccolo",      "Piccolo",       &windtone::flute,        fluteLife,        fluteHabits,        flutes, 74, 108, { 9.0f, 1.4f, 5.4f }, 9.0f, false, 12.0f },
+        { "tenorsax",     "Tenor Sax",     &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  44, 76, { 10.0f, 0.8f, 4.8f }, 8.0f, false, -5.0f },
     };
     return all;
 }
-inline constexpr int kWindInstruments = 17;
-inline int windInstrument (const char* name) noexcept
+/** The places in this list are stored in sounds: new ones only ever at the end. */
+enum WindId : int { idTrumpet = 0, idHorn, idTrombone, idTuba, idFlute, idOboe, idClarinet, idBassoon, idAltoSax, idBariSax, idFlugelhorn, idBaritone, idEnglishHorn, idBassClarinet,
+                    idBassTrombone, idSopranoSax, idAltoFlute, idPiccolo, idTenorSax, kWindInstruments };
+inline int windInstrument (const char* id) noexcept
 {
-    for (int i = 0; i < kWindInstruments; ++i) if (! std::strcmp (windInstruments()[i].name, name)) return i;
+    for (int i = 0; i < kWindInstruments; ++i) if (! std::strcmp (windInstruments()[i].id, id)) return i;
     return -1;
 }
 
-/** A tube is not in tune by itself, nor as loud or as bright as the instrument: this listens to one held key and says what to put right
-    (cents, gain, and a filter that gives every overtone the strength of the recorded one). For the trial, slow. */
-inline TubeSettings settle (TubeKind kind, const windtone::Tone& tone, int key, double sampleRate, void (*set) (WindTube&))
+/** What is put into the bell. Written after published measurements of what mutes let through, not measured here. */
+enum class WindMute : int { open = 0, straight, cup, harmon, plunger, bucket, stopped, count };
+inline constexpr const char* kWindMuteNames[] { "Open", "Straight", "Cup", "Harmon", "Plunger", "Bucket", "Stopped" };
+/** dB from 100 Hz on, half an octave from one figure to the next. open01: how far a plunger or a hand is away. */
+inline const float* windMuteCurve (int mute, int family) noexcept
 {
-    TubeSettings s; const std::string kept = std::string ("/tmp/tube_") + std::to_string ((int) kind) + "_" + std::to_string (key) + ".bin";      // (the trial only)
-    if (FILE* f = std::fopen (kept.c_str(), "rb")) { s.shape.resize (511); const bool ok = std::fread (&s.tune, 4, 1, f) == 1 && std::fread (s.shape.data(), 4, 511, f) == 511; std::fclose (f); if (ok) return s; }
-    const int block = 32, n = (int) sampleRate / 2; std::vector<float> o ((size_t) n + 4096); const float hz = midiNoteToHz ((float) key);
-    for (int round = 0; round < 4; ++round)
-    {
-        WindTube t; t.prepare (sampleRate, block, 5); t.become (kind); set (t); t.tune = s.tune; std::fill (o.begin(), o.end(), 0.0f);
-        for (int b = 0; b * block + block <= n; ++b) { Blow w; w.midi = (float) key; w.level = 0.0f; w.since = (float) (b * block / sampleRate); t.render (w, o.data() + b * block, 1.0f); }
-        const float* x = o.data() + n / 2; const int half = n / 2 - 2400; double best = -1e9, at = 0;                      // the pitch: where the overtones are strongest
-        for (double c = -80; c <= 80; c += round < 2 ? 4 : 1)
-        {
-            double e = 0; for (int k = 1; k <= 4; ++k) { double C = 0, D = 0; const double w = 6.283185307 * hz * k * std::exp2 (c / 1200) / sampleRate; for (int i = 0; i < half; i += 1) { const double h = 0.5 - 0.5 * std::cos (6.283185307 * i / half); C += h * x[i] * std::cos (w * i); D += h * x[i] * std::sin (w * i); } e += C * C + D * D; }
-            if (e > best) { best = e; at = c; }
-        }
-        if (round < 3) { s.tune -= (float) at; continue; }
-        // How strong each overtone came out, and should be.
-        const int row = std::clamp (key - tone.low, 0, tone.keys - 1) * (windtone::kOvertones + windtone::kNoiseBands), most = std::min (windtone::kOvertones, (int) (0.42 * sampleRate / hz));
-        std::vector<double> fix ((size_t) most); double strongest = -200;
-        for (int k = 0; k < most; ++k)
-        {
-            double C = 0, D = 0; const double w = 6.283185307 * hz * (k + 1) * std::exp2 (at / 1200) / sampleRate; for (int i = 0; i < half; ++i) { const double h = 0.5 - 0.5 * std::cos (6.283185307 * i / half); C += h * x[i] * std::cos (w * i); D += h * x[i] * std::sin (w * i); }
-            const double got = 20 * std::log10 (std::sqrt (C * C + D * D) * 4 / half + 1e-9), want = -20 + tone.base[row + k] / 1.5; fix[(size_t) k] = want - got; strongest = std::max (strongest, fix[(size_t) k] + (tone.base[row + k] / 1.5 > -25 ? 0 : -300));
-        }
-        for (auto& v : fix) v = std::min (v, strongest);
-        constexpr int taps = 511; s.shape.assign (taps, 0.0f);                                                                       // a filter through those points
-        for (int i = 0; i < taps; ++i)
-        {
-            const double m = i - taps / 2; double y = 0; const int grid = 512;
-            for (int g = 0; g < grid; ++g)
-            {
-                const double f = (g + 0.5) * 0.5 / grid, u = f * sampleRate / hz - 1.0; const int a = std::clamp ((int) std::floor (u), 0, most - 1), b = std::min (a + 1, most - 1); const double q = std::clamp (u - a, 0.0, 1.0);
-                y += std::pow (10.0, 0.05 * (fix[(size_t) a] * (1 - q) + fix[(size_t) b] * q)) * std::cos (6.283185307 * f * m) / grid;
-            }
-            s.shape[(size_t) i] = (float) (y * (0.5 + 0.5 * std::cos (3.14159265 * m / (taps / 2 + 1))));
-        }
-    }
-    if (FILE* f = std::fopen (kept.c_str(), "wb")) { std::fwrite (&s.tune, 4, 1, f); std::fwrite (s.shape.data(), 4, 511, f); std::fclose (f); }
-    return s;
+    static constexpr float curves[(int) WindMute::count][WindColor::kMutePoints] {
+        //100   141   200   283   400   566   800  1131  1600  2263  3200  4525  6400  9051 12800
+        {   0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0 },
+        { -16,  -16,  -16,  -16,  -15,  -14,  -12,   -8,   -3,    1,    3,    2,    0,   -2,   -4 },
+        { -13,  -12,  -11,   -9,   -7,   -5,   -4,   -5,   -8,  -14,  -18,  -20,  -22,  -24,  -26 },
+        { -30,  -30,  -29,  -28,  -27,  -25,  -21,  -14,   -7,   -5,  -10,   -8,   -6,   -8,  -12 },
+        { -10,   -9,   -7,   -4,   -1,    0,   -3,  -10,  -16,  -20,  -21,  -23,  -26,  -28,  -30 },
+        {  -4,   -4,   -3,   -3,   -3,   -4,   -5,   -7,  -10,  -14,  -18,  -22,  -26,  -29,  -32 },
+        { -18,  -18,  -17,  -16,  -15,  -13,  -11,   -8,   -5,   -2,    2,    4,    2,   -1,   -4 } };
+    return family == (int) WindFamily::brass && mute > 0 && mute < (int) WindMute::count ? curves[mute] : nullptr;
 }
 
 /** One player with an instrument. */
@@ -104,36 +93,30 @@ class WindPart
 public:
     void prepare (double sampleRate, int blockSize, uint32_t seed) noexcept
     {
-        block = blockSize; rate = sampleRate; player.prepare (sampleRate, block, seed); drawn.prepare (sampleRate, block, seed ^ 0xA5A5u); tube.prepare (sampleRate, block, seed ^ 0x5A5Au);
+        player.prepare (sampleRate, blockSize, seed); drawn.prepare (sampleRate, blockSize, seed ^ 0xA5A5u); which = -1;
     }
-    void become (int instrument, bool asTube) noexcept
+    void turnTo (float place) noexcept { drawn.turnTo (place); }
+    void become (int instrument) noexcept
     {
-        const auto& w = windInstruments()[instrument]; player.habitsOf (w.habits); drawn.become (*w.tone, w.life); tube.become (w.tube); useTube = asTube; which = instrument; settings.clear();
+        if (instrument == which) return;
+        const auto& w = windInstruments()[instrument]; player.habitsOf (w.habits); drawn.become (*w.tone, w.life, w.lower); which = instrument;
     }
-    void begin (float key, float level, bool slurred)
-    {
-        if (useTube) { next = (int) key; if (! settings.count (next)) settings[next] = settle (windInstruments()[which].tube, *windInstruments()[which].tone, next, rate, set); tubeSet = set; }
-        player.begin (key, level, slurred);
-    }
-    void (*set) (WindTube&) = [] (WindTube&) {}; void (*tubeSet) (WindTube&) = nullptr;
-    void end() noexcept { player.end(); }
-    /** How long before the beat a note has to be asked for, so that it is heard on it; and how much sooner than written it is let go. */
+    int  instrument() const noexcept { return which; }
+    void begin (float key, float level, const WindStroke& how) noexcept { player.begin (key, level, how); }
+    void begin (float key, float level, bool slurred) noexcept { player.begin (key, level, slurred); }
+    void end (bool tongueStops = false) noexcept { player.end (tongueStops); }
+    void rest() noexcept { player.rest(); }
+    bool isSilent() const noexcept { return player.isSilent(); }
+    bool isSounding() const noexcept { return player.isSounding(); }
+    float getLevel() const noexcept { return player.getLevel(); }
+    /** For the bench: how long before the beat a note has to be asked for, so that it is heard on it; and how much sooner than written it is let go. */
     float leadTime() const noexcept { return windInstruments()[which].habits.lead; }
     float earlyTime() const noexcept { return windInstruments()[which].habits.early; }
-    void render (float* out, float gain) noexcept
-    {
-        const Blow b = player.next();
-        if (useTube)
-        {
-            if (b.fresh || shape == nullptr) { if (settings.empty()) return; shape = &settings[next]; tube.tune = shape->tune; if (tubeSet) tubeSet (tube); }
-            std::memmove (dry, dry + block, sizeof (float) * 511); std::fill (dry + 511, dry + 511 + block, 0.0f); tube.render (b, dry + 511, gain); drawn.overtones = false; drawn.render (b, out, gain);
-            for (int i = 0; i < block; ++i) { float y = 0; for (int k = 0; k < 511; ++k) y += dry[i + 1 + k] * shape->shape[(size_t) k]; out[i] += y; }
-        }
-        else drawn.render (b, out, gain);
-    }
+    /** Adds one control block. */
+    void render (float* out, float gain, const WindAsked& ask = {}, const WindColor& color = {}) noexcept { drawn.render (player.next (ask), out, gain, color); }
 
 private:
-    WindPlayer player; DrawnWind drawn; WindTube tube; int block = 32, which = 0, next = 0; double rate = 44100; bool useTube = false; std::map<int, TubeSettings> settings; const TubeSettings* shape = nullptr; float dry[1024] {};
+    WindPlayer player; DrawnWind drawn; int which = -1;
 };
 
 } // namespace vaskikas::dsp

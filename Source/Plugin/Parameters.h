@@ -55,16 +55,35 @@ namespace ParamIDs
     inline constexpr auto granPitch    = "granPitch";
     inline constexpr auto granDensity  = "granDensity";
     inline constexpr auto granSpread   = "granSpread";
-    // Engine C - vowel layer
-    inline constexpr auto vowelOn      = "vowelOn";
-    inline constexpr auto vowelA       = "vowelA";
-    inline constexpr auto vowelB       = "vowelB";
-    inline constexpr auto vowelMorph   = "vowelMorph";
-    inline constexpr auto vowelLfoRate = "vowelLfoRate";
-    inline constexpr auto vowelLfoDepth= "vowelLfoDepth";
-    inline constexpr auto vowelAir     = "vowelAir";
-    inline constexpr auto vowelTone    = "vowelTone";
-    inline constexpr auto vowelVibrato = "vowelVibrato";
+    // The players: who plays, and the second instrument their tone can go over to
+    inline constexpr auto windOn       = "windOn";
+    inline constexpr auto windWho      = "windWho";
+    inline constexpr auto windOther    = "windOther";
+    inline constexpr auto toneMorph    = "toneMorph";
+    inline constexpr auto toneLfoRate  = "toneLfoRate";
+    inline constexpr auto toneLfoDepth = "toneLfoDepth";
+    inline constexpr auto toneEnvSrc   = "toneEnvSrc";
+    inline constexpr auto toneEnvAmt   = "toneEnvAmt";
+    // How they play. "windLane1" .. "windLane16": what a note does by its color (or MIDI channel)
+    inline juce::String windLane (int i) { return "windLane" + juce::String (i + 1); }
+    inline constexpr auto windFrill    = "windFrill";
+    inline constexpr auto windFrills   = "windFrills";
+    inline constexpr auto windMute     = "windMute";
+    inline constexpr auto windMuteOpen = "windMuteOpen";
+    inline constexpr auto windVibrato  = "windVibrato";
+    inline constexpr auto windVibDelay = "windVibDelay";
+    inline constexpr auto windDynamics = "windDynamics";
+    inline constexpr auto windBright   = "windBright";
+    inline constexpr auto windAir      = "windAir";
+    inline constexpr auto windSlur     = "windSlur";
+    inline constexpr auto windOverlap  = "windOverlap";
+    inline constexpr auto windLungs    = "windLungs";
+    inline constexpr auto windHuman    = "windHuman";
+    inline constexpr auto windTuning   = "windTuning";
+    inline constexpr auto windPlayers  = "windPlayers";
+    inline constexpr auto windStage    = "windStage";
+    inline constexpr auto windEnds     = "windEnds";
+    inline constexpr auto windEnsemble = "windEnsemble";
     // XY pad
     inline constexpr auto xyX          = "xyX";
     inline constexpr auto xyY          = "xyY";
@@ -115,8 +134,6 @@ namespace ParamIDs
     inline constexpr auto saturation   = "saturation";
     inline constexpr auto outputGain   = "outputGain";
 
-    inline constexpr auto vowelEnvSrc  = "vowelEnvSrc";
-    inline constexpr auto vowelEnvAmt  = "vowelEnvAmt";
     // Envelope bends (-1..1 per segment): "ampCurveA", "fCurveD", "modCurveR", ...
     inline juce::String envCurve (int envelope, int segment)   // envelope 0 amp, 1 filter, 2 mod; segment 0 attack, 1 decay, 2 release
     {
@@ -160,9 +177,12 @@ private:
                        *timbreCutoff, *vibratoRate, *spread, *saturation, *outputGain;
 
     std::atomic<float> *granMix, *grainSize, *granPitch, *granDensity, *granSpread,
-                       *vowelOn, *vowelA, *vowelB, *vowelMorph, *vowelLfoRate, *vowelLfoDepth, *vowelAir,
-                       *vowelTone, *vowelVibrato, *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
-                       *vowelEnvSrc, *vowelEnvAmt, *synSection, *synBreath, *synVibrato;
+                       *windOn, *windWho, *windOther, *toneMorph, *toneLfoRate, *toneLfoDepth, *toneEnvSrc, *toneEnvAmt,
+                       *windFrill, *windFrills, *windMute, *windMuteOpen, *windVibrato, *windVibDelay, *windDynamics, *windBright, *windAir,
+                       *windSlur, *windOverlap, *windLungs, *windHuman, *windTuning, *windPlayers, *windStage, *windEnds, *windEnsemble,
+                       *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
+                       *synSection, *synBreath, *synVibrato;
+    std::array<std::atomic<float>*, 16> windLane {};
     std::array<std::array<std::atomic<float>*, 3>, 3> envCurve {};
     std::array<std::atomic<float>*, 2> lfoShape {}, lfoRate {}, lfoSync {}, lfoDiv {};
     std::array<std::atomic<float>*, dsp::kNumModSlots> modSrc {}, modDst {}, modAmt {};

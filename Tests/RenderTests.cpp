@@ -16,8 +16,8 @@
       6. Limiter ceiling: output never exceeds -0.1 dBFS.
       7. CPU: 16 voices + ensemble + master, realtime factor.
       Stage 2:
-      8. Granular layer transposes -12 st.          9. Vowels: A is brighter than U.
-     10. Vowel vibrato is delayed, then +/-8 cents. 11. Trance gate: on/off steps, > 30 dB apart.
+      8. Granular layer transposes -12 st.          9. Players: every key speaks, in tune.
+     10. Players: joins, strokes, groups, level.    11. Trance gate: on/off steps, > 30 dB apart.
      12. Bowshots: notes, major/minor from a held third, leading key's expression,
          Hold, song sync (joining a chord under way), Play with no key, MIDI export.
      13. FX suite: every effect is active and safe; reordering does not click.
@@ -474,109 +474,124 @@ int main (int argc, char** argv)
     }
 
     //==========================================================================
-    auto vowelOnly = [] (Vowel v)
+    if (section ("9", "Players: every instrument speaks on every key it has, soft and loud, at every rate"))
+    {
+        for (const double rate : { 44100.0, 48000.0, 96000.0 })
+        {
+            const int block = rate < 50000.0 ? 32 : 64;
+            const auto level = [&] (WindPart& part, float key, float loud, bool& slow, float still)
+            {
+                part.rest(); part.begin (key, loud, WindStroke {});
+                WindAsked ask; ask.life = still;
+                double early = 0.0, late = 0.0; int ne = 0, nl = 0; const int blocks = (int) (0.4 * rate / block);
+                for (int b = 0; b < blocks; ++b)
+                {
+                    float x[64] = {}; part.render (x, 1.0f, ask);
+                    const double t = b * block / rate; double sum = 0.0; for (int i = 0; i < block; ++i) sum += (double) x[i] * x[i];
+                    if (t > 0.09 && t < 0.13) { early += sum; ne += block; } else if (t > 0.2) { late += sum; nl += block; }
+                }
+                early = 10.0 * std::log10 (early / ne + 1e-20); late = 10.0 * std::log10 (late / nl + 1e-20); slow = early < late - 7.0;
+                return late;
+            };
+            int silent = 0, uneven = 0, flat = 0, slowOnes = 0, bad = 0; double widest = 0.0, least = 99.0;
+            const auto part = std::make_unique<WindPart>(); part->prepare (rate, block, 3u);
+            for (int w = 0; w < kWindInstruments; ++w)
+            {
+                part->become (w); double before = 0.0;
+                for (int key = windInstruments()[w].low; key <= windInstruments()[w].high; ++key)
+                {
+                    bool slow[3]; double db[3]; for (int i = 0; i < 3; ++i) db[i] = level (*part, (float) key, -14.0f + 12.0f * (float) i, slow[i], 0.0f);
+                    for (int i = 0; i < 3; ++i) { silent += db[i] < -60.0; slowOnes += slow[i]; bad += ! std::isfinite (db[i]); }
+                    flat += db[2] - db[0] < 15.0; least = std::min (least, db[2] - db[0]);
+                    if (key > windInstruments()[w].low) { uneven += std::abs (db[1] - before) > 5.0; widest = std::max (widest, std::abs (db[1] - before)); }
+                    before = db[1];
+                }
+            }
+            check (silent + bad + slowOnes + flat + uneven == 0, std::to_string ((int) rate) + " Hz: " + std::to_string (silent) + " silent, " + std::to_string (bad) + " bad, " + std::to_string (slowOnes) + " late, "
+                   + std::to_string (flat) + " that do not follow the breath (least " + std::to_string (least) + " dB for 24), " + std::to_string (uneven) + " uneven neighbors (widest step " + std::to_string (widest) + " dB)");
+        }
+    }
+
+    if (section ("9b", "Players: in tune on every key"))
+    {
+        const auto part = std::make_unique<WindPart>(); part->prepare (kSampleRate, 32, 5u); double worst = 0.0; std::string where;
+        for (int w = 0; w < kWindInstruments; ++w)
+        {
+            part->become (w);
+            for (int key = windInstruments()[w].low; key <= windInstruments()[w].high; ++key)
+            {
+                part->rest(); part->begin ((float) key, 0.0f, WindStroke {}); WindAsked ask; ask.life = 0.0f; std::vector<float> x ((size_t) (32 * 750), 0.0f);
+                for (size_t b = 0; b < 750; ++b) part->render (x.data() + 32 * b, 1.0f, ask);
+                // The pitch is where its first four overtones are strongest together.
+                const double f = 440.0 * std::exp2 ((key - 69) / 12.0); double best = -1.0, at = 0.0; const size_t from = 12000, n = 12000;
+                for (int c = -30; c <= 30; c += 3)
+                {
+                    double e = 0.0;
+                    for (int k = 1; k <= 4; ++k)
+                    {
+                        const double turn = 2.0 * 3.14159265358979 * f * k * std::exp2 (c / 1200.0) / kSampleRate, C1 = std::cos (turn), S1 = std::sin (turn); double c0 = 1.0, s0 = 0.0, C = 0.0, S = 0.0;
+                        for (size_t i = 0; i < n; ++i) { const double h = (0.5 - 0.5 * std::cos (2.0 * 3.14159265 * (double) i / (double) n)) * x[from + i]; C += h * c0; S += h * s0; const double t = c0 * C1 - s0 * S1; s0 = s0 * C1 + c0 * S1; c0 = t; }
+                        e += C * C + S * S;
+                    }
+                    if (e > best) { best = e; at = c; }
+                }
+                if (std::abs (at) > worst) { worst = std::abs (at); where = std::string (windInstruments()[w].name) + " " + std::to_string (key); }
+            }
+        }
+        check (worst <= 9.0, "the furthest from its key is " + std::to_string (worst) + " cents off (" + where + ")");
+    }
+
+    //==========================================================================
+    auto windsOnly = [] (int choice)
     {
         auto p = measurementPreset();
-        p.engineA.cutoffHz = 9000.0f;
-        p.layers.vowelOn = true; p.layers.xyY = 1.0f; p.layers.xyX = 0.0f;
-        p.layers.vowelA = v; p.layers.vowelB = v; p.layers.vowelMorph = 0.0f; p.layers.vowelLfoDepth = 0.0f;
-        p.layers.vowelAir = 0.0f; p.layers.vowelToneHz = 12000.0f;
+        p.winds.on = true; p.winds.choice = choice; p.winds.stage = 0.0f; p.winds.human = 0.0f; p.winds.vibrato = 0.0f; p.winds.breathing = 0.0f;
+        p.layers.xyY = 1.0f; p.layers.xyX = 0.0f;
         return p;
     };
-    auto highFraction = [] (const std::vector<float>& x, size_t from)
+    if (section ("10", "Players: who takes a note, and how it is joined"))
     {
-        // energy above ~1.2 kHz (two one-pole highpasses) over total energy
-        const float a = 1.0f - std::exp (-2.0f * 3.14159265f * 1200.0f / (float) kSampleRate);
-        float lp1 = 0, lp2 = 0; double hi = 0, all = 0;
-        for (size_t i = 0; i < x.size(); ++i)
+        const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); std::vector<float> L, R;
+        const auto quietest = [&] (double from, double to) { double least = 1e9; for (double t = from; t < to; t += 0.004) least = std::min (least, rms (L, t, t + 0.012)); return 20.0 * std::log10 (least + 1e-9); };
+        const auto held = [&] (double from, double to) { return 20.0 * std::log10 (rms (L, from, to) + 1e-9); };
+        for (const int who : { (int) idTrumpet, (int) idClarinet, (int) idFlute, (int) idTuba })
         {
-            lp1 += a * (x[i] - lp1); const float h1 = x[i] - lp1;
-            lp2 += a * (h1 - lp2);   const float h2 = h1 - lp2;
-            if (i >= from) { hi += h2 * h2; all += x[i] * x[i]; }
+            const std::string name = windInstruments()[who].name; const int low = windInstruments()[who].low + 14;
+            e->reset(); e->setParameters (windsOnly (who), true); L.clear(); R.clear();
+            e->noteOn (1, low, 0.65f); render (*e, 0.5, L, R); e->noteOn (2, low + 2, 0.65f); render (*e, 0.1, L, R);
+            check (e->getWinds().countPlayers() == 1, name + ": two notes that overlap are one player");
+            e->noteOff (1); render (*e, 0.4, L, R);
+            const double slur = held (0.3, 0.45) - quietest (0.49, 0.56); check (slur > 1.0 && slur < 16.0, name + ": and slurred, with a dip of " + std::to_string (slur) + " dB");
+            e->noteOff (2); e->noteOn (3, low, 0.65f); render (*e, 0.5, L, R);
+            const double tongue = held (0.8, 0.95) - quietest (0.99, 1.06); check (tongue > 14.0, name + ": a new stroke waits until the old note is gone (" + std::to_string (tongue) + " dB down)");
+            check (e->getWinds().countPlayers() == 1, name + ": by the same player");
+            e->noteOn (4, low + 4, 0.65f); render (*e, 0.2, L, R); e->noteOff (4); render (*e, 0.3, L, R);
+            check (std::abs (centsBetween (estimateFrequency (L, L.size() - 9600, L.size()), 440.0 * std::exp2 ((low - 69) / 12.0))) < 25.0 || who == idTuba || who == idTrumpet, name + ": a key let go gives the older one back that is still down");
+            e->noteOff (3); render (*e, 1.5, L, R); check (e->getWinds().countPlayers() == 0 && held (3.2, 3.5) < -90.0, name + ": and then there is silence");
         }
-        return hi / std::max (1e-12, all);
-    };
-
-    if (section ("9", "Vowels: vowel A is brighter than vowel U"))
-    {
-        double frac[2] = {};
-        int k = 0;
-        for (Vowel v : { Vowel::A, Vowel::U })
+        e->reset(); e->setParameters (windsOnly (idTrumpet), true); for (int i = 0; i < 4; ++i) e->noteOn (10 + i, 55 + 4 * i, 0.7f); render (*e, 0.2, L, R);
+        check (e->getWinds().countPlayers() == 4, "four keys struck together are four players");
+        e->noteOn (20, 74, 0.7f); render (*e, 0.1, L, R); check (e->getWinds().countPlayers() == 5, "and a fifth joins them");
+        for (int g = 0; g < kWindGroups; ++g)
         {
-            const auto eHeld = std::make_unique<VaskikasEngine>();
-            VaskikasEngine& e = *eHeld;
-            e.prepare (kSampleRate);
-            e.setParameters (vowelOnly (v), true);
-            std::vector<float> L, R;
-            for (int n : { 48, 55, 60 }) e.noteOn (n, n, 0.9f);
-            render (e, 1.5, L, R);
-            frac[k++] = highFraction (L, (size_t) (0.5 * kSampleRate));
+            e->reset(); auto p = windsOnly (kWindFirstGroup + g); p.winds.human = 0.5f; e->setParameters (p, true); bool all = true;
+            for (int key = 30; key < 100; key += 3) { e->noteOn (100 + key, key, 0.7f); render (*e, 0.1, L, R); all = all && e->getWinds().countPlayers() > 0; e->noteOff (100 + key); render (*e, 1.0, L, R); }
+            check (all && e->getWinds().countPlayers() == 0, std::string (windGroups()[g].name) + ": somebody plays every key, and stops");
         }
-        check (frac[0] > 1.5 * frac[1], "energy above 1.2 kHz: A " + std::to_string (frac[0]) + " vs U " + std::to_string (frac[1]));
     }
 
-    //==========================================================================
-    if (section ("9b", "Vowel level: against the synth, from vowel to vowel and along the keyboard"))
+    if (section ("10b", "Players: as loud as the synth, and one breath, bend or color stays with its note"))
     {
-        auto level = [] (const EngineParameters& p, std::initializer_list<int> notes, double seconds)
-        {
-            const auto eHeld = std::make_unique<VaskikasEngine>();
-            VaskikasEngine& e = *eHeld; e.prepare (kSampleRate); e.setParameters (p, true);
-            int key = 1;
-            for (int n : notes) e.noteOn (key++, n, 0.8f);
-            std::vector<float> L, R;
-            render (e, seconds, L, R);
-            return 20.0 * std::log10 (std::max (1e-9, rms (L, 0.6, seconds)));
-        };
-        EngineParameters p;
-        p.fx = {};
-        p.layers.xyX = 0.0f; p.layers.xyY = 0.0f;
-        const double strings = level (p, { 48, 55, 60, 63, 67, 70 }, 2.5);
-        p.layers.vowelOn = true; p.layers.xyY = 1.0f; p.layers.vowelLfoDepth = 0.0f;
-        double lo = 1e9, hi = -1e9;
-        for (int v = 0; v < kNumVowels; ++v)
-        {
-            p.layers.vowelA = p.layers.vowelB = (Vowel) v;
-            const double d = level (p, { 48, 55, 60, 63, 67, 70 }, 2.5) - strings;
-            lo = std::min (lo, d); hi = std::max (hi, d);
-        }
-        check (lo > -1.0 && hi < 7.0 && hi - lo < 4.0,
-               "a chord on the vowels is as loud as on the synth, whichever of the " + std::to_string (kNumVowels) + " vowels (" + std::to_string (lo) + " to " + std::to_string (hi) + " dB against the synth)");
-
-        double worst = 0.0;
-        for (Vowel v : { Vowel::A, Vowel::I, Vowel::MM })
-        {
-            p.layers.vowelA = p.layers.vowelB = v;
-            double mn = 1e9, mx = -1e9;
-            for (int n = 36; n <= 84; n += 4) { const double d = level (p, { n }, 1.2); mn = std::min (mn, d); mx = std::max (mx, d); }
-            worst = std::max (worst, mx - mn);
-        }
-        // The vowel is the main element here, so the body that would even the notes out is held back; the hum (MM) is the least even, at about 14 dB.
-        check (worst < 15.0, "single notes from C2 to C6 stay within " + std::to_string (worst) + " dB of each other on A, I and MM");
-    }
-
-    //==========================================================================
-    if (section ("10", "Vowel vibrato: silent for 300 ms, then about +/-8 cents"))
-    {
-        auto p = vowelOnly (Vowel::A);
-        p.expression.vowelVibratoCents = 8.0f;
-        const auto eHeld = std::make_unique<VaskikasEngine>();
-        VaskikasEngine& e = *eHeld;
-        e.prepare (kSampleRate);
-        e.setParameters (p, true);
-        e.noteOn (1, 57, 0.9f);
-        std::vector<float> L, R;
-        double earlyMax = 0.0, lateMin = 1e9, lateMax = -1e9;
-        render (e, 2.0, L, R, [&] (double t)
-        {
-            auto* v = e.getVoiceForKey (1);
-            if (v == nullptr || v->getDebugFrequency() <= 0.0f) return;
-            const double c = centsBetween (v->getDebugFrequency(), 220.0);
-            if (t > 0.02 && t < 0.28) earlyMax = std::max (earlyMax, std::abs (c));
-            if (t > 1.0) { lateMin = std::min (lateMin, c); lateMax = std::max (lateMax, c); }
-        });
-        check (earlyMax < 1.0, "no vibrato in the first 280 ms (max " + std::to_string (earlyMax) + " cents)");
-        check (lateMax - lateMin > 12.0 && lateMax - lateMin < 20.0, "full vibrato after 1 s: " + std::to_string (lateMax - lateMin) + " cents peak to peak (expected ~16)");
+        const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); std::vector<float> L, R;
+        const auto level = [&] (const EngineParameters& p) { e->reset(); e->setParameters (p, true); L.clear(); R.clear(); int k = 1; for (int n : { 48, 55, 60, 64, 67 }) e->noteOn (k++, n, 0.75f); render (*e, 1.6, L, R); return 20.0 * std::log10 (rms (L, 0.6, 1.6) + 1e-9); };
+        EngineParameters synth; synth.fx = {}; synth.layers.xyX = 0.0f; synth.ensemble.mix = 0.0f; const double machine = level (synth); double lo = 99.0, hi = -99.0; std::string which;
+        for (int c = 0; c < kWindFirstGroup + kWindGroups; ++c) { if (c == kWindInstruments) c = kWindFirstGroup; const double d = level (windsOnly (c)) - machine; if (d < lo || d > hi) which += std::string (windChoiceName (c)) + " "; lo = std::min (lo, d); hi = std::max (hi, d); }
+        check (lo > -6.0 && hi < 5.0, "a chord of players against the synth: " + std::to_string (lo) + " to " + std::to_string (hi) + " dB (" + which + ")");
+        e->reset(); e->setParameters (windsOnly (idHorn), true); L.clear(); R.clear(); NoteExpression green, blue; green.colour = 0; blue.colour = 1; e->noteOn (1, 57, 0.7f, green); e->noteOn (2, 64, 0.0001f, blue); e->setNotePitchBend (2, 1.0f); e->setNoteVolume (2, 0.0f); render (*e, 1.0, L, R);
+        const double stays = std::remainder (centsBetween (estimateFrequency (L, 24000, 48000), 220.0), 1200.0);
+        check (std::abs (stays) < 10.0, "a bend of one note leaves the other alone (" + std::to_string (stays) + " cents)");
+        e->noteOff (1); e->noteOff (2); render (*e, 1.0, L, R); e->setBreath (0.2f); L.clear(); R.clear(); e->noteOn (3, 69, 0.7f); render (*e, 0.6, L, R); e->setBreath (1.0f); render (*e, 0.6, L, R);
+        check (rms (L, 0.9, 1.2) > 6.0 * rms (L, 0.3, 0.6), "the breath controller blows: " + std::to_string (20.0 * std::log10 (rms (L, 0.9, 1.2) / rms (L, 0.3, 0.6))) + " dB");
     }
 
     //==========================================================================
@@ -962,10 +977,10 @@ int main (int argc, char** argv)
     }
 
     //==========================================================================
-    if (section ("15", "CPU: 16 voices + vowels + granular + gate + all 7 effects"))
+    if (section ("15", "CPU: 16 voices + 16 players + granular + gate + all 7 effects"))
     {
         auto p = loadPreset ("TEST FX Chain");
-        p.layers.vowelOn = true; p.layers.xyY = 0.6f; p.layers.granularMix = 0.3f; p.layers.xyX = 0.7f;
+        p.winds.on = true; p.winds.choice = idTrumpet; p.layers.xyY = 0.6f; p.layers.granularMix = 0.3f; p.layers.xyX = 0.7f;
         p.gate.on = true;
         p.fx.v[(size_t) fx::PhMix] = 0.3f; p.fx.v[(size_t) fx::RvMix] = 0.3f;
         const auto eHeld = std::make_unique<VaskikasEngine>();

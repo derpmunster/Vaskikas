@@ -4,19 +4,16 @@
 
     Top-level, host-independent synth engine.
 
-      32 x PerNoteVoice (Engine A)
-         |-- synth bus --> BBD Ensemble (Engine B) --+--> Layer A: the synth
-         |                                           +--> Layer B: granular pad send
-         |                                                 (-12 st, 4 kHz LP, 0-40 %)
-         '-- bright bus --> BBD Ensemble (Engine B) --> Formant filter
-                               (Engine C)            --> + "air" grains --> Layer C: vowels
-      Layers A + B + C --> Trance gate --> FX suite (7 effects, user order)
-                       --> Tape saturation --> Output --> Soft limiter (-0.1 dBFS)
+      32 x PerNoteVoice (Engine A: the synth) ---> BBD Ensemble (Engine B) --+
+                                                                             +--> mix
+      WindBand (the players, see WindBand.h) --------------------------------+     '--> grains (-12 st, 4 kHz LP, 0-40 %)
+      mix + grains --> Trance gate --> FX suite (7 effects, user order)
+                   --> Tape saturation --> Output --> Soft limiter (-0.1 dBFS)
 
     Bowshots (optional) sits in front of the voices: held keys drive a phrase
     player that generates the notes (see Bowshots.h).
 
-    XY pad: X = Ensemble <-> Granular, Y = Synth <-> Vowels (when Vowels is on).
+    XY pad: X = Ensemble <-> Granular, Y = Synth <-> Players (when the players are on).
 
     Voice allocation
       - 32 voices, newest note always gets a voice (last-note priority).
@@ -30,12 +27,12 @@
 
 #include "Bowshots.h"
 #include "Ensemble.h"
-#include "Formant.h"
 #include "FxSuite.h"
 #include "FxExtras.h"
 #include "Granular.h"
 #include "MasterBus.h"
 #include "PerNoteVoice.h"
+#include "WindBand.h"
 #include "TranceGate.h"
 #include <array>
 #include <atomic>
@@ -54,24 +51,16 @@ struct LayerParams
     float granularDensity  = 6.0f;    // overlap 2 .. 8
     float granularSpread   = 0.6f;    // position range in seconds
 
-    // Vowel layer
-    bool  vowelOn          = false;
-    Vowel vowelA           = Vowel::A;
-    Vowel vowelB           = Vowel::O;
-    float vowelMorph       = 0.5f;    // 0..1 between vowel A and vowel B
-    float vowelLfoRateHz   = 0.1f;    // 0.05 .. 0.2
-    float vowelLfoDepth    = 0.5f;    // 0..1
-    float vowelAir         = 0.35f;   // 0..1 air-grain amount
-    float vowelToneHz      = 6000.0f; // lowpass on the vowel layer
-    // An envelope opens the vowel (towards vowel B, or back with a negative amount). The
-    // filter is one for all notes, as in a string machine, so it follows the envelope of the
-    // notes that sound: the highest one at any moment.
-    int   vowelEnvSource   = 0;       // 0 off, 1 filter envelope, 2 volume envelope, 3 mod envelope
-    float vowelEnvAmount   = 0.5f;    // -1..1
+    // The players: how far the tone of the first instrument has gone over to the second, and what moves it
+    float toneLfoRateHz    = 0.1f;    // 0.05 .. 0.2
+    float toneLfoDepth     = 0.0f;    // 0..1
+    int   toneEnvSource    = 0;       // 0 off, 1 filter envelope, 2 volume envelope, 3 mod envelope: the highest of the notes that sound
+    float toneEnvAmount    = 0.5f;    // -1..1
+    bool  windsInEnsemble  = false;   // the ensemble takes the players too
 
     // XY pad
     float xyX = 0.5f;   // 0 = ensemble, 1 = granular
-    float xyY = 0.5f;   // 0 = synth,    1 = vowels
+    float xyY = 0.5f;   // 0 = synth,    1 = players
 };
 
 /** Raw (unsmoothed) parameter targets, written by the host wrapper once per block. */
@@ -83,6 +72,7 @@ struct EngineParameters
     std::array<LfoParams, 2> lfo;
     EnsembleParams   ensemble;
     LayerParams      layers;
+    WindParams       winds;
     TranceGateParams gate;
     BowSettings      bowshots;
     fx::FxParameters fx;
@@ -123,10 +113,8 @@ public:
             voices[(size_t) i].prepare (sr, i);
 
         ensemble.prepare (sr);
-        vowelEnsemble.prepare (sr);
+        winds.prepare (sr);
         granular.prepare (sr, 0x6A0001u);
-        airGrains.prepare (sr, 0x6A0002u);
-        formant.prepare (sr);
         saturation.prepare (sr);
         limiter.prepare (sr);
         effects.prepare (sr);
@@ -138,11 +126,10 @@ public:
         lfos[1].prepare (0x1F02u);
 
         for (auto* s : { &sCutoff, &sRes, &sSaw, &sSub, &sDetune, &sDrift, &sFenv, &sOutGain,
-                         &sSynth, &sVowels, &sGranSend, &sAir, &sMorph, &sVowelTone,
+                         &sSynth, &sWinds, &sGranSend, &sMorph,
                          &sSection, &sBreath, &sSynthVib })
             s->prepare (controlRate, 0.03f);
 
-        vowelTone[0] = vowelTone[1] = 0.0f;
         newestVoice = nullptr;
         applyTargets (true);
     }
@@ -151,15 +138,12 @@ public:
     {
         for (auto& v : voices) v.hardReset();
         ensemble.reset();
-        vowelEnsemble.reset();
+        winds.reset();
         granular.reset();
-        airGrains.reset();
-        formant.reset();
         saturation.reset();
         limiter.reset();
         fxExtras.reset();
         effects.flush();
-        vowelTone[0] = vowelTone[1] = 0.0f;
     }
 
     int getLatencySamples() const noexcept { return limiter.getLatencySamples(); }
@@ -179,7 +163,9 @@ public:
         ppq = std::isfinite (ppqAtBlockStart) ? ppqAtBlockStart : 0.0;   // (and a place in the song that is none is its beginning)
         playing = isPlaying;
     }
-    void setModWheel (float value01) noexcept { modWheel = clampf (value01, 0.0f, 1.0f); }
+    void setModWheel (float value01) noexcept { modWheel = clampf (value01, 0.0f, 1.0f); winds.setModWheel (value01); }
+    /** A breath controller (MIDI CC 2): from its first message on it blows the players, and velocity is how hard the tongue is. */
+    void setBreath (float value01) noexcept { winds.setBreath (value01); }
     //==============================================================================
     // Note & per-note expression API. NoteKey is host-defined (see PerNoteVoice.h).
 
@@ -208,11 +194,11 @@ public:
 
     // Per-note expression. The key that leads Bowshots (the lowest held key)
     // passes its expression on to every note the phrase is currently playing.
-    void setNotePitchBend (NoteKey key, float semitones) noexcept { forKey (key, [=] (PerNoteVoice& v) { v.setPitchBend (semitones); }); }
-    void setNotePressure  (NoteKey key, float value01) noexcept   { forKey (key, [=] (PerNoteVoice& v) { v.setPressure (value01); }); }
-    void setNoteTimbre    (NoteKey key, float value01) noexcept   { forKey (key, [=] (PerNoteVoice& v) { v.setTimbre (value01); }); }
-    void setNotePan       (NoteKey key, float panBipolar) noexcept { forKey (key, [=] (PerNoteVoice& v) { v.setPan (panBipolar); }); }
-    void setNoteVolume    (NoteKey key, float gain) noexcept      { forKey (key, [=] (PerNoteVoice& v) { v.setVolume (gain); }); }
+    void setNotePitchBend (NoteKey key, float semitones) noexcept { forKey (key, [=] (PerNoteVoice& v) { v.setPitchBend (semitones); }); windsForKey (key, [=] (NoteExpression& e) { e.pitchBendSemis = semitones; }); }
+    void setNotePressure  (NoteKey key, float value01) noexcept   { forKey (key, [=] (PerNoteVoice& v) { v.setPressure (value01); }); windsForKey (key, [=] (NoteExpression& e) { e.pressure = value01; }); }
+    void setNoteTimbre    (NoteKey key, float value01) noexcept   { forKey (key, [=] (PerNoteVoice& v) { v.setTimbre (value01); }); windsForKey (key, [=] (NoteExpression& e) { e.timbre = value01; }); }
+    void setNotePan       (NoteKey key, float panBipolar) noexcept { forKey (key, [=] (PerNoteVoice& v) { v.setPan (panBipolar); }); windsForKey (key, [=] (NoteExpression& e) { e.pan = panBipolar; }); }
+    void setNoteVolume    (NoteKey key, float gain) noexcept      { forKey (key, [=] (PerNoteVoice& v) { v.setVolume (gain); }); windsForKey (key, [=] (NoteExpression& e) { e.volume = gain; }); }
 
 private:
     template <typename Fn> void forKey (NoteKey key, Fn&& fn) noexcept
@@ -226,9 +212,22 @@ private:
         if (auto* v = findVoice (key)) fn (*v);
     }
 
+    /** The same for the players, with a guard: a value that is no number changes nothing. */
+    template <typename Fn> void windsForKey (NoteKey key, Fn&& fn) noexcept
+    {
+        const auto safely = [&] (NoteExpression& e)
+        {
+            NoteExpression next = e; fn (next);
+            if (std::isfinite (next.pitchBendSemis + next.pressure + next.timbre + next.pan + next.volume)) e = next;
+        };
+        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { winds.forKey (k, safely); }); return; }
+        winds.forKey (key, safely);
+    }
+
     void startVoice (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
     {
         ++ageCounter;
+        if (targets.winds.on) winds.noteOn (key, midiNote, clampf (velocity01, 0.0f, 1.0f), expr);
 
         PerNoteVoice* chosen = findVoice (key);   // same key re-used: retrigger in place
         if (chosen == nullptr)
@@ -260,6 +259,7 @@ private:
 
     void releaseVoice (NoteKey key, float releaseVelocity01) noexcept
     {
+        winds.noteOff (key);
         if (auto* v = findVoice (key, true))
             v->release (releaseVelocity01);
     }
@@ -270,6 +270,7 @@ public:
         int count = 0;
         bowshots.stopAll (bowEvents, count);
         for (auto& v : voices) if (v.isHeld()) v.release();
+        winds.allNotesOff();
     }
 
     /** Bowshots Play / Pause / Stop (0 stop, 1 play, 2 pause). Audio thread. */
@@ -283,10 +284,8 @@ public:
         fxExtras.reset();
         for (auto& v : voices) v.kill();
         ensemble.reset();
-        vowelEnsemble.reset();
+        winds.reset();
         granular.reset();
-        airGrains.reset();
-        formant.reset();
         gate.reset();
     }
 
@@ -299,15 +298,12 @@ public:
         effects.flush();
         fxExtras.reset();
         ensemble.reset();
-        vowelEnsemble.reset();
+        winds.reset();
         granular.reset();
-        airGrains.reset();
-        formant.reset();
         gate.reset();
         saturation.reset();
         limiter.reset();
-        vowelTone[0] = vowelTone[1] = 0.0f;
-        vowelEnv = 0.0f;
+        toneEnv = 0.0f;
         applyTargets (true);
     }
 
@@ -364,6 +360,7 @@ public:
                             if (v.isActive() && v.isHeld() && v.getKey() >= 0 && v.getKey() < BowshotsPlayer::kKeyBase)
                             {
                                 bowshots.keyDown (v.getKey(), v.getNote(), 0.8f, false);
+                                winds.noteOff (v.getKey());
                                 v.release();
                             }
                     }
@@ -401,19 +398,19 @@ public:
             // ---- Layer levels from the XY pad -------------------------------------
             const float x = clampf (L.xyX + globalMod[(size_t) ModDest::xyX], 0.0f, 1.0f);
             const float y = clampf (L.xyY + globalMod[(size_t) ModDest::xyY], 0.0f, 1.0f);
-            const float vowelTarget   = L.vowelOn ? std::sin (y * kPi * 0.5f) : 0.0f;
-            const float synthTarget   = L.vowelOn ? std::cos (y * kPi * 0.5f) : 1.0f;   // all the way up is the vowels alone
+            const bool  windsOn = targets.winds.on;
+            const float windTarget  = windsOn ? std::sin (y * kPi * 0.5f) : 0.0f;
+            const float synthTarget = ! windsOn ? 1.0f : y >= 0.9999f ? 0.0f : std::cos (y * kPi * 0.5f);   // all the way up is the players alone
             const float granTarget    = clampf (L.granularMix * std::min (1.0f, 2.0f * x)
                                                 + globalMod[(size_t) ModDest::granularMix], 0.0f, 0.4f);
             sSynth.setTarget (synthTarget);
-            sVowels.setTarget (vowelTarget);
+            sWinds.setTarget (windTarget);
             sGranSend.setTarget (granTarget);
 
             const float synthGain   = sSynth.next();
-            const float vowelGain   = sVowels.next();
+            const float windGain    = sWinds.next();
             const float granSend    = sGranSend.next();
-            const bool  vowelsActive = vowelGain > 1.0e-4f || vowelTarget > 0.0f;
-            g.vowelAmount = vowelGain;
+            g.synthHeard = synthGain > 1.0e-5f || synthTarget > 0.0f;
 
             // ---- Engine A: voices --------------------------------------------------
             EngineAParams a = targets.engineA;
@@ -429,31 +426,58 @@ public:
             ExpressionParams expr = targets.expression;
             expr.synthVibratoCents = sSynthVib.next();
 
-            // ---- The vowel: knob, vowel LFO and mod matrix (the envelope comes per engine) --------
-            const float morph = sMorph.next();
-            float morphNow = morph;
-            if (vowelsActive)
-            {
-                vowelLfoPhase += L.vowelLfoRateHz * dt;
-                vowelLfoPhase -= std::floor (vowelLfoPhase);
-                morphNow = morph + 0.5f * L.vowelLfoDepth * std::sin (kTwoPi * vowelLfoPhase) + globalMod[(size_t) ModDest::vowelMorph];
-            }
-
-            float vl[kControlBlock] = {}, vr[kControlBlock] = {};
             for (auto& v : voices)
-                v.render (a, expr, targets.modulation, g, l, r, vowelsActive ? vl : nullptr, vowelsActive ? vr : nullptr, n);
+                v.render (a, expr, targets.modulation, g, l, r, n);
 
             for (int i = 0; i < n; ++i) { l[i] *= kVoiceMixGain; r[i] *= kVoiceMixGain; }
             if (faultForTest) { l[0] = r[0] = std::numeric_limits<float>::quiet_NaN(); faultForTest = false; }
-            if (! clean (l, r, n) || ! clean (vl, vr, n)) { startClean(); continue; }     // the voices
+            if (! clean (l, r, n)) { startClean(); continue; }     // the voices
+
+            // ---- The players -------------------------------------------------------
+            float wl[kControlBlock] = {}, wr[kControlBlock] = {};
+            const float morph = sMorph.next();
+            if (windsOn || winds.isActive())
+            {
+                toneLfoPhase += L.toneLfoRateHz * dt;
+                toneLfoPhase -= std::floor (toneLfoPhase);
+                float envNow = 0.0f;
+                if (L.toneEnvSource > 0)
+                {
+                    const auto src = L.toneEnvSource == 1 ? ModSource::filterEnv : L.toneEnvSource == 2 ? ModSource::ampEnv : ModSource::modEnv;
+                    for (auto& v : voices) if (v.isActive()) envNow = std::max (envNow, v.getSourceValues()[(size_t) src]);
+                }
+                toneEnv += (envNow - toneEnv) * (1.0f - std::exp (-dt / 0.012f));
+                WindParams w = targets.winds;
+                w.morph = clampf (morph + 0.5f * L.toneLfoDepth * std::sin (kTwoPi * toneLfoPhase) + globalMod[(size_t) ModDest::toneMorph]
+                                  + (L.toneEnvSource > 0 ? L.toneEnvAmount * toneEnv : 0.0f), 0.0f, 1.0f);
+                w.muteOpen = clampf (w.muteOpen + globalMod[(size_t) ModDest::muteOpen], 0.0f, 1.0f);
+                w.blow = globalMod[(size_t) ModDest::breath];
+                w.tune = targets.expression.masterTuneSemis;
+                currentToneMorph = w.morph;
+                winds.setParameters (w);
+                for (auto& v : voices)                                       // what the matrix does to a note, it does to its players
+                    if (v.isActive() && v.isHeld())
+                    {
+                        const auto& m = v.getAddedModulation();
+                        winds.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]);
+                    }
+                winds.render (wl, wr, n);
+                if (! clean (wl, wr, n)) { startClean(); continue; }
+            }
+            else currentToneMorph = clampf (morph, 0.0f, 1.0f);
+
+            for (int i = 0; i < n; ++i) { l[i] *= synthGain; r[i] *= synthGain; wl[i] *= windGain * kWindMixGain; wr[i] *= windGain * kWindMixGain; }
+            if (L.windsInEnsemble)
+                for (int i = 0; i < n; ++i) { l[i] += wl[i]; r[i] += wr[i]; wl[i] = wr[i] = 0.0f; }
 
             // ---- Engine B: ensemble on the synth ---------------------------------
             EnsembleParams ens = targets.ensemble;
             ens.mix = clampf (ens.mix * std::min (1.0f, 2.0f * (1.0f - x)) + globalMod[(size_t) ModDest::ensembleMix], 0.0f, 1.0f);
             ensemble.setParameters (ens);
             ensemble.process (l, r, n);
+            for (int i = 0; i < n; ++i) { l[i] += wl[i]; r[i] += wr[i]; }
 
-            // ---- Layer B: granular pad send (always records, plays when > 0) ------
+            // ---- Granular pad send (always records, plays when > 0) ---------------
             float gl[kControlBlock] = {}, gr[kControlBlock] = {};
             GranularParams gp;
             gp.grainSeconds    = L.grainSeconds;
@@ -464,74 +488,13 @@ public:
             gp.lowpassHz       = 4000.0f;
             granular.setParameters (gp);
             granular.process (l, r, gl, gr, n, granSend > 1.0e-4f);
-
-            // ---- Layer C: vowels -------------------------------------------------
-            const float airAmount = sAir.next();
-            const float toneHz    = sVowelTone.next();
-            if (vowelsActive)
-            {
-                for (int i = 0; i < n; ++i) { vl[i] *= kVoiceMixGain; vr[i] *= kVoiceMixGain; }
-
-                vowelEnsemble.setParameters (ens);
-                vowelEnsemble.process (vl, vr, n);
-
-                FormantParams fp;
-                fp.vowelA = L.vowelA;
-                fp.vowelB = L.vowelB;
-                // The vowel envelope: the highest envelope among the notes that sound.
-                float envNow = 0.0f;
-                if (L.vowelEnvSource > 0)
-                {
-                    const auto src = L.vowelEnvSource == 1 ? ModSource::filterEnv : L.vowelEnvSource == 2 ? ModSource::ampEnv : ModSource::modEnv;
-                    for (auto& v : voices)
-                        if (v.isActive()) envNow = std::max (envNow, v.getSourceValues()[(size_t) src]);
-                }
-                vowelEnv += (envNow - vowelEnv) * (1.0f - std::exp (-dt / 0.012f));
-                // The highest note that still sounds opens the body (see Formant.h).
-                float topPitch = -1.0f;
-                for (auto& v : voices)
-                    if (v.isActive() && v.getSourceValues()[(size_t) ModSource::ampEnv] > 0.05f) topPitch = std::max (topPitch, v.getCurrentPitch());
-                fp.topNoteHz = topPitch >= 0.0f ? 440.0f * std::exp2 ((topPitch - 69.0f) / 12.0f) : 0.0f;
-                fp.seconds   = dt;
-                fp.morph  = clampf (morphNow + (L.vowelEnvSource > 0 ? L.vowelEnvAmount * vowelEnv : 0.0f), 0.0f, 1.0f);
-                currentVowelMorph = fp.morph;
-                formant.setParameters (fp);
-                formant.process (vl, vr, n);
-
-                // Air: short grains of the layer itself, scattered in pitch and time.
-                float al[kControlBlock] = {}, ar[kControlBlock] = {};
-                GranularParams ap;
-                ap.grainSeconds = 0.17f;  ap.sizeJitter = 0.45f;   // ~100 - 250 ms
-                ap.pitchSemis = 0.0f;     ap.scatterCents = 14.0f;
-                ap.overlap = 5.0f;   ap.positionSeconds = 0.25f;
-                ap.stereoWidth = 1.0f;    ap.lowpassHz = 9000.0f;
-                airGrains.setParameters (ap);
-                airGrains.process (vl, vr, al, ar, n, airAmount > 1.0e-3f);
-
-                const float aTone = 1.0f - std::exp (-kTwoPi * toneHz / sr);
-                for (int i = 0; i < n; ++i)
-                {
-                    const float wetL = vl[i] + al[i] * airAmount;
-                    const float wetR = vr[i] + ar[i] * airAmount;
-                    vowelTone[0] += aTone * (wetL - vowelTone[0]);
-                    vowelTone[1] += aTone * (wetR - vowelTone[1]);
-                    vl[i] = vowelTone[0];
-                    vr[i] = vowelTone[1];
-                }
-            }
-            else
-            {
-                currentVowelMorph = clampf (morph, 0.0f, 1.0f);
-            }
-
-            // ---- Layer mix ---------------------------------------------------------
             for (int i = 0; i < n; ++i)
             {
-                l[i] = l[i] * synthGain + gl[i] * granSend * kGranularGain + vl[i] * vowelGain;
-                r[i] = r[i] * synthGain + gr[i] * granSend * kGranularGain + vr[i] * vowelGain;
+                l[i] += gl[i] * granSend * kGranularGain;
+                r[i] += gr[i] * granSend * kGranularGain;
             }
 
-            if (! clean (l, r, n)) { startClean(); continue; }                             // ensemble, grains, vowels
+            if (! clean (l, r, n)) { startClean(); continue; }                             // ensemble, grains
 
             // ---- Trance gate -------------------------------------------------------
             gate.process (targets.gate, l, r, n, gateBeatPos, bpm);
@@ -608,11 +571,12 @@ public:
         holds it as a key. Wrappers that own their voices (FL Studio) hand a note back once false. */
     bool isKeyAlive (NoteKey key) const noexcept
     {
-        return getVoiceForKey (key) != nullptr || bowshots.isDownKey (key);
+        return getVoiceForKey (key) != nullptr || winds.isKeyAlive (key) || bowshots.isDownKey (key);
     }
 
     const std::array<PerNoteVoice, kNumVoices>& getVoices() const noexcept { return voices; }
-    float getCurrentVowelMorph() const noexcept { return currentVowelMorph; }
+    float getCurrentToneMorph() const noexcept { return currentToneMorph; }
+    const WindBand& getWinds() const noexcept { return winds; }
     int   getGateStep() const noexcept            { return gate.getCurrentStep(); }
     /** Beats into the Bowshots pass that plays now, or -1. */
     float getBowshotsPosition() const noexcept    { return bowshots.getPosition(); }
@@ -635,7 +599,11 @@ private:
             const auto& ev = bowEvents[(size_t) e];
             if (ev.type == BowEvent::Type::noteOn)       startVoice (ev.key, ev.note, ev.value, ofPhrase());
             else if (ev.type == BowEvent::Type::noteOff) releaseVoice (ev.key, ev.value);
-            else if (auto* v = findVoice (ev.key))       v->setVolume (ev.value);
+            else
+            {
+                if (auto* v = findVoice (ev.key)) v->setVolume (ev.value);
+                winds.forKey (ev.key, [&ev] (NoteExpression& x) { x.volume = ev.value; });
+            }
         }
     }
 
@@ -655,7 +623,7 @@ private:
             { &sCutoff, std::log2 (std::max (20.0f, a.cutoffHz)) }, { &sRes, a.resonance }, { &sSaw, a.sawLevel },
             { &sSub, a.subLevel }, { &sDetune, a.detuneCents }, { &sDrift, a.driftAmount },
             { &sFenv, a.filterEnvOctaves }, { &sOutGain, dbToGain (targets.master.outputGainDb) },
-            { &sAir, L.vowelAir }, { &sMorph, L.vowelMorph }, { &sVowelTone, L.vowelToneHz },
+            { &sMorph, targets.winds.morph },
             { &sSection, a.section }, { &sBreath, a.breath }, { &sSynthVib, targets.expression.synthVibratoCents }
         };
 
@@ -668,28 +636,28 @@ private:
         if (snap)
         {
             const float y = clampf (L.xyY, 0.0f, 1.0f), x = clampf (L.xyX, 0.0f, 1.0f);
-            sVowels.reset (L.vowelOn ? std::sin (y * kPi * 0.5f) : 0.0f);
-            sSynth.reset (L.vowelOn ? std::cos (y * kPi * 0.5f) : 1.0f);
+            sWinds.reset (targets.winds.on ? std::sin (y * kPi * 0.5f) : 0.0f);
+            sSynth.reset (! targets.winds.on ? 1.0f : y >= 0.9999f ? 0.0f : std::cos (y * kPi * 0.5f));
             sGranSend.reset (clampf (L.granularMix * std::min (1.0f, 2.0f * x), 0.0f, 0.4f));
             ensemble.setParameters (targets.ensemble, true);
-            vowelEnsemble.setParameters (targets.ensemble, true);
         }
 
         saturation.setDrive (targets.master.driveDb, snap);
+        winds.setParameters (targets.winds);          // (a note that comes before the next block is for the players that are set now)
     }
 
     static constexpr float kVoiceMixGain = 0.3f;
+    static constexpr float kWindMixGain  = 0.6f;
     static constexpr float kGranularGain = 1.6f;   // grains lose level to windowing and the 4 kHz LP
 
     float sr = 48000.0f;
     std::array<PerNoteVoice, kNumVoices> voices;
     PerNoteVoice* newestVoice = nullptr;
-    Ensemble ensemble, vowelEnsemble;
-    GranularLayer granular, airGrains;
-    FormantFilter formant;
+    Ensemble ensemble;
+    WindBand winds;
+    GranularLayer granular;
     std::array<EnvelopeView, 3> envelopeViews;
     ModView modView;
-    float vowelTone[2] = { 0.0f, 0.0f };
     TapeSaturation saturation;
     SoftLimiter limiter;
     std::array<Lfo, 2> lfos;
@@ -707,12 +675,12 @@ private:
     float bpm = 120.0f, modWheel = 0.0f;
     double ppq = 0.0;
     bool playing = false;
-    float vowelLfoPhase = 0.0f, currentVowelMorph = 0.5f, vowelEnv = 0.0f;
+    float toneLfoPhase = 0.0f, currentToneMorph = 0.0f, toneEnv = 0.0f;
     int recoveries = 0;
     bool faultForTest = false;
 
     LinearSmoother sCutoff, sRes, sSaw, sSub, sDetune, sDrift, sFenv, sOutGain,
-                   sSynth, sVowels, sGranSend, sAir, sMorph, sVowelTone, sSection, sBreath, sSynthVib;
+                   sSynth, sWinds, sGranSend, sMorph, sSection, sBreath, sSynthVib;
 };
 
 } // namespace vaskikas::dsp

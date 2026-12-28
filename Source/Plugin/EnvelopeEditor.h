@@ -3,7 +3,7 @@
     Vaskikas - EnvelopeEditor.h
 
     The envelopes, drawn, under the main knobs of the SYNTH page. The words at the
-    left choose one: Volume, Filter, Vowel or Modulation. It is a curve to take hold of:
+    left choose one: Volume, Filter, Tone or Modulation. It is a curve to take hold of:
 
       - drag a point: attack time, decay time and sustain level, release time
       - drag a line up or down to change the curve of that part
@@ -14,8 +14,8 @@
     level) for every part, and a slider for the curve of the attack, the decay and
     the release.
 
-    Vowel shows what the vowel of the voices does over a note: it edits the envelope
-    chosen under "Vowel follows" and how far that one moves the vowel from A towards B.
+    Tone shows what the tone of the players does over a note: it edits the envelope
+    chosen under "Tone follows" and how far that one moves the tone towards the second instrument.
   ==============================================================================
 */
 #pragma once
@@ -36,7 +36,7 @@ public:
     class Graph;
 
 private:
-    enum Tab { volume = 0, filter, vowel, modulation };
+    enum Tab { volume = 0, filter, tone, modulation };
     void showTab (int tab);
     int  shownEnvelope() const;                  // which of the engine's envelopes the tab edits: 0 volume, 1 filter, 2 modulation, -1 none
 

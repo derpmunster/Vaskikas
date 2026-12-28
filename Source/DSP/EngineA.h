@@ -142,7 +142,7 @@ public:
             saw4.setPhase (rng.nextUnipolar());
             sub .setPhase (rng.nextUnipolar());
             filter.reset();
-            bodyPrimed = vowelPrimed = false;
+            bodyPrimed = false;
             driftCommon.randomiseStart();
             driftSaw1.randomiseStart();
             driftSaw2.randomiseStart();
@@ -174,7 +174,7 @@ public:
     }
 
     void kill() noexcept         { ampEnv.kill(); }
-    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = vowelPrimed = false; vowelZ1 = vowelZ2 = 0.0f; noise = 0.0f; }
+    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = false; noise = 0.0f; }
     float getFilterEnvLevel() const noexcept { return filtEnv.getLevel(); }
     const AdsrEnvelope& getAmpEnv() const noexcept    { return ampEnv; }
     const AdsrEnvelope& getFilterEnv() const noexcept { return filtEnv; }
@@ -190,11 +190,8 @@ public:
     float getDebugFrequency() const noexcept { return debugFreq; }
 
     /** Adds n (<= kControlBlock) samples of this voice into outL / outR (the
-        filtered synth). If vowelL / vowelR are not null, the unfiltered
-        oscillator mix (same envelope and pan) is also added there: that is the
-        bright source the formant vowel needs. */
-    void render (const EngineAParams& p, const VoiceModulation& m, float* outL, float* outR,
-                 float* vowelL, float* vowelR, int n) noexcept
+        filtered synth). */
+    void render (const EngineAParams& p, const VoiceModulation& m, float* outL, float* outR, int n) noexcept
     {
         ampEnv.setParameters  (p.ampAttack,  p.ampDecay,  p.ampSustain,  p.ampRelease,  p.ampCurveA,  p.ampCurveD,  p.ampCurveR);
         filtEnv.setParameters (p.filtAttack, p.filtDecay, p.filtSustain, p.filtRelease, p.filtCurveA, p.filtCurveD, p.filtCurveR);
@@ -275,16 +272,6 @@ public:
         if (! bodyPrimed) { body = bodyTarget; bodyPrimed = true; }
         const float bodyStep = (bodyTarget - body) / (float) n;
 
-        // The vowel's source follows the same filter, a good octave above it, so the Cutoff knob
-        // and the filter envelope shape the vowels as they shape the synth.
-        if (vowelL != nullptr)
-        {
-            const float g = std::tan (kPi * std::min (sr * 0.45f, fc * 2.5f) / sr);
-            if (! vowelPrimed) { vowelG = g; vowelPrimed = true; vowelZ1 = vowelZ2 = 0.0f; }
-            vowelGStep = (g - vowelG) / (float) n;
-        }
-        else vowelPrimed = false;
-
         // ---- Audio rate -----------------------------------------------------------
         const float sawGain = p.sawLevel;
         const float subGain = p.subLevel;
@@ -314,25 +301,11 @@ public:
 
             outL[i] += y * m.gainL;
             outR[i] += y * m.gainR;
-
-            if (vowelL != nullptr)
-            {
-                // saws only (the sub muddies the vowels), through a 12 dB lowpass that follows the filter
-                vowelG += vowelGStep;
-                const float a1 = 1.0f / (1.0f + vowelG * (vowelG + 1.4142f)), a2 = vowelG * a1, a3 = vowelG * a2;
-                const float v3 = saws - vowelZ2, v1 = a1 * vowelZ1 + a2 * v3, v2 = vowelZ2 + a2 * vowelZ1 + a3 * v3;
-                vowelZ1 = 2.0f * v1 - vowelZ1;
-                vowelZ2 = 2.0f * v2 - vowelZ2;
-                const float c = v2 * 0.5f * env * levelWander;
-                vowelL[i] += c * m.gainL;
-                vowelR[i] += c * m.gainR;
-            }
         }
     }
 
-    /** The note's envelopes and clock without its sound, for a note that another engine plays
-        alone (an acoustic instrument with nothing of the synth under it): the players still follow the AMP and
-        FILTER envelopes. When the synth comes back in, it starts clean. */
+    /** The note's envelopes and clock without its sound, for a note that the players have to themselves: the
+        envelopes still move what the matrix ties to them. When the synth comes back in, it starts clean. */
     void idle (const EngineAParams& p, int n) noexcept
     {
         ampEnv.setParameters  (p.ampAttack,  p.ampDecay,  p.ampSustain,  p.ampRelease,  p.ampCurveA,  p.ampCurveD,  p.ampCurveR);
@@ -344,7 +317,7 @@ public:
             ampEnv.process();
         }
         filter.reset();
-        bodyPrimed = vowelPrimed = false;
+        bodyPrimed = false;
         noise = 0.0f;
     }
 
@@ -354,8 +327,7 @@ private:
     float cutoffTolerance = 0.0f;
     float debugFreq = 0.0f;
     float body = 1.0f;                       // level lift for dark settings (and the drift's level walk)
-    bool  bodyPrimed = false, vowelPrimed = false;
-    float vowelG = 0.1f, vowelGStep = 0.0f, vowelZ1 = 0.0f, vowelZ2 = 0.0f;   // the vowel source's lowpass
+    bool  bodyPrimed = false;
 
     float noteTime = 0.0f, noise = 0.0f;
     uint32_t noiseSeed = 1u;

@@ -6,7 +6,7 @@
 
       the instrument (Strings, Acoustic, Voices), the pad that mixes it, the eight
       main knobs and the envelopes;
-      then what shapes the tone: vowels, grains, filter, ensemble, output;
+      then what shapes the tone: synth, grains, filter, ensemble, output;
       then what moves it: two LFOs, modulation, touch, trance gate and Bowshots.
   ==============================================================================
 */
@@ -21,7 +21,7 @@ namespace vaskikas
 class EnvelopeEditor;
 class InstrumentPanel;
 
-/** The pad: ensemble or grains from left to right, synth or vowels from bottom to top. */
+/** The pad: ensemble or grains from left to right, synth or players from bottom to top. */
 class XYPad : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -40,7 +40,7 @@ private:
     void setFromMouse (juce::Point<float>);
     juce::Rectangle<float> field() const        { return getLocalBounds().toFloat().withTrimmedTop (48.0f).withTrimmedBottom (24.0f); }
 
-    juce::RangedAudioParameter &px, &py, &vowelOn;
+    juce::RangedAudioParameter &px, &py, &windOn;
     float lastSum = -1.0f, addX = 0.0f, addY = 0.0f;
     bool held = false;
 };
@@ -88,11 +88,11 @@ private:
     XYPad* pad = nullptr;
     GateGrid* gateGrid = nullptr;
     PhrasePicker* phrase = nullptr;
-    Knob *cutoff = nullptr, *resonance = nullptr, *volume = nullptr, *drift = nullptr, *vowelMorph = nullptr, *granular = nullptr, *ensemble = nullptr;
+    Knob *cutoff = nullptr, *resonance = nullptr, *volume = nullptr, *drift = nullptr, *toneMorph = nullptr, *granular = nullptr, *ensemble = nullptr;
     std::array<Knob*, 2> lfoSpeed {};
     std::array<Choice*, 2> lfoDivision {};
     std::array<FineSetting*, dsp::kNumModSlots> modAmount {};
-    Page *vowels = nullptr, *gate = nullptr, *bowshots = nullptr;      // greyed while they are not heard
+    Page *second = nullptr, *gate = nullptr, *bowshots = nullptr;      // greyed while they are not heard
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthPage)
 };

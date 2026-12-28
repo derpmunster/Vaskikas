@@ -89,7 +89,7 @@ public:
     void requestPanic() noexcept                                { panicRequested.store (true); }
     int  getNumActiveVoices() const noexcept                    { return activeVoices.load(); }
     int  getGateStep() const noexcept                           { return gateStep.load(); }
-    float getVowelMorph() const noexcept                        { return vowelMorph.load(); }
+    float getToneMorph() const noexcept                        { return toneMorph.load(); }
     /** The highest peak of the output since this was last asked (1.0 is 0 dB). */
     float takeOutputPeak() noexcept                             { return outputPeak.exchange (0.0f); }
 
@@ -163,7 +163,7 @@ private:
 
     std::atomic<bool> panicRequested { false };
     std::atomic<int>  activeVoices { 0 }, gateStep { 0 };
-    std::atomic<float> vowelMorph { 0.5f }, outputPeak { 0.0f };
+    std::atomic<float> toneMorph { 0.0f }, outputPeak { 0.0f };
     std::atomic<int>  bowDeckRequest { -1 }, bowDeck { 0 }, bowRootPc { 9 }, bowMinor { -1 }, bowPass { -1 };
     std::atomic<float> bowPosition { -1.0f };
     std::atomic<double> hostBpm { 120.0 };

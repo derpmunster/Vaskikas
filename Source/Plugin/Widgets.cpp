@@ -81,8 +81,8 @@ juce::String inWords (const juce::String& name)
     static const std::map<juce::String, juce::String> words {
         // what modulates, and what is modulated
         { "Mod Env", "Mod envelope" },      { "Slide (Timbre)", "Slide" },  { "Mod Wheel", "Mod wheel" },        { "Key Track", "Key follow" },
-        { "Filter Env", "Filter envelope" }, { "Amp Env", "Volume envelope" }, { "Vowel Morph", "Vowel morph" }, { "Gran Position", "Grain position" },
-        { "Granular Mix", "Granular" },     { "Ensemble Mix", "Ensemble" }, { "XY Ens-Gran", "Pad across" },     { "XY Syn-Vowel", "Pad up" },
+        { "Filter Env", "Filter envelope" }, { "Amp Env", "Volume envelope" }, { "Tone Morph", "Tone morph" }, { "Gran Position", "Grain position" },
+        { "Granular Mix", "Granular" },     { "Ensemble Mix", "Ensemble" }, { "Mute Open", "Mute open" },       { "XY Ens-Gran", "Pad across" },     { "XY Synth-Players", "Pad up" },
         // the shapes of the LFOs
         { "Saw Up", "Saw up" },             { "Saw Down", "Saw down" },     { "S&H", "Sample and hold" },        { "Smooth Rnd", "Smooth random" } };
     if (const auto found = words.find (name); found != words.end()) return found->second;

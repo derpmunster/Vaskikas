@@ -18,15 +18,15 @@ namespace
 
 //==============================================================================
 XYPad::XYPad (APVTS& s)
-    : px (*s.getParameter (ParamIDs::xyX)), py (*s.getParameter (ParamIDs::xyY)), vowelOn (*s.getParameter (ParamIDs::vowelOn))
+    : px (*s.getParameter (ParamIDs::xyX)), py (*s.getParameter (ParamIDs::xyY)), windOn (*s.getParameter (ParamIDs::windOn))
 {
     setTitle ("Pad");
-    setTooltip ("Left: the sound through the ensemble effect. Right: through the grains. Bottom: the synth. Top: its vowels, once Vowels is on. Double-click for the middle");
+    setTooltip ("Left: the sound through the ensemble effect. Right: through the grains. Bottom: the synth. Top: the players, once they are on. Double-click for the middle");
 }
 
 void XYPad::tick (float addedX, float addedY)
 {
-    const float sum = px.getValue() + py.getValue() * 3.0f + vowelOn.getValue() * 5.0f + addedX * 13.0f + addedY * 17.0f;
+    const float sum = px.getValue() + py.getValue() * 3.0f + windOn.getValue() * 5.0f + addedX * 13.0f + addedY * 17.0f;
     if (std::abs (sum - lastSum) < 1.0e-4f) return;
     lastSum = sum;
     addX = addedX;
@@ -44,10 +44,10 @@ void XYPad::paint (juce::Graphics& g)
     g.fillRect (r.getCentreX() - 0.6f, r.getY(), 1.2f, r.getHeight());
     g.fillRect (r.getX(), r.getCentreY() - 0.6f, r.getWidth(), 1.2f);
 
-    const bool vowels = isOn (vowelOn);
+    const bool players = isOn (windOn);
     const auto name = letters (Size::body, Weight::semibold), side = letters (Size::small, Weight::medium);
-    print (g, "Vowels", r.getCentreX(), r.getY() - 22.0f, name,
-           vowels ? Colours::print : Colours::print.withAlpha (kDimmed), Align::centre);
+    print (g, "Players", r.getCentreX(), r.getY() - 22.0f, name,
+           players ? Colours::print : Colours::print.withAlpha (kDimmed), Align::centre);
     print (g, "Synth", r.getCentreX(), r.getBottom() + 19.0f, name, Colours::print, Align::centre);
     print (g, "Ensemble", r.getX() + 10.0f, r.getCentreY() - 8.0f, side, Colours::print);
     print (g, "Granular", r.getRight() - 10.0f, r.getCentreY() - 8.0f, side, Colours::print, Align::right);
@@ -193,26 +193,23 @@ SynthPage::SynthPage (VaskikasProcessor& p) : processor (p), state (p.getState()
     ensemble   = &knob (state, 1260, 146, ensMix, "Ensemble", "How much of the ensemble effect is heard, a slow shimmer, as of many players together", main);
     granular   = &knob (state, 1380, 146, granMix, "Granular", "How much of a cloud of grains, cut from the sound itself, is heard around it. The left side of the pad fades it out", main);
     drift      = &knob (state, 1500, 146, ParamIDs::drift, "Drift", "How far the oscillators wander, each by itself, as old analog ones do", main);
-    vowelMorph = &knob (state, 1620, 146, ParamIDs::vowelMorph, "Vowel morph", "The color of the vowel layer: from Vowel A at the left to Vowel B at the right", main);
+    toneMorph  = &knob (state, 1620, 146, ParamIDs::toneMorph, "Tone morph", "The tone of the players: from their own instrument at the left to the second one at the right", main);
     knob (state, 1740, 146, saturation, "Saturation", "The warmth of an overdriven tape: clean up to about 3, gritty at the top", main);
 
     section (840, 264, 960);
     envelopes = &add<EnvelopeEditor> (kWindow, processor);
 
     // ---- What shapes the tone -------------------------------------------------------------
-    section (40, 496, 640);
-    vowels = &add<Page> (kWindow);
-    vowels->choice (state, 40, 532, 72, vowelA, "Vowel A", "The vowel at the left end of Vowel morph");
-    vowels->choice (state, 120, 532, 72, vowelB, "Vowel B", "The vowel at the right end of Vowel morph");
-    vowels->choice (state, 40, 584, 152, vowelEnvSrc, {}, "An envelope that moves the vowel from A towards B on every note. Envelope sets how far",
-                          { "No envelope", "Filter envelope", "Volume envelope", "Mod envelope" });
-    vowels->knob (state, 240, 564, vowelEnvAmt, "Envelope", "How far the envelope moves the vowel. Left of the middle it goes from B back towards A");
-    vowels->knob (state, 320, 564, vowelLfoRate, "LFO speed", "The speed of a slow drift between the two vowels");
-    vowels->knob (state, 400, 564, vowelLfoDepth, "LFO depth", "How far that drift goes");
-    vowels->knob (state, 480, 564, vowelVibrato, "Vibrato", "How deep the vibrato of the vowels is");
-    vowels->knob (state, 560, 564, vowelAir, "Air", "Breathy air above the vowels");
-    vowels->knob (state, 640, 564, vowelTone, "Tone", "How bright the vowels are");
-    lamp (state, 40, 500, vowelOn, "Vowels", "The synth again, through a filter that is shaped like a mouth. The pad goes from the synth (bottom) to it (top)", Size::title);
+    section (40, 496, 640, "Synth");
+    knob (state,  80, 564, sawLevel,   "Saws",    "The level of the two saw oscillators");
+    knob (state, 160, 564, subLevel,   "Sub",     "The level of the oscillator an octave below");
+    knob (state, 240, 564, detune,     "Detune",  "How far the oscillators stand apart in pitch: the width of the sound");
+    knob (state, 320, 564, synSection, "Section", "How many oscillators share a note: one, a pair, or four that never quite agree");
+    knob (state, 400, 564, synBreath,  "Breath",  "Air in the wave, and a start that is a little flat, bright and rough before it settles");
+    knob (state, 480, 564, synVibrato, "Vibrato", "The vibrato of the synth. Each note starts it a moment late, at a speed and depth of its own");
+    second = &add<Page> (kWindow);
+    second->choice (state, 536, 532, 144, windOther, "Second tone", "A second instrument, whose tone Tone morph goes over to");
+    second->choice (state, 536, 584, 144, windFrill, "Ornament", "What every note gets, whatever its color. By feel: now and then, where a player would");
 
     section (720, 496, 320, "Grains");
     knob (state, 760, 564, grainSize, "Size", "How long a grain is");
@@ -326,8 +323,8 @@ void SynthPage::timerCallback()
     if (! isShowing() && getParentComponent() != nullptr) return;
 
     const auto on = [this] (const char* id) { return state.getRawParameterValue (id)->load() > 0.5f; };
-    vowels->setDimmed (! on (ParamIDs::vowelOn));
-    grey (*vowelMorph, ! on (ParamIDs::vowelOn));
+    second->setDimmed (! on (ParamIDs::windOn));
+    grey (*toneMorph, ! on (ParamIDs::windOn));
     gate->setDimmed (! on (ParamIDs::gateOn));
     bowshots->setDimmed (! on (ParamIDs::bowOn));
     for (int i = 0; i < 2; ++i)
@@ -364,7 +361,7 @@ void SynthPage::showModulation()
     show (*granular,  added (dsp::ModDest::granularMix));
     show (*ensemble,  added (dsp::ModDest::ensembleMix));
     show (*volume,    20.0f * std::log10 (juce::jmax (1.0e-3f, 1.0f + added (dsp::ModDest::volume))));
-    vowelMorph->setNow (sounding ? processor.getVowelMorph() : valueOf (vowelMorph->getParameter()));
+    toneMorph->setNow (sounding ? processor.getToneMorph() : valueOf (toneMorph->getParameter()));
     pad->tick (added (dsp::ModDest::xyX), added (dsp::ModDest::xyY));
 }
 

@@ -57,7 +57,7 @@ struct Player
     void plain()
     {
         for (const auto& [id, value] : { std::pair<const char*, float> { ids::detune, 0.0f }, { ids::drift, 0.0f }, { ids::subLevel, 0.0f }, { ids::ensMix, 0.0f }, { ids::granMix, 0.0f },
-                                         { ids::vowelOn, 0.0f }, { ids::ampAttack, 0.005f }, { ids::ampRelease, 0.1f }, { ids::ampSustain, 1.0f } })
+                                         { ids::windOn, 0.0f }, { ids::ampAttack, 0.005f }, { ids::ampRelease, 0.1f }, { ids::ampSustain, 1.0f } })
             set (id, value);
         for (const char* mix : { "fxDlOn", "fxRvOn" }) if (synth.getState().getParameter (mix) != nullptr) set (mix, 0.0f);
     }
@@ -158,7 +158,7 @@ int main()
         };
         const auto give = [&synth] (const juce::MemoryBlock& state) { synth.setStateInformation (state.getData(), (int) state.getSize()); };
 
-        // a sound with vowels and a reverb: there such values stayed
+        // a sound with players and a reverb: there such values stayed
         int at = -1;
         for (int i = 0; i < manager.getPresets().size(); ++i) if (manager.getPresets().getReference (i).name == "Afterglow Vox Pad") at = i;
         const bool found = at >= 0 && manager.loadPreset (at);
@@ -217,7 +217,7 @@ int main()
         } lost;
         give (good);
         chord();
-        const char* const sent[] = { "fxRvMix", ids::vowelAir, ids::vowelTone, ids::vowelVibrato, ids::velSens, ids::vibratoRate, ids::cutoff };
+        const char* const sent[] = { "fxRvMix", ids::windAir, ids::windBright, ids::windVibrato, ids::velSens, ids::vibratoRate, ids::cutoff };
         for (const char* id : sent)
         {
             juce::AudioProcessorParameter* param = synth.getState().getParameter (id);
@@ -326,10 +326,10 @@ int main()
             map.deliver();
             check (low < 0.001f && ! other && valueOf (ids::cutoff) < 0.001f, "over its whole way, and the same number on another channel does not");
 
-            map.waitFor (ids::vowelOn); map.takes (controller (1, 21, 100)); map.deliver();       // the same knob for a switch, too
-            check (valueOf (ids::vowelOn) == 1.0f && std::abs (valueOf (ids::cutoff) - 100.0f / 127.0f) < 0.01f, "one knob can move several controls, and a switch is on or off");
+            map.waitFor (ids::windOn); map.takes (controller (1, 21, 100)); map.deliver();       // the same knob for a switch, too
+            check (valueOf (ids::windOn) == 1.0f && std::abs (valueOf (ids::cutoff) - 100.0f / 127.0f) < 0.01f, "one knob can move several controls, and a switch is on or off");
             map.takes (controller (1, 21, 30)); map.deliver();
-            check (valueOf (ids::vowelOn) == 0.0f, "and off again");
+            check (valueOf (ids::windOn) == 0.0f, "and off again");
 
             map.waitFor (ids::cutoff); map.takes (controller (3, 74, 10)); map.deliver();
             check (map.getLinks().size() == 2 && map.sourceOf (ids::cutoff) == "Controller 74, channel 3", "another knob takes the place of the one before");

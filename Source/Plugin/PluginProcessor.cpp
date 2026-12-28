@@ -167,7 +167,7 @@ void VaskikasProcessor::finishBlock (const float* left, const float* right, int 
 {
     activeVoices.store (engine.getNumActiveVoices());
     gateStep.store (engine.getGateStep());
-    vowelMorph.store (engine.getCurrentVowelMorph());
+    toneMorph.store (engine.getCurrentToneMorph());
     bowPosition.store (engine.getBowshotsPosition());
     bowDeck.store (engine.getBowshotsDeck());
     bowRootPc.store (engine.getBowshotsRootPc());

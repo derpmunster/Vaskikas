@@ -48,11 +48,6 @@ struct ExpressionParams
     float voiceSpread             = 0.3f;   // static stereo offset per voice (0..1)
     float masterTuneSemis         = 0.0f;   // fixed tuning offset (not a pitch bend)
 
-    // The vowel layer: its own delayed vibrato (starts after 300 ms, fades in), scaled by its level.
-    float vowelVibratoCents       = 8.0f;
-    float vowelVibratoDelay       = 0.3f;
-    float vowelVibratoRateHz      = 4.5f;
-
     // Vibrato of the synth itself: every voice starts it a moment after the note, at its own speed and
     // depth, as a section of players does (the speed is the Vib Rate knob).
     float synthVibratoCents       = 0.0f;   // 0..40
@@ -70,7 +65,7 @@ struct ModulationParams
 struct GlobalModState
 {
     float lfo1 = 0.0f, lfo2 = 0.0f, modWheel = 0.0f;
-    float vowelAmount = 0.0f;   // 0..1 effective level of the vowel layer (drives its vibrato)
+    bool  synthHeard = true;    // false: the players have the notes to themselves, and the synth only keeps its envelopes going
 };
 
 class PerNoteVoice
@@ -94,7 +89,7 @@ public:
 
         Random r (0x51A7u * (uint32_t) (index + 7));
         randomSeed.setSeed (0xC0FFEEu ^ (uint32_t) (index * 7919 + 1));
-        vowelVibRateJitter = 1.0f + r.nextBipolar() * 0.06f;
+        r.nextBipolar();
         vibratoRateJitter = 1.0f + r.nextBipolar() * 0.04f;
         spreadSide = ((index & 1) ? 1.0f : -1.0f) * (0.5f + 0.5f * r.nextUnipolar());
         vibratoPhase = r.nextUnipolar();
@@ -128,8 +123,7 @@ public:
             panSmoother.reset (expr.pan);
             volumeSmoother.reset (expr.volume);
             vibratoPhase = 0.0f;
-            vowelVibPhase = randomSeed.nextUnipolar();
-            synthVibPhase = vowelVibPhase;
+            synthVibPhase = randomSeed.nextUnipolar();
         }
 
         noteSeconds = 0.0f;
@@ -196,10 +190,9 @@ public:
     float getDebugFrequency() const noexcept { return engine.getDebugFrequency(); }
 
     //==============================================================================
-    /** Renders n (<= kControlBlock) samples, adding the synth into outL / outR and (if not null)
-        the bright source of the vowel layer into vowelL / vowelR. */
+    /** Renders n (<= kControlBlock) samples, adding the synth into outL / outR. */
     void render (const EngineAParams& p, const ExpressionParams& ep, const ModulationParams& mp,
-                 const GlobalModState& g, float* outL, float* outR, float* vowelL, float* vowelR, int n) noexcept
+                 const GlobalModState& g, float* outL, float* outR, int n) noexcept
     {
         if (hasPending && ! engine.isActive())
         {
@@ -241,7 +234,7 @@ public:
             if (slot.source != ModSource::none && isPerVoiceDest (slot.dest))
                 mod[(size_t) slot.dest] += sources[(size_t) slot.source] * slot.amount * modDestScale (slot.dest);
 
-        // ---- Vibrato: pressure-driven (per note), the synth's own, and the vowel layer's ----------
+        // ---- Vibrato: pressure-driven (per note) and the synth's own ----------
         vibratoPhase += ep.vibratoRateHz * vibratoRateJitter * dt;
         if (vibratoPhase >= 1.0f) vibratoPhase -= 1.0f;
         const float vibCents = ep.baseVibratoCents + pressure * ep.pressureToVibratoCents;
@@ -253,14 +246,6 @@ public:
             if (synthVibPhase >= 1.0f) synthVibPhase -= 1.0f;
             const float fadeIn = clampf ((noteSeconds - synthVibDelay) / 0.45f, 0.0f, 1.0f);
             vibrato += std::sin (kTwoPi * synthVibPhase) * ep.synthVibratoCents * synthVibDepth * fadeIn * fadeIn * 0.01f;
-        }
-
-        if (g.vowelAmount > 0.0f)
-        {
-            vowelVibPhase += ep.vowelVibratoRateHz * vowelVibRateJitter * dt;
-            if (vowelVibPhase >= 1.0f) vowelVibPhase -= 1.0f;
-            const float fadeIn = clampf ((noteSeconds - ep.vowelVibratoDelay) / 0.4f, 0.0f, 1.0f);
-            vibrato += std::sin (kTwoPi * vowelVibPhase) * ep.vowelVibratoCents * g.vowelAmount * fadeIn * 0.01f;
         }
 
         VoiceModulation m;
@@ -282,7 +267,8 @@ public:
         a.resonance   = clampf (p.resonance + mod[(size_t) ModDest::resonance], 0.0f, 0.95f);
         a.driftAmount = clampf (p.driftAmount + mod[(size_t) ModDest::drift], 0.0f, 1.0f);
 
-        engine.render (a, m, outL, outR, vowelL, vowelR, n);
+        if (g.synthHeard) engine.render (a, m, outL, outR, n);
+        else              engine.idle (a, n);
     }
 
     /** This voice's mod source values from its last render (for global destinations). */
@@ -322,7 +308,6 @@ private:
 
     float noteSeconds = 0.0f, randomValue = 0.0f, spreadSide = 0.0f;
     float vibratoPhase = 0.0f, vibratoRateJitter = 1.0f;
-    float vowelVibPhase = 0.0f, vowelVibRateJitter = 1.0f;
     float synthVibPhase = 0.0f, synthVibRate = 1.0f, synthVibDepth = 1.0f, synthVibDelay = 0.2f;
 };
 

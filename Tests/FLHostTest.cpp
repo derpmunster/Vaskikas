@@ -315,7 +315,7 @@ int main (int argc, char** argv)
 
     // A plain, steady sound so pitches can be measured
     setp ("Detune", 0); setp ("Drift", 0); setp ("Sub Level", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0);
-    setp ("Vowels", 0); setp ("Gate", 0); setp ("Bowshots", 0); setp ("Attack", 0); setp ("Velocity", 0); setp ("Release", 0.35f);
+    setp ("Players", 0); setp ("Gate", 0); setp ("Bowshots", 0); setp ("Attack", 0); setp ("Velocity", 0); setp ("Release", 0.35f);
     setp ("Delay Mix", 0); setp ("Reverb Mix", 0);      // the opening preset has a little of both
     check (getp ("Ensemble Mix") == 0 && getp ("Detune") == 0, "parameters set by FL read back");
     {
@@ -446,8 +446,8 @@ int main (int argc, char** argv)
         const int k0 = kills;
         uint32_t seed = 12345;
         auto rnd = [&seed] { seed = seed * 1664525u + 1013904223u; return (float) (seed >> 8) / 16777216.0f; };
-        static const char* const moved[] = { "Cutoff", "Resonance", "Ensemble Mix", "Granular Mix", "Vowel Morph", "Drift", "Saturation", "XY Ensemble-Granular", "XY Synth-Vowels" };
-        setp ("Vowels", 1); setp ("Ensemble Mix", 0.7f); setp ("Granular Mix", 0.3f); setp ("Drift", 0.4f); setp ("Attack", 0.2f);
+        static const char* const moved[] = { "Cutoff", "Resonance", "Ensemble Mix", "Granular Mix", "Tone Morph", "Drift", "Saturation", "XY Ensemble-Granular", "XY Synth-Players" };
+        setp ("Players", 1); setp ("Ensemble Mix", 0.7f); setp ("Granular Mix", 0.3f); setp ("Drift", 0.4f); setp ("Attack", 0.2f);
         int tag = 0, started = 0, refused = 0, silentBlocks = 0, blocks = 0;
         bool bowOn = false;
         double peak = 0; bool finite = true;
@@ -508,8 +508,8 @@ int main (int argc, char** argv)
         check (stillHeld == 0 && kills - k0 >= started - refused, "soak: every note is handed back to FL in the end (nothing hangs)");
         check (lastQuarter < 1.6 * firstQuarter + 0.5, "soak: the last minutes cost no more than the first (nothing piles up)");
         check (safetyNets != nullptr && safetyNets (0) == restarts0 && safetyNets (1) == takenBack0, "soak: no safety net was needed (no engine restart, no note slot taken back)");
-        setp ("Vowels", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0); setp ("Drift", 0); setp ("Attack", 0);
-        setp ("Cutoff", 0.6f); setp ("Resonance", 0.1f); setp ("Vowel Morph", 0.5f); setp ("Saturation", 0.2f); setp ("XY Ensemble-Granular", 0.5f); setp ("XY Synth-Vowels", 0.5f);
+        setp ("Players", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0); setp ("Drift", 0); setp ("Attack", 0);
+        setp ("Cutoff", 0.6f); setp ("Resonance", 0.1f); setp ("Tone Morph", 0.5f); setp ("Saturation", 0.2f); setp ("XY Ensemble-Granular", 0.5f); setp ("XY Synth-Players", 0.5f);
     }
 
     // 6) saved state

@@ -184,22 +184,56 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addFloat (granDensity, "Granular Density", Range (2.0f, 8.0f),   6.0f,  withLabel ("x", 1));
     addFloat (granSpread,  "Granular Drift",   Range (0.1f, 1.5f),   0.6f,  seconds());
 
-    // ---- Engine C: vowel layer ----------------------------------------------------
-    juce::StringArray vowels;
-    for (auto* n : dsp::kVowelNames) vowels.add (n);
-    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { vowelOn, 1 }, "Vowels", false));
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { vowelA, 1 },  "Vowel A", vowels, 0));
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { vowelB, 1 },  "Vowel B", vowels, 3));
-    addFloat (vowelMorph,    "Vowel Morph",     Range (0.0f, 1.0f),    0.5f,  percent());
-    addFloat (vowelLfoRate,  "Vowel LFO Rate",  Range (0.05f, 0.2f),   0.1f,  withLabel ("Hz", 3));
-    addFloat (vowelLfoDepth, "Vowel LFO Depth", Range (0.0f, 1.0f),    0.5f,  percent());
-    addFloat (vowelAir,      "Vowel Air",       Range (0.0f, 1.0f),    0.35f, percent());
-    addFloat (vowelTone,     "Vowel Tone",      skewed (1000.0f, 12000.0f, 4000.0f), 6000.0f, hertz());
-    addFloat (vowelVibrato,  "Vowel Vibrato",   Range (0.0f, 20.0f),   8.0f,  withLabel ("cents", 1));
+    // ---- The players ----------------------------------------------------------------
+    {
+        const auto listed = [] (int count, int slots, const char* (*name) (int))
+        {
+            juce::StringArray names;
+            for (int i = 0; i < slots; ++i) names.add (i < count ? name (i) : "-");
+            return names;
+        };
+        // (both lists have room: new names take a place that is free, and nothing in a host's automation moves)
+        const auto who = listed (dsp::kWindChoices, dsp::kWindChoices, [] (int i) { return dsp::windChoiceName (i); });
+        juce::StringArray other { "None" };
+        for (int i = 0; i < dsp::kWindFirstGroup - 1; ++i) other.add (i < dsp::kWindInstruments ? dsp::windInstruments()[i].name : "-");
+        p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windOn, 1 },    "Players", false));
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windWho, 1 },   "Instrument", who, 0));
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windOther, 1 }, "Second Instrument", other, 0));
+        addFloat (toneMorph,    "Tone Morph",     Range (0.0f, 1.0f),  0.0f, percent());
+        addFloat (toneLfoRate,  "Tone LFO Rate",  Range (0.05f, 0.2f), 0.1f, withLabel ("Hz", 3));
+        addFloat (toneLfoDepth, "Tone LFO Depth", Range (0.0f, 1.0f),  0.0f, percent());
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { toneEnvSrc, 1 }, "Tone Envelope",
+                                                                   juce::StringArray { "Off", "Filter Env", "Volume Env", "Mod Env" }, 0));
+        addFloat (toneEnvAmt,   "Tone Envelope Amount", Range (-1.0f, 1.0f), 0.5f, percent());
+
+        const auto lanes = listed ((int) dsp::WindLane::count, dsp::kWindLaneSlots, [] (int i) { return dsp::kWindLaneNames[i]; });
+        for (int i = 0; i < 16; ++i)
+            p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windLane (i), 1 }, "Color " + juce::String (i + 1), lanes, dsp::kWindLaneOfColor[i]));
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windFrill, 1 }, "Ornament",
+                                                                   listed ((int) dsp::WindFrill::count, 24, [] (int i) { return dsp::kWindFrillNames[i]; }), 0));
+        addFloat (windFrills,   "Ornament Amount", Range (0.0f, 1.0f), 0.5f, percent());
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windMute, 1 }, "Mute",
+                                                                   listed ((int) dsp::WindMute::count, 16, [] (int i) { return dsp::kWindMuteNames[i]; }), 0));
+        addFloat (windMuteOpen, "Mute Open",       Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (windVibrato,  "Players Vibrato", Range (0.0f, 1.0f), 0.5f, named ({ { 0.02f, "Off" }, { 0.35f, "Slight" }, { 0.65f, "As players" }, { 1.0f, "Wide" } }));
+        addFloat (windVibDelay, "Vibrato Delay",   Range (0.05f, 1.5f), 0.35f, seconds());
+        addFloat (windDynamics, "Dynamics",        Range (0.0f, 1.0f), 0.6f, percent());
+        addFloat (windBright,   "Brightness",      Range (0.0f, 1.0f), 0.5f, named ({ { 0.25f, "Dark" }, { 0.45f, "Warm" }, { 0.55f, "As played" }, { 0.75f, "Bright" }, { 1.0f, "Brilliant" } }));
+        addFloat (windAir,      "Air",             Range (0.0f, 1.0f), 0.5f, named ({ { 0.25f, "Clean" }, { 0.65f, "As played" }, { 1.0f, "Breathy" } }));
+        addFloat (windSlur,     "Slur",            Range (0.0f, 1.0f), 0.35f, named ({ { 0.1f, "At once" }, { 0.5f, "As players" }, { 0.75f, "Smooth" }, { 1.0f, "Glide" } }));
+        p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windOverlap, 1 }, "Slur Overlaps", true));
+        addFloat (windLungs,    "Breathing",       Range (0.0f, 1.0f), 0.5f, named ({ { 0.02f, "Endless" }, { 0.35f, "Deep" }, { 0.65f, "As players" }, { 1.0f, "Short" } }));
+        addFloat (windHuman,    "Human",           Range (0.0f, 1.0f), 0.5f, percent());
+        addFloat (windTuning,   "Intonation",      Range (0.0f, 1.0f), 0.5f, named ({ { 0.05f, "Piano" }, { 0.65f, "Listening" }, { 1.0f, "Pure" } }));
+        addFloat (windPlayers,  "Section Size",    Range (0.0f, 1.0f), 0.5f, named ({ { 0.1f, "One each" }, { 0.45f, "Fewer" }, { 0.55f, "As written" }, { 1.0f, "More" } }));
+        addFloat (windStage,    "Stage",           Range (0.0f, 1.0f), 0.3f, named ({ { 0.02f, "Dry" }, { 0.35f, "Close" }, { 0.7f, "In the hall" }, { 1.0f, "Far" } }));
+        addFloat (windEnds,     "Note Ends",       Range (0.0f, 1.0f), 0.3f, named ({ { 0.1f, "Cut" }, { 0.45f, "As played" }, { 0.7f, "Soft" }, { 1.0f, "Long" } }));
+        p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windEnsemble, 1 }, "Players In Ensemble", false));
+    }
 
     // ---- XY pad -------------------------------------------------------------------
     addFloat (xyX, "XY Ensemble-Granular", Range (0.0f, 1.0f), 0.5f, percent());
-    addFloat (xyY, "XY Synth-Vowels",      Range (0.0f, 1.0f), 0.5f, percent());
+    addFloat (xyY, "XY Synth-Players",     Range (0.0f, 1.0f), 1.0f, percent());
 
     // ---- Modulation ---------------------------------------------------------------
     juce::StringArray shapes, divisions, sources, dests;
@@ -328,12 +362,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addFloat (saturation, "Saturation",    Range (0.0f, 12.0f),   2.5f, withLabel ("", 1));   // an amount, 0 to 12 (it was dB of drive up to 0.3.1)
     addFloat (outputGain, "Output",        Range (-24.0f, 6.0f),  0.0f, withLabel ("dB", 1));
 
-    // ---- More of the effects, the vowels and the synth --------------------------------
+    // ---- More of the effects, and the synth --------------------------------
     for (int i = dsp::fx::kNumFxParamsV1; i < dsp::fx::kNumFxParams; ++i)
         addFx (i);
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { vowelEnvSrc, 1 }, "Vowel Envelope",
-                                                               juce::StringArray { "Off", "Filter Env", "Volume Env", "Mod Env" }, 0));
-    addFloat (vowelEnvAmt, "Vowel Envelope Amount", Range (-1.0f, 1.0f), 0.5f, percent());
 
     // Envelope bends: 0 is the analog shape, +100 % moves early, -100 % moves late.
     {
@@ -377,7 +408,6 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     timbreCutoff = get (s, ParamIDs::timbreCutoff); vibratoRate = get (s, ParamIDs::vibratoRate);
     spread   = get (s, ParamIDs::spread);     saturation = get (s, ParamIDs::saturation);
     outputGain = get (s, ParamIDs::outputGain);
-    vowelEnvSrc = get (s, ParamIDs::vowelEnvSrc); vowelEnvAmt = get (s, ParamIDs::vowelEnvAmt);
     synSection = get (s, ParamIDs::synSection); synBreath = get (s, ParamIDs::synBreath); synVibrato = get (s, ParamIDs::synVibrato);
     for (int e = 0; e < 3; ++e)
         for (int g = 0; g < 3; ++g)
@@ -387,11 +417,20 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     granMix = get (s, ParamIDs::granMix);       grainSize = get (s, ParamIDs::grainSize);
     granPitch = get (s, ParamIDs::granPitch);   granDensity = get (s, ParamIDs::granDensity);
     granSpread = get (s, ParamIDs::granSpread);
-    vowelOn = get (s, ParamIDs::vowelOn);       vowelA = get (s, ParamIDs::vowelA);
-    vowelB = get (s, ParamIDs::vowelB);         vowelMorph = get (s, ParamIDs::vowelMorph);
-    vowelLfoRate = get (s, ParamIDs::vowelLfoRate); vowelLfoDepth = get (s, ParamIDs::vowelLfoDepth);
-    vowelAir = get (s, ParamIDs::vowelAir);     vowelTone = get (s, ParamIDs::vowelTone);
-    vowelVibrato = get (s, ParamIDs::vowelVibrato);
+    windOn = get (s, ParamIDs::windOn);             windWho = get (s, ParamIDs::windWho);
+    windOther = get (s, ParamIDs::windOther);       toneMorph = get (s, ParamIDs::toneMorph);
+    toneLfoRate = get (s, ParamIDs::toneLfoRate);   toneLfoDepth = get (s, ParamIDs::toneLfoDepth);
+    toneEnvSrc = get (s, ParamIDs::toneEnvSrc);     toneEnvAmt = get (s, ParamIDs::toneEnvAmt);
+    for (int i = 0; i < 16; ++i) windLane[(size_t) i] = get (s, ParamIDs::windLane (i));
+    windFrill = get (s, ParamIDs::windFrill);       windFrills = get (s, ParamIDs::windFrills);
+    windMute = get (s, ParamIDs::windMute);         windMuteOpen = get (s, ParamIDs::windMuteOpen);
+    windVibrato = get (s, ParamIDs::windVibrato);   windVibDelay = get (s, ParamIDs::windVibDelay);
+    windDynamics = get (s, ParamIDs::windDynamics); windBright = get (s, ParamIDs::windBright);
+    windAir = get (s, ParamIDs::windAir);           windSlur = get (s, ParamIDs::windSlur);
+    windOverlap = get (s, ParamIDs::windOverlap);   windLungs = get (s, ParamIDs::windLungs);
+    windHuman = get (s, ParamIDs::windHuman);       windTuning = get (s, ParamIDs::windTuning);
+    windPlayers = get (s, ParamIDs::windPlayers);   windStage = get (s, ParamIDs::windStage);
+    windEnds = get (s, ParamIDs::windEnds);         windEnsemble = get (s, ParamIDs::windEnsemble);
     xyX = get (s, ParamIDs::xyX);               xyY = get (s, ParamIDs::xyY);
     modEnvA = get (s, ParamIDs::modEnvA);       modEnvD = get (s, ParamIDs::modEnvD);
     modEnvS = get (s, ParamIDs::modEnvS);       modEnvR = get (s, ParamIDs::modEnvR);
@@ -495,19 +534,37 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     L.granularPitch   = granPitch->load();
     L.granularDensity = granDensity->load();
     L.granularSpread  = granSpread->load();
-    L.vowelOn         = vowelOn->load() > 0.5f;
-    L.vowelA          = (dsp::Vowel) juce::jlimit (0, dsp::kNumVowels - 1, choice (vowelA));
-    L.vowelB          = (dsp::Vowel) juce::jlimit (0, dsp::kNumVowels - 1, choice (vowelB));
-    L.vowelMorph      = vowelMorph->load();
-    L.vowelLfoRateHz  = vowelLfoRate->load();
-    L.vowelLfoDepth   = vowelLfoDepth->load();
-    L.vowelAir        = vowelAir->load();
-    L.vowelToneHz     = vowelTone->load();
-    L.vowelEnvSource  = choice (vowelEnvSrc);
-    L.vowelEnvAmount  = vowelEnvAmt->load();
+    L.toneLfoRateHz   = toneLfoRate->load();
+    L.toneLfoDepth    = toneLfoDepth->load();
+    L.toneEnvSource   = choice (toneEnvSrc);
+    L.toneEnvAmount   = toneEnvAmt->load();
+    L.windsInEnsemble = windEnsemble->load() > 0.5f;
     L.xyX             = xyX->load();
     L.xyY             = xyY->load();
-    e.vowelVibratoCents = vowelVibrato->load();
+
+    auto& w = out.winds;
+    w.on         = windOn->load() > 0.5f;
+    w.choice     = juce::jlimit (0, dsp::kWindChoices - 1, choice (windWho));
+    w.other      = choice (windOther) - 1;
+    w.morph      = toneMorph->load();
+    for (size_t i = 0; i < 16; ++i) w.lanes[i] = choice (windLane[i]);
+    w.frill      = choice (windFrill);
+    w.frills     = windFrills->load();
+    w.mute       = choice (windMute);
+    w.muteOpen   = windMuteOpen->load();
+    w.vibrato    = windVibrato->load();
+    w.vibDelay   = windVibDelay->load();
+    w.dynamics   = windDynamics->load();
+    w.bright     = windBright->load();
+    w.air        = windAir->load();
+    w.slur       = windSlur->load();
+    w.overlap    = windOverlap->load() > 0.5f;
+    w.breathing  = windLungs->load();
+    w.human      = windHuman->load();
+    w.intonation = windTuning->load();
+    w.players    = windPlayers->load();
+    w.stage      = windStage->load();
+    w.ends       = windEnds->load();
 
     for (size_t i = 0; i < 2; ++i)
     {

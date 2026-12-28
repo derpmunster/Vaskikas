@@ -32,19 +32,19 @@ public:
     {
         setTitle ("Envelope");
         setTooltip ("Drag a point to set a time or the sustain level, drag a line up or down to change its curve. Double-click sets it back");
-        vowelA = state.getParameter (ParamIDs::vowelA);
-        vowelB = state.getParameter (ParamIDs::vowelB);
-        morph  = state.getParameter (ParamIDs::vowelMorph);
-        amount = state.getParameter (ParamIDs::vowelEnvAmt);
+        toneA = state.getParameter (ParamIDs::windWho);
+        toneB = state.getParameter (ParamIDs::windOther);
+        morph  = state.getParameter (ParamIDs::toneMorph);
+        amount = state.getParameter (ParamIDs::toneEnvAmt);
     }
 
-    /** envelope: 0 amp, 1 filter, 2 mod, -1 nothing to show. asVowel: drawn as the vowel's path. */
-    void show (int envelope, bool asVowel)
+    /** envelope: 0 amp, 1 filter, 2 mod, -1 nothing to show. asTone: drawn as the path of the tone. */
+    void show (int envelope, bool asTone)
     {
-        if (envelope == shown && asVowel == vowelView) return;
+        if (envelope == shown && asTone == toneView) return;
         endDrag();
         shown = envelope;
-        vowelView = asVowel;
+        toneView = asTone;
         for (auto& p : par) p = nullptr;
         if (shown >= 0)
         {
@@ -60,7 +60,7 @@ public:
     {
         float sum = 0.0f;
         for (auto* p : par) if (p != nullptr) sum = sum * 1.618f + p->getValue();
-        if (vowelView) sum += morph->getValue() * 3.0f + amount->getValue() * 5.0f + vowelA->getValue() * 7.0f + vowelB->getValue() * 11.0f;
+        if (toneView) sum += morph->getValue() * 3.0f + amount->getValue() * 5.0f + toneA->getValue() * 7.0f + toneB->getValue() * 11.0f;
 
         int stage = 0;
         float level = 0.0f, releaseStart = 0.0f;
@@ -86,7 +86,7 @@ public:
         const auto small = letters (Size::small);
         if (shown < 0)
         {
-            print (g, "The vowel follows no envelope", (float) getWidth() * 0.5f, (float) getHeight() * 0.5f, letters (Size::body), Colours::soft, Align::centre);
+            print (g, "The tone follows no envelope", (float) getWidth() * 0.5f, (float) getHeight() * 0.5f, letters (Size::body), Colours::soft, Align::centre);
             return;
         }
 
@@ -130,10 +130,10 @@ public:
             print (g, kParts[i], x, (float) getHeight() - 7.0f, small, Colours::soft);
             free = x + w + 12.0f;
         }
-        if (vowelView)                                         // the vowels the curve runs between
+        if (toneView)                                         // the instruments the curve runs between
         {
-            print (g, vowelB->getCurrentValueAsText(), plot.getRight(), plot.getY() + 12.0f, letters (Size::body, Weight::semibold), Colours::soft, Align::right);
-            print (g, vowelA->getCurrentValueAsText(), plot.getRight(), plot.getBottom() - 4.0f, letters (Size::body, Weight::semibold), Colours::soft, Align::right);
+            print (g, toneB->getCurrentValueAsText(), plot.getRight(), plot.getY() + 12.0f, letters (Size::body, Weight::semibold), Colours::soft, Align::right);
+            print (g, toneA->getCurrentValueAsText(), plot.getRight(), plot.getBottom() - 4.0f, letters (Size::body, Weight::semibold), Colours::soft, Align::right);
         }
 
         // What can be taken hold of: the points, and the marks of the bends while the mouse is here
@@ -193,7 +193,7 @@ public:
         const auto levelAtMouse = [&]
         {
             const float v = juce::jlimit (0.0f, 1.0f, (L.plot.getBottom() - e.position.y) / L.plot.getHeight());
-            if (! vowelView) return v;
+            if (! toneView) return v;
             const float amt = real (amount), base = real (morph);
             return std::abs (amt) < 0.05f ? par[2]->getValue() : juce::jlimit (0.0f, 1.0f, (v - base) / amt);
         };
@@ -258,10 +258,10 @@ private:
         return L;
     }
 
-    /** Height of an envelope level. In the vowel view the level is shown as the vowel it gives. */
+    /** Height of an envelope level. In the tone view the level is shown as the tone it gives. */
     float yOf (juce::Rectangle<float> plot, float level) const
     {
-        const float v = vowelView ? juce::jlimit (0.0f, 1.0f, real (morph) + real (amount) * level) : level;
+        const float v = toneView ? juce::jlimit (0.0f, 1.0f, real (morph) + real (amount) * level) : level;
         return plot.getBottom() - v * plot.getHeight();
     }
 
@@ -366,10 +366,10 @@ private:
     APVTS& state;
     std::array<juce::RangedAudioParameter*, 7> par {};   // A D S R, bend A, bend D, bend R
     std::array<float, 7> startNorm {};
-    juce::RangedAudioParameter *vowelA = nullptr, *vowelB = nullptr, *morph = nullptr, *amount = nullptr;
+    juce::RangedAudioParameter *toneA = nullptr, *toneB = nullptr, *morph = nullptr, *amount = nullptr;
     ValueLabel label;
     int shown = -2, hover = none, dragged = none, headStage = 0;
-    bool vowelView = false;
+    bool toneView = false;
     float lastSum = -1.0f, headLevel = 0.0f, headReleaseStart = 0.0f;
 };
 
@@ -379,7 +379,7 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
     const std::pair<const char*, const char*> words[] = {
         { "Volume",     "How a note fades in, settles and dies away" },
         { "Filter",     "How the brightness of a note moves. Amount says how far" },
-        { "Vowel",      "How the vowel of the voices moves from A towards B over a note" },
+        { "Tone",      "How the tone of the players moves from their instrument towards the second one over a note" },
         { "Modulation", "An envelope for anything: it is the source Mod envelope in the Modulation table" } };
     for (int i = 0; i < 4; ++i)
     {
@@ -413,12 +413,12 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         extras[(size_t) i] = &add<Page> (kWindow);
         extras[(size_t) i]->word (1464, 432, fifth[i]);
     }
-    extras[vowel]->word (1464, 462, "Starts at");
+    extras[tone]->word (1464, 462, "Starts at");
     extras[volume]->fine (state, time (4), ParamIDs::velSens, "Velocity", "How much softer a note sounds when its key is played softly", cell);
     extras[filter]->fine (state, time (4), ParamIDs::filterEnvAmt, "Amount", "How many octaves the envelope opens the filter", cell);
-    extras[vowel]->fine (state, time (4), ParamIDs::vowelEnvAmt, "Amount", "How far the envelope moves the vowel. Below zero it goes from B back towards A", cell);
-    extras[vowel]->fine (state, time (5), ParamIDs::vowelMorph, "Starts at", "Where the vowel stands before the envelope moves it", cell);
-    extras[vowel]->choice (state, 840, 436, 112, ParamIDs::vowelEnvSrc, "Vowel follows", "Which envelope moves the vowel. The picture edits that envelope, so the filter or the volume changes with it",
+    extras[tone]->fine (state, time (4), ParamIDs::toneEnvAmt, "Amount", "How far the envelope moves the tone. Below zero it goes back towards the first", cell);
+    extras[tone]->fine (state, time (5), ParamIDs::toneMorph, "Starts at", "Where the tone stands before the envelope moves it", cell);
+    extras[tone]->choice (state, 840, 436, 112, ParamIDs::toneEnvSrc, "Tone follows", "Which envelope moves the tone. The picture edits that envelope, so the filter or the volume changes with it",
                            { "Nothing", "Filter", "Volume", "Modulation" });
 
     tabs[volume]->setToggleState (true, juce::dontSendNotification);
@@ -432,7 +432,7 @@ int EnvelopeEditor::shownEnvelope() const
     if (tab == volume)     return 0;
     if (tab == filter)     return 1;
     if (tab == modulation) return 2;
-    const int source = juce::roundToInt (state.getRawParameterValue (ParamIDs::vowelEnvSrc)->load());   // 0 none, 1 filter, 2 volume, 3 modulation
+    const int source = juce::roundToInt (state.getRawParameterValue (ParamIDs::toneEnvSrc)->load());   // 0 none, 1 filter, 2 volume, 3 modulation
     return source == 1 ? 1 : source == 2 ? 0 : source == 3 ? 2 : -1;
 }
 
@@ -440,14 +440,14 @@ void EnvelopeEditor::showTab (int t)
 {
     tab = t;
     lastShown = shownEnvelope();
-    graph->show (lastShown, tab == vowel);
+    graph->show (lastShown, tab == tone);
     for (int e = 0; e < 3; ++e) tables[(size_t) e]->setVisible (e == lastShown);
     for (int i = 0; i < 4; ++i) extras[(size_t) i]->setVisible (i == tab);
 }
 
 void EnvelopeEditor::tick()
 {
-    if (tab == vowel && shownEnvelope() != lastShown) showTab (vowel);   // the vowel follows another envelope now
+    if (tab == tone && shownEnvelope() != lastShown) showTab (tone);   // the tone follows another envelope now
     graph->tick();
 }
 
