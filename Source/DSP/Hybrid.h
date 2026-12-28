@@ -128,6 +128,7 @@ public:
         for (auto& p : peaks) p = {};
         for (auto& g : gains) g = 0.0f;
         amount = 0.0f; steep = 0.0f; loudIn = loudOut = 1.0e-8f; level = 1.0f; at = 0; ran = false;
+        for (int c = 0; c < 2; ++c) last[c] = low1[c] = low2[c] = low3[c] = 0.0f;
     }
     /** What the bell does to a tone at one frequency, dB (tests, window). */
     float bellAt (int instrument, int point) const noexcept { return bells[instrument][point]; }
@@ -143,6 +144,8 @@ public:
         for (int i = 0; i < kPoints; ++i) { target[i] = clampf (bell[i] + (mute != nullptr ? muted * WindColor::along (mute, hz[i]) : 0.0f), -30.0f, 14.0f); solved[i] = target[i]; }
         for (int turn = 0; turn < 6; ++turn) for (int i = 0; i < kPoints; ++i) { float others = 0.0f; for (int j = 0; j < kPoints; ++j) if (j != i) others += leaks[i][j] * solved[j]; solved[i] = clampf (target[i] - others, -24.0f, 18.0f); }
         for (int i = 0; i < kPoints; ++i) { const float to = amount * solved[i]; if (std::abs (to - gains[i]) > 0.01f) { gains[i] += (to - gains[i]) * near; peaks[i].set (hz[i], gains[i], sr); } }
+        // (nothing gets out of a horn above some 7 kHz; and what does not go in cannot fold back)
+        const float dull = 1.0f - std::exp (-6.2831853f * (7000.0f + 60000.0f * (1.0f - amount) * (1.0f - amount)) / sr);
         float in = 0.0f, out = 0.0f; const float per = 1.0f / (float) n, levelBefore = level;
         // Loud air is quicker than quiet air: the front of a wave gets steeper on its way through a long tube.
         for (int i = 0; i < n; ++i)
@@ -151,9 +154,10 @@ public:
             float* both[2] { l + i, r + i };
             for (int c = 0; c < 2; ++c)
             {
-                const float x = *both[c]; ring[c][at & kMask] = x; in += x * x;
+                const float x = *both[c]; in += x * x; low1[c] += (x - low1[c]) * dull; low2[c] += (low1[c] - low2[c]) * dull; ring[c][at & kMask] = low2[c];
                 const float d = clampf (far - push * std::tanh (3.0f * last[c]) * 0.35f, 0.0f, 2.0f * longest); float y = read (c, d); last[c] = y;
                 for (auto& p : peaks) y = p.run (c, y);
+                low3[c] += (y - low3[c]) * dull; y = low3[c];
                 out += y * y; *both[c] = y * (levelBefore + (level - levelBefore) * f);
             }
             ++at;
@@ -210,7 +214,7 @@ private:
     }
 
     static constexpr uint32_t kMask = 255;
-    float sr = 48000.0f, longest = 16.0f, amount = 0.0f, steep = 0.0f, loudIn = 0.0f, loudOut = 0.0f, level = 1.0f, last[2] {};
+    float sr = 48000.0f, longest = 16.0f, amount = 0.0f, steep = 0.0f, loudIn = 0.0f, loudOut = 0.0f, level = 1.0f, last[2] {}, low1[2] {}, low2[2] {}, low3[2] {};
     float hz[kPoints] {}, gains[kPoints] {}, leaks[kPoints][kPoints] {}, bells[kWindInstruments][kPoints] {}, ring[2][kMask + 1] {};
     std::array<Peak, kPoints> peaks; uint32_t at = 0; bool ran = false;
 };

@@ -72,3 +72,14 @@ of two recorded organs (`tools/bench/players/organ_measure.py`): Heers church (Z
 - The swell box takes 8 dB of a middle C and 19 dB of its sixth overtone. Striking a key harder changes nothing.
 - Load: four keys on two stops 1.8 % of a core, ten keys on all sixteen 16 %.
 - Not measured, set by common knowledge: wind sag, tremulant depth, the swell box, 32 foot.
+
+## Hybrids (28 Dec 2026)
+
+`Hybrid.h`. One Breath lends each synth voice the loudness, the vibrato, the scoops and the falls of the player with the same key (an organ lends its wind).
+Synth Through Horn steepens loud waves (a delay that is shorter where the wave is high, as in a long brass tube) and colors them with the average of the instrument's measured
+overtones when it is blown hard; mutes work on it too. Start From gives the start to one side and the rest to the other. Eight synth waves can be the Second Instrument.
+
+- With the pad at Players nothing of the synth is left, sample for sample (test 10d).
+- Steepening folds back above 10 kHz unless the way in is filtered: 7 kHz, two poles, in front of it and one behind.
+- Two saws of a voice without detune have random phases and may cancel (13 dB): measure levels with the sub, not with them.
+- Load: four keys of synth and players 2.6 % of a core, 3.4 % with all of it on.
