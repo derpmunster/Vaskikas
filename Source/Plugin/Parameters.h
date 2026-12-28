@@ -172,6 +172,7 @@ namespace ParamIDs
     inline constexpr auto synSection   = "synSection";
     inline constexpr auto synBreath    = "synBreath";
     inline constexpr auto synVibrato   = "synVibrato";
+    inline constexpr auto filterType   = "filterType";
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
@@ -210,7 +211,7 @@ private:
                        *hybBreath, *hybHorn, *hybBell, *hybBrass, *hybStart, *hybStartTime, *granFrom,
                        *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
-                       *synSection, *synBreath, *synVibrato;
+                       *synSection, *synBreath, *synVibrato, *filterType;
     std::array<std::atomic<float>*, 16> windLane {};
     std::array<std::atomic<float>*, dsp::kOrganStops> orgStop {};
     std::array<std::array<std::atomic<float>*, 3>, 3> envCurve {};

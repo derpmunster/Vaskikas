@@ -1799,6 +1799,99 @@ int main (int argc, char** argv)
         else std::printf ("  (this computer cannot switch denormal numbers off: the engine is not played as the plugin runs it)\n");
     }
 
+    // Cutoff and Type for everybody: players and organ have no filter of their own, and get one when Cutoff leaves the place
+    // where the preset has it, or when Type is not a low-pass (ToneFilter.h)
+    if (section ("20", "Cutoff and the filter types, for players, organ and synth"))
+    {
+        struct Take { std::vector<float> l, r; int restarts = 0; };
+        // One chord, and halfway through it something may happen. (The filter of the synth stands at home, 3500 Hz, unless something is said.)
+        const auto play = [&] (EngineParameters p, const std::function<void (EngineParameters&)>& set = {}, const std::function<void (EngineParameters&)>& halfway = {})
+        {
+            Take t; auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate);
+            p.engineA.driftAmount = 0.0f; p.engineA.filterEnvOctaves = 0.0f; p.engineA.cutoffHomeHz = p.engineA.cutoffHz = 3500.0f;
+            if (set) set (p);
+            e->setParameters (p, true);
+            const int n = 1600;                                                    // (a thirtieth of a second)
+            t.l.assign ((size_t) n * 72, 0.0f); t.r = t.l;
+            for (int i = 0; i < 72; ++i)
+            {
+                if (i == 1)  for (int k : { 55, 62, 67 }) e->noteOn ((NoteKey) k, k, 0.8f);
+                if (i == 36 && halfway) { halfway (p); e->setParameters (p); }
+                if (i == 60) for (int k : { 55, 62, 67 }) e->noteOff ((NoteKey) k);
+                e->render (t.l.data() + i * n, t.r.data() + i * n, n);
+            }
+            t.restarts = e->getRecoveryCount();
+            return t;
+        };
+        // What there is between two frequencies while the chord is held, and all there is, in dB.
+        const auto band = [] (const Take& t, double lo, double hi)
+        {
+            const int n = 4096; double sum = 0.0;
+            for (int bin = (int) (lo * n / kSampleRate); bin <= (int) (hi * n / kSampleRate); ++bin)
+            {
+                const double turn = 2.0 * std::cos (kTwoPi * bin / n);
+                for (size_t from = 24 * 1600; from + (size_t) n < 58 * 1600; from += (size_t) n)
+                {
+                    double y1 = 0.0, y2 = 0.0;
+                    for (int i = 0; i < n; ++i) { const double w = 0.5 - 0.5 * std::cos (kTwoPi * i / n), y = w * (t.l[from + (size_t) i] + t.r[from + (size_t) i]) + turn * y1 - y2; y2 = y1; y1 = y; }
+                    sum += y1 * y1 + y2 * y2 - turn * y1 * y2;
+                }
+            }
+            return 10.0 * std::log10 (sum + 1e-14);
+        };
+        const auto treble = [&] (const Take& t) { return band (t, 1800.0, 3500.0); };
+        const auto all = [] (const Take& t) { return 20.0 * std::log10 (rms (t.l, 0.8, 1.9) + 1e-9); };
+        const auto step = [] (const Take& t) { float most = 0.0f; for (size_t i = 1; i < t.l.size(); ++i) most = std::max ({ most, std::abs (t.l[i] - t.l[i - 1]), std::abs (t.r[i] - t.r[i - 1]) }); return most; };
+        const auto same = [] (const Take& a, const Take& b) { return a.l == b.l && a.r == b.r; };
+        const auto well = [] (const Take& t) { for (size_t i = 0; i < t.l.size(); ++i) if (! std::isfinite (t.l[i]) || ! std::isfinite (t.r[i]) || std::abs (t.l[i]) > 1.0f) return false; return t.restarts == 0; };
+        const auto at = [] (float hz, int type = 0) { return [hz, type] (EngineParameters& p) { p.engineA.cutoffHz = hz; p.engineA.filterType = type; }; };
+
+        EngineParameters machine; machine.fx = {}; machine.layers.xyX = 0.0f; machine.ensemble.mix = 0.0f;
+        const std::pair<std::string, EngineParameters> who[] = { { "a trumpet", windsOnly (idTrumpet) }, { "an alto flute", windsOnly (idAltoFlute) }, { "the brass", windsOnly (kWindFirstGroup) }, { "the organ", windsOnly (kWindOrgan) }, { "the synth", machine } };
+        for (const auto& [name, p] : who)
+        {
+            const bool synth = name == "the synth";
+            const auto home = play (p);
+            if (! synth)
+            {
+                // a) at home nothing goes through a filter, whatever number stands on the knob and on the others of its section
+                const auto elsewhere = play (p, [] (EngineParameters& q) { q.engineA.cutoffHz = q.engineA.cutoffHomeHz = 900.0f; q.engineA.resonance = 0.9f; q.engineA.keyTrack = 1.0f; q.engineA.filterEnvOctaves = 4.0f; });
+                const auto silent = play (p, at (3500.0f, (int) FilterType::lowpass12));
+                check (same (home, elsewhere) && same (home, silent), "Filter: " + name + " with Cutoff where the preset has it: not a sample goes through a filter");
+                // b) darker and brighter, heard at both ends, and the envelope closes it
+                const auto down = play (p, at (900.0f)), least = play (p, at (40.0f)), up = play (p, at (18000.0f));
+                const auto fallen = play (p, [] (EngineParameters& q) { q.engineA.cutoffHz = 900.0f; q.engineA.filterEnvOctaves = 3.0f; q.engineA.filtAttack = 0.001f; q.engineA.filtDecay = 0.05f; q.engineA.filtSustain = 0.0f; });
+                const double top = treble (home), loud = all (home);
+                std::printf ("  %-14s from 1.8 to 3.5 kHz: %.1f dB at home, %+.1f two octaves down, %+.1f at 40 Hz, %+.1f at 18 kHz, %+.1f with an envelope that has fallen; all of it %+.1f dB at 40 Hz, %+.1f at 18 kHz\n", name.c_str(), top,
+                             treble (down) - top, treble (least) - top, treble (up) - top, treble (fallen) - top, all (least) - loud, all (up) - loud);
+                check (treble (down) < top - 6.0 && treble (least) < treble (down) - 3.0 && treble (up) > top + 2.0, "Filter: Cutoff makes " + name + " darker and brighter");
+                check (treble (fallen) < treble (down) - 2.0, "Filter: and the filter envelope is heard on " + name);
+                check (all (least) > loud - 15.0 && all (up) < loud + 5.0 && well (least) && well (up), "Filter: at both ends of Cutoff " + name + " is neither gone nor far too loud");
+            }
+            // c) every Type does what it says
+            const auto steep = play (p, at (800.0f, 0)), gentle = play (p, at (800.0f, 1)), middle = play (p, at (1000.0f, 2)), high = play (p, at (1500.0f, 3)), notch = play (p, at (400.0f, 4));
+            const auto tilt = [&] (const Take& t) { return treble (t) - band (t, 100.0, 420.0); };
+            std::printf ("  %-14s treble against bass: home %.1f dB, 24 dB %.1f, 12 dB %.1f, band-pass %.1f, high-pass %.1f, notch %.1f\n", name.c_str(), tilt (home), tilt (steep), tilt (gentle), tilt (middle), tilt (high), tilt (notch));
+            check (well (steep) && well (gentle) && well (middle) && well (high) && well (notch), "Filter types: " + name + " stays whole with each of them");
+            check (tilt (steep) < tilt (home) - 3.0 && tilt (gentle) > tilt (steep) + 1.0, "Filter types: the low-passes darken " + name + ", the gentle one less");
+            check (tilt (high) > tilt (home) + 6.0 && tilt (middle) > tilt (home) + 1.0 && ! same (notch, home), "Filter types: high-pass, band-pass and notch work on " + name);
+            // d) turned, or chosen, while a chord sounds: no click
+            bool quiet = true;
+            const float before[2] = { step (home), step (play (p, at (3500.0f, 3))) };
+            for (int type = 0; type < (int) FilterType::count; ++type)
+            {
+                const float after = step (play (p, at (1000.0f, type)));
+                for (int from = 0; from < 2; ++from)
+                {
+                    const auto turned = play (p, at (3500.0f, from * 3), at (1000.0f, type));
+                    const float most = std::max (before[from], after);
+                    if (step (turned) > 1.6f * most || ! well (turned)) { quiet = false; std::printf ("  %s, from type %d to %d: a step of %.4f, else %.4f\n", name.c_str(), from * 3, type, step (turned), most); }
+                }
+            }
+            check (quiet, "Filter types: Cutoff and Type can be turned while " + name + " sounds, without a click");
+        }
+    }
+
     std::printf ("\n%s (%d failure%s)\n", failures > 0 ? "TESTS FAILED" : chosen.empty() ? "ALL TESTS PASSED" : "THE CHOSEN SECTIONS PASSED", failures, failures == 1 ? "" : "s");
     return failures == 0 ? 0 : 1;
 }

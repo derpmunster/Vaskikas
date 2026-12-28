@@ -310,6 +310,11 @@ int main (int argc, char** argv)
             if (first != nullptr && std::strchr (first + 1, '%') != nullptr) { ++twice; std::printf ("      number %d reads \"%s\"\n", i, text); }
         }
         check (twice == 0, "no value says its unit twice");
+        // (the type of the main filter came last)
+        char text[300] = {};
+        const int last = plug->Info->NumParams - 1;
+        plug->GetName (FPN_ParamValue, last, plug->ProcessParam (last, 0, REC_GetValue), text);
+        check (param ("Filter Type") == last && std::strcmp (text, "Low-pass 24 dB") == 0, "the main filter is the low-pass it always was, and its type is the last parameter");
     }
 
     plug->Dispatcher (FPD_SetSampleRate, 0, (intptr_t) kRate);

@@ -5,6 +5,7 @@
                    description="A trumpet on its chair in the orchestra. Play it with velocity: soft is round, hard is bright.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -28,6 +29,7 @@
                    description="Long singing lines, with vibrato that comes late.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -55,6 +57,7 @@
                    description="Clear, hard starts for signals and fanfares.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -81,6 +84,7 @@
                    description="Far behind the orchestra.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -105,6 +109,7 @@
                    description="Thin and biting, for short figures over an orchestra.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -129,6 +134,7 @@
                    description="Scoops, falls and shakes come now and then, where a player would.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -156,6 +162,7 @@
                    description="The harmon mute without its stem, close and lonely at night.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -183,6 +190,7 @@
                    description="Soft and nasal, as in old dance bands.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -208,6 +216,7 @@
                    description="The edge taken off, for playing behind a singer.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -233,6 +242,7 @@
                    description="Every note opens the plunger and says wah. The mod wheel holds it open.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -268,6 +278,7 @@
                    description="Rough all the way, from the throat.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -294,6 +305,7 @@
                    description="Close to the microphone, to sit in front of a track.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -320,6 +332,7 @@
                    description="The one on top who plays the high notes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -347,6 +360,7 @@
                    description="Every note falls off at its end. Hold it as long as the note, let go for the fall.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -373,6 +387,7 @@
                    description="Hardly blown, all air, very near.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -404,6 +419,7 @@
                    description="Warm and slow. The sound of a last dance.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -435,6 +451,7 @@
                    description="Round in the middle register, close.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -460,6 +477,7 @@
                    description="Pushed until it nearly is a trumpet.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -485,6 +503,7 @@
                    description="Slides up into every tongued note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -512,6 +531,7 @@
                    description="Far, soft and full of air.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -543,6 +563,7 @@
                    description="The French horn of the orchestra, blown away from you into the hall.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -566,6 +587,7 @@
                    description="Open calls in fourths and fifths. Hard keys rasp.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -591,6 +613,7 @@
                    description="Slow lines from very far away.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -616,6 +639,7 @@
                    description="The hand closes the bell: small, metallic, near.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -640,6 +664,7 @@
                    description="A quiet echo of the open horn.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -664,6 +689,7 @@
                    description="The theme, alone, before everybody joins in.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -689,6 +715,7 @@
                    description="Echoes that answer the horn.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -719,6 +746,7 @@
                    description="Flutter tongue: danger is near.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -745,6 +773,7 @@
                    description="The slide is only heard where two notes are slurred.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -768,6 +797,7 @@
                    description="Hymns and slow themes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -794,6 +824,7 @@
                    description="Loud and brassy, for the big moment.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -819,6 +850,7 @@
                    description="Veiled and close.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -843,6 +875,7 @@
                    description="Scoops and falls by feel.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -870,6 +903,7 @@
                    description="Overlap two notes and the slide goes all the way between them.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -895,6 +929,7 @@
                    description="Talks back at you: wah on every note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -930,6 +965,7 @@
                    description="One note and a long echo.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -960,6 +996,7 @@
                    description="The slide drops away at the end of each note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -985,6 +1022,7 @@
                    description="The floor of the trombones.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1009,6 +1047,7 @@
                    description="Low, loud and rattling.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1034,6 +1073,7 @@
                    description="A dark buzz behind the scene.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1059,6 +1099,7 @@
                    description="Between horn and tuba: the tenor voice of a brass band.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1082,6 +1123,7 @@
                    description="A bandstand on a Sunday, with a wide vibrato.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1108,6 +1150,7 @@
                    description="Quiet, a little breathless.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1133,6 +1176,7 @@
                    description="Round and big. Plays above the staff too.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1157,6 +1201,7 @@
                    description="Short steps under a band.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1183,6 +1228,7 @@
                    description="A soft low song.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1210,6 +1256,7 @@
                    description="A bass line for a dry mix.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1236,6 +1283,7 @@
                    description="In a bad mood.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1263,6 +1311,7 @@
                    description="The vibrato grows a moment after the note begins, as it does with players.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1286,6 +1335,7 @@
                    description="For the lowest octave: breath and shadow.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1311,6 +1361,7 @@
                    description="Trills on every note, to a neighbor in your key.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1337,6 +1388,7 @@
                    description="Flutter tongue, for magic and insects.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1362,6 +1414,7 @@
                    description="In front of the microphone, with all of its breath.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1386,6 +1439,7 @@
                    description="A flute on an old sampler, for beats.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="4"/>
@@ -1421,6 +1475,7 @@
                    description="Rough edges and little slides.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1447,6 +1502,7 @@
                    description="Darker and slower than the flute.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1470,6 +1526,7 @@
                    description="Long echoes over still water.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1501,6 +1558,7 @@
                    description="More wind than tone, and it bends into each note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1529,6 +1587,7 @@
                    description="Dry and warm.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1553,6 +1612,7 @@
                    description="The top of the orchestra.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1576,6 +1636,7 @@
                    description="Nearly a whistle.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1602,6 +1663,7 @@
                    description="Quick, dry and cheerful.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1628,6 +1690,7 @@
                    description="Everybody tunes to it.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1651,6 +1714,7 @@
                    description="Slow and tender.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1676,6 +1740,7 @@
                    description="Out on a hill.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1701,6 +1766,7 @@
                    description="Every note slides up from below.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1728,6 +1794,7 @@
                    description="Close, for a mix.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1752,6 +1819,7 @@
                    description="The oboe's darker cousin.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1775,6 +1843,7 @@
                    description="The slow tune that everybody remembers.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1800,6 +1869,7 @@
                    description="Hot wind and distance.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1831,6 +1901,7 @@
                    description="Dry and near.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1855,6 +1926,7 @@
                    description="No vibrato, as orchestras have it. Hollow below, clear above.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1878,6 +1950,7 @@
                    description="It begins out of nothing.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1903,6 +1976,7 @@
                    description="Light and quick.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1929,6 +2003,7 @@
                    description="With scoops, falls and a grin.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1955,6 +2030,7 @@
                    description="Laughing and crying in turns.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -1982,6 +2058,7 @@
                    description="Overlap two notes and it glides from one to the other.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2006,6 +2083,7 @@
                    description="Soft, with the breath left in.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2031,6 +2109,7 @@
                    description="Dark velvet, down to the cellar.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2055,6 +2134,7 @@
                    description="Something moves in the corner.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2081,6 +2161,7 @@
                    description="Short repeated notes that push forward.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2106,6 +2187,7 @@
                    description="Free jazz at two in the morning.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2133,6 +2215,7 @@
                    description="The bass of the woodwinds, with a tenor's heart.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2157,6 +2240,7 @@
                    description="Dry little steps.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2183,6 +2267,7 @@
                    description="For the strained, beautiful top of its range.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2211,6 +2296,7 @@
                    description="Under everything else.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2236,6 +2322,7 @@
                    description="Close, for a mix.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2260,6 +2347,7 @@
                    description="Straight and clear.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2285,6 +2373,7 @@
                    description="The city at night, seen from above.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2319,6 +2408,7 @@
                    description="Long restless runs.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2346,6 +2436,7 @@
                    description="Heard through a valley.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2371,6 +2462,7 @@
                    description="The plain, close sound.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2396,6 +2488,7 @@
                    description="Dry as a good joke.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2423,6 +2516,7 @@
                    description="Quick and sharp.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2451,6 +2545,7 @@
                    description="Clean and even.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2478,6 +2573,7 @@
                    description="Short, tight and loud.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2506,6 +2602,7 @@
                    description="Wind machine not included.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2543,6 +2640,7 @@
                    description="A riff over four on the floor.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2575,6 +2673,7 @@
                    description="All the way.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2602,6 +2701,7 @@
                    description="The voice of the club.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2627,6 +2727,7 @@
                    description="More breath than note: the ballad sound.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2656,6 +2757,7 @@
                    description="Big and direct.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2683,6 +2785,7 @@
                    description="Rock and roll.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2711,6 +2814,7 @@
                    description="Chairs are on the tables already.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2744,6 +2848,7 @@
                    description="From the bottom of a record box.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="5"/>
@@ -2775,6 +2880,7 @@
                    description="Dragged and hazy.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2806,6 +2912,7 @@
                    description="Low, wide and friendly.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2831,6 +2938,7 @@
                    description="Short notes that carry a horn section.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2857,6 +2965,7 @@
                    description="Bad intentions.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2884,6 +2993,7 @@
                    description="Slow and smoky.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2912,6 +3022,7 @@
                    description="Takes the place of the bass.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2939,6 +3050,7 @@
                    description="Three trumpets in unison. Struck together, the keys of a chord get players of their own.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2961,6 +3073,7 @@
                    description="Fanfares.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -2984,6 +3097,7 @@
                    description="Needles over the orchestra.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3007,6 +3121,7 @@
                    description="Muted flutter tongue, for unrest.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3032,6 +3147,7 @@
                    description="A city behind the hills.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3055,6 +3171,7 @@
                    description="Three horns, warm and wide.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3077,6 +3194,7 @@
                    description="Loud, with the bells in the air.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3100,6 +3218,7 @@
                    description="Slow chords in a large church.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3125,6 +3244,7 @@
                    description="Metal and spite.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3148,6 +3268,7 @@
                    description="A bed under a melody.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3172,6 +3293,7 @@
                    description="Three trombones, and two basses under them.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3194,6 +3316,7 @@
                    description="A chorale for the dead.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3218,6 +3341,7 @@
                    description="Low, loud, many.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3243,6 +3367,7 @@
                    description="Behind a crooner.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3266,6 +3391,7 @@
                    description="All of them fall off together, nearly.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3290,6 +3416,7 @@
                    description="Tuba to trumpets over the whole keyboard. Each key has the instruments that would play it.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3312,6 +3439,7 @@
                    description="More of everybody.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3337,6 +3465,7 @@
                    description="Each chord grows by itself.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3367,6 +3496,7 @@
                    description="Held breath before the storm.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3390,6 +3520,7 @@
                    description="Every note is short, however long the key is down.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3429,6 +3560,7 @@
                    description="Accents, for the cuts.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3469,6 +3601,7 @@
                    description="All of them flutter: disaster.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3494,6 +3627,7 @@
                    description="A whole section with cups.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3517,6 +3651,7 @@
                    description="Gallery to gallery.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3540,6 +3675,7 @@
                    description="Wide vibrato, polished shoes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3565,6 +3701,7 @@
                    description="Trumpet, two saxes and a trombone. The section of a thousand records.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3588,6 +3725,7 @@
                    description="Always short.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3628,6 +3766,7 @@
                    description="Lazy and warm, a little tape.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="3"/>
@@ -3654,6 +3793,7 @@
                    description="Every chord ends with a fall.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3679,6 +3819,7 @@
                    description="Lip shakes for the last chord of the night.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3704,6 +3845,7 @@
                    description="Four on the floor, white suits.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3737,6 +3879,7 @@
                    description="A little out of tune and very happy.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3763,6 +3906,7 @@
                    description="They lean into every chord.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3787,6 +3931,7 @@
                    description="Two altos, two tenors and a baritone.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3811,6 +3956,7 @@
                    description="Wide vibrato, slow dance.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3838,6 +3984,7 @@
                    description="The last chorus.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3864,6 +4011,7 @@
                    description="Short and together.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3889,6 +4037,7 @@
                    description="Dirty as it gets.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3915,6 +4064,7 @@
                    description="Every chord leans forward.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3945,6 +4095,7 @@
                    description="Soprano, alto, tenor and baritone, one voice each. Play up to four notes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3968,6 +4119,7 @@
                    description="Under a singer.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -3993,6 +4145,7 @@
                    description="For patterns that go on and on.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4019,6 +4172,7 @@
                    description="Four players and a lot of concrete.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4041,6 +4195,7 @@
                    description="Flute, oboe, clarinet, horn and bassoon. Each takes the note that suits it.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4063,6 +4218,7 @@
                    description="Light and short.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4088,6 +4244,7 @@
                    description="Meadows, slowly.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4112,6 +4269,7 @@
                    description="Close microphones.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4135,6 +4293,7 @@
                    description="Two of each over the whole keyboard, piccolo to bassoon.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4157,6 +4316,7 @@
                    description="Soft and blended.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4181,6 +4341,7 @@
                    description="Fast runs.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4206,6 +4367,7 @@
                    description="Every note trills to a neighbor in your key.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4230,6 +4392,7 @@
                    description="Early morning.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4254,6 +4417,7 @@
                    description="Every note is short.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4292,6 +4456,7 @@
                    description="Several clarinets on each note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4315,6 +4480,7 @@
                    description="Several flutes on each note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4339,6 +4505,7 @@
                    description="Several oboes: a small, bright organ.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4363,6 +4530,7 @@
                    description="Several bass clarinets, dark and even.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4388,6 +4556,7 @@
                    description="Several bassoons, for low chords.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4412,6 +4581,7 @@
                    description="Several flugelhorns, all velvet.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4438,6 +4608,7 @@
                    description="Low chords that do not hurt.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4463,6 +4634,7 @@
                    description="Six horns and a wide view.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4487,6 +4659,7 @@
                    description="Low chords that grow warm.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4511,6 +4684,7 @@
                    description="A few flutes with hardly any vibrato.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4536,6 +4710,7 @@
                    description="Several English horns, for sorrow.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4561,6 +4736,7 @@
                    description="Several baritone saxes at once.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4586,6 +4762,7 @@
                    description="Soft, close and slightly nasal.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4610,6 +4787,7 @@
                    description="Three harmon mutes in close chords.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4634,6 +4812,7 @@
                    description="No tongue at all between the chords.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4673,6 +4852,7 @@
                    description="For repeated notes that run.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4712,6 +4892,7 @@
                    description="The bright ground of every organ. Keys under C3 get the pedal too.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4751,6 +4932,7 @@
                    description="Everything that is loud.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4790,6 +4972,7 @@
                    description="To sing with.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4827,6 +5010,7 @@
                    description="The organ's own voice, one pipe to a key.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4864,6 +5048,7 @@
                    description="Quiet and round.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4901,6 +5086,7 @@
                    description="The slow movement.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4939,6 +5125,7 @@
                    description="One stopped rank with a clear start to every note.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -4978,6 +5165,7 @@
                    description="For playing along with strings.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5018,6 +5206,7 @@
                    description="Two soft ranks that beat against each other.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5056,6 +5245,7 @@
                    description="Strings with a shadow.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5093,6 +5283,7 @@
                    description="A tune over another hand.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5131,6 +5322,7 @@
                    description="A small reed for a melody.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5170,6 +5362,7 @@
                    description="Brides come in.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5209,6 +5402,7 @@
                    description="Fast hands in a big room.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5248,6 +5442,7 @@
                    description="A twelfth over the tone: hollow and nasal.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5285,6 +5480,7 @@
                    description="Old solo color from the first five overtones.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5325,6 +5521,7 @@
                    description="Glitter at the top.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5364,6 +5561,7 @@
                    description="Only the low pipes, over the whole keyboard.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5402,6 +5600,7 @@
                    description="The big reeds in the floor.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5440,6 +5639,7 @@
                    description="Reeds behind closed shutters. A breath controller opens them.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5478,6 +5678,7 @@
                    description="Slow chords for a long evening.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5517,6 +5718,7 @@
                    description="Behind the altar, up under the roof.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5555,6 +5757,7 @@
                    description="Tired bellows, honest pipes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5596,6 +5799,7 @@
                    description="Clear starts and a living wind.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5637,6 +5841,7 @@
                    description="Dark, broad and slow.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5678,6 +5883,7 @@
                    description="Fire from the back wall.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5718,6 +5924,7 @@
                    description="Somebody should look at this organ.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5760,6 +5967,7 @@
                    description="Small and buzzing, for a table.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5799,6 +6007,7 @@
                    description="Slow arpeggios among the stars.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5844,6 +6053,7 @@
                    description="It plays by itself at midnight.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5885,6 +6095,7 @@
                    description="Soft and without edges.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5926,6 +6137,7 @@
                    description="Only the small pipes.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -5965,6 +6177,7 @@
                    description="A wall that hums.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -6004,6 +6217,7 @@
                    description="Grains of the pipes, an octave below.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0.3"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -9276,6 +9490,7 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="synSection" value="0"/>
     <Param id="hybHorn" value="0.9"/>
     <Param id="hybBell" value="3"/>
     <Param id="hybBrass" value="1"/>
@@ -9379,6 +9594,7 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="synSection" value="0"/>
     <Param id="windDynamics" value="1"/>
     <Param id="windChamber" value="0.65"/>
     <Param id="windEndsThin" value="1"/>
@@ -9590,6 +9806,7 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="synSection" value="0"/>
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.5"/>
     <Param id="fxDistOn" value="1"/>
@@ -10968,6 +11185,7 @@
                    description="Hold one key: a big band swings a twelve-bar blues in it, with a walking bass. Best at 130 to 150 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -10999,6 +11217,7 @@
                    description="Hold one key: a street parade comes around the corner, tuba and all. Best at 90 to 110 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11027,6 +11246,7 @@
                    description="Hold one key: low brass drives, the horns and trumpets carry the theme. Best at 110 to 130 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11053,6 +11273,7 @@
                    description="Hold one key: a military band in white gloves. Best at 110 to 120 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11080,6 +11301,7 @@
                    description="Hold one key: three voices enter one after the other and argue. Best at 80 to 100 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11120,6 +11342,7 @@
                    description="Hold one key: five players turn inside each other like gears. Best at 116 to 136 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11237,6 +11460,7 @@
                    description="Hold one key: four saxes on an old record, smoke in the room, ready for a beat. Best at 76 to 90 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
@@ -11278,6 +11502,7 @@
                    description="Hold one key: the offbeats, the walking bass and the tune. Best at 140 to 164 BPM.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
+    <Param id="filterEnvAmt" value="0"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>

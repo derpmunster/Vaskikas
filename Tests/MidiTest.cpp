@@ -402,6 +402,39 @@ int main()
         check (far[0] == 0.0f && *std::min_element (far.begin() + 1, far.end()) > 0.0f, "More like this: nothing is closer to a preset than itself");
     }
 
+    // Where a preset has Cutoff (its home, dsp::OvertoneFilter) is kept with projects and presets, and one that says nothing of it gets it from its Cutoff
+    {
+        Player p;
+        auto& synth = p.synth;
+        const auto home = [&synth] { return (double) synth.getState().state.getProperty (vaskikas::PresetManager::kCutoffHome, -1.0); };
+        const auto cutoff = [&synth] { return (double) synth.getState().getRawParameterValue (ids::cutoff)->load(); };
+        auto& presets = synth.getPresetManager();
+        const auto load = [&presets] (const char* name) { for (int i = 0; i < presets.getPresets().size(); ++i) if (presets.getPresets().getReference (i).name == name) return presets.loadPreset (i); return false; };
+        load ("Tuba and Saw");
+        const double where = cutoff();
+        check (std::abs (home() - where) < 1.0 && std::abs (where - 3500.0) > 100.0, "a preset is at home where it has Cutoff");
+        p.set (ids::cutoff, 700.0f);
+        juce::MemoryBlock project, older;
+        synth.getStateInformation (project);
+        const auto file = juce::File::createTempFile (".preset");
+        const bool saved = presets.savePresetFile (file, { "Dark Tuba", "User", {}, {}, {} });
+        if (auto xml = juce::AudioProcessor::getXmlFromBinary (project.getData(), (int) project.getSize()))
+        {
+            xml->removeAttribute (vaskikas::PresetManager::kCutoffHome);
+            juce::AudioProcessor::copyXmlToBinary (*xml, older);
+        }
+        load ("Concert Trumpet");
+        const bool elsewhere = std::abs (home() - where) > 1.0;
+        synth.setStateInformation (project.getData(), (int) project.getSize());
+        check (elsewhere && std::abs (home() - where) < 1.0 && std::abs (cutoff() - 700.0) < 1.0, "a project comes back with Cutoff turned, and knows where it was");
+        load ("Concert Trumpet");
+        check (saved && presets.loadPresetFile (file) && std::abs (home() - where) < 1.0 && std::abs (cutoff() - 700.0) < 1.0, "so does a preset that was saved with Cutoff turned");
+        load ("Concert Trumpet");
+        synth.setStateInformation (older.getData(), (int) older.getSize());
+        check (std::abs (home() - cutoff()) < 1.0 && std::abs (cutoff() - 700.0) < 1.0, "a project from before that is at home where it has Cutoff, so that it sounds as it did");
+        file.deleteFile();
+    }
+
     std::printf ("\n%s\n", bad == 0 ? "ALL MIDI CHECKS PASSED" : "SOME MIDI CHECKS FAILED");
     return bad == 0 ? 0 : 1;
 }

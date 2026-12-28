@@ -112,6 +112,7 @@ struct WindParams
     float ends = 0.3f;                   // how long a note rings out
     float endsThin = 0.0f;               // 0 all of it .. 1 without its lows, so that a bass leaves room for the next note
     float chamber = 0.0f;                // how much a large instrument rings, and the floor beside it
+    FilterSetting filter;                // Cutoff, Type and what belongs to them, as the synth has them
     float start = 0.0f, startTime = 0.25f;                                         // who has the start of a note and who the rest (see HybridParams)
     OrganParams organ;                   // the pipe organ's own
 };
@@ -163,7 +164,7 @@ public:
     }
     void setParameters (const WindParams& p) noexcept
     {
-        want = p; OrganParams o = p.organ; o.bright = p.bright; o.stage = p.stage; o.tune = p.tune; o.blow = p.blow;
+        want = p; OrganParams o = p.organ; o.bright = p.bright; o.stage = p.stage; o.tune = p.tune; o.blow = p.blow; o.filter = p.filter;
         if (breathUsed) o.swell *= breath;                                                  // (the foot on the swell pedal)
         o.tremulant = std::min (1.0f, o.tremulant + wheel); organ.setParameters (o);
     }
@@ -189,6 +190,7 @@ public:
         }
         if (line == nullptr) line = freeLine();
         const bool fresh = ! goesOn;
+        if (! line->active) { line->filter.rest(); line->octaves = line->envelope = line->envelopeNow = 0.0f; }
         if (fresh) { line->count = 0; }
         else if (line->count == kKeys) { std::copy (line->keys + 1, line->keys + kKeys, line->keys); --line->count; }
         line->keys[line->count++] = { key, note, velocity }; line->last = key; if (fresh) line->modBend = line->modDb = line->modBright = 0.0f;
@@ -218,6 +220,12 @@ public:
     void modulate (NoteKey key, float semis, float volume, float octaves) noexcept
     {
         if (Line* l = find (key)) { l->modBend = semis; l->modDb = std::abs (volume) < 1.0e-6f ? 0.0f : 20.0f * std::log10 (clampf (1.0f + volume, 0.001f, 2.0f)); l->modBright = 4.0f * octaves; }
+    }
+    /** What the synth voice of a key tells the filter of whoever blows it: octaves of cutoff, and where the filter envelope is. */
+    void filterWith (NoteKey key, float octaves, float envelope) noexcept
+    {
+        organ.filterWith (key, octaves, envelope);
+        for (auto& l : *lines) if (l.active && (l.held && l.count > 0 ? l.keys[l.count - 1].key : l.last) == key) { l.octaves = octaves; l.envelope = envelope; }
     }
     /** The players of this key still sound, held or not. */
     bool isKeyAlive (NoteKey key) const noexcept { if (organ.isKeyAlive (key)) return true; for (const auto& l : *lines) if (l.active && l.last == key) return true; return false; }
@@ -255,7 +263,7 @@ private:
     struct Line
     {
         std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
-        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f, swell = 0.0f, vibrato = 1.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
+        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; OvertoneFilter filter; float octaves = 0.0f, envelope = 0.0f, envelopeNow = 0.0f; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f, swell = 0.0f, vibrato = 1.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
     struct Color { double last = -10.0; bool any = false; int syllable = 0, row = -1; };
@@ -454,6 +462,8 @@ private:
             if (! l.active) continue;
             l.swell += (l.expression.swell - l.swell) * near; l.vibrato += (l.expression.vibrato - l.vibrato) * near;
             l.volume += (volumeDb (l.expression) - l.volume) * near; l.bend += (l.expression.pitchBendSemis - l.bend) * std::min (1.0f, near * 2.0f); l.pressure += (l.expression.pressure - l.pressure) * near;
+            l.envelopeNow += (l.envelope - l.envelopeNow) * std::min (1.0f, near * 2.0f);
+            const bool filtered = l.filter.set (want.filter, { l.octaves, l.envelopeNow, l.velocity, (float) l.note + l.bend + l.modBend }, sr, dt);
             bool alive = false; l.loudest = -100.0f; const float share = hybridShare (want.start, (float) (clock - l.tongued), want.startTime, true);
             for (int i = 0; i < kDesks; ++i)
             {
@@ -475,7 +485,7 @@ private:
                 const float sing = 2.0f * want.vibrato * l.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
-                WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
+                WindColor color = open; color.filter = filtered ? &l.filter : nullptr; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (d.front) color.bright += 1.5f;
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
                 if (d.front && ! fore[d.place]) { fore[d.place] = anyFore = true; std::fill (front[d.place], front[d.place] + block, 0.0f); }

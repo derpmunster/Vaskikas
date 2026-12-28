@@ -73,6 +73,7 @@ struct OrganParams
     float air = 0.4f;                    // the breath in the pipes
     float speech = 0.5f;                 // 0 at once .. 1 slowly
     float bright = 0.5f, stage = 0.5f, tune = 0.0f, blow = 0.0f;
+    FilterSetting filter;                // Cutoff and Type (a key of an organ has no velocity)
 };
 
 class PipeOrgan
@@ -111,6 +112,7 @@ public:
     void noteOff (NoteKey id) noexcept { for (auto& k : keys) if (k.used && k.held && k.id == id) k.held = false; }
     void allNotesOff() noexcept { for (auto& k : keys) k.held = false; }
     template <typename Fn> void forKey (NoteKey id, Fn&& fn) noexcept { for (auto& k : keys) if (k.used && k.held && k.id == id) fn (k.expression); }
+    void filterWith (NoteKey id, float octaves, float envelope) noexcept { for (auto& k : keys) if (k.used && k.id == id) { k.octaves = octaves; k.envelope = envelope; } }
     bool isKeyAlive (NoteKey id) const noexcept { for (auto& k : keys) if (k.used && k.id == id) return true; return false; }
     bool isActive() const noexcept { return tail > 0 || anyone(); }
     int  countPipes() const noexcept { int n = 0; for (auto& p : *pipes) if (p.live) ++n; return n; }
@@ -133,18 +135,18 @@ public:
     }
 
 private:
-    struct Key { bool used = false, held = false; NoteKey id = kInvalidNoteKey; int note = 60; uint64_t age = 0; NoteExpression expression; float volume = 1.0f, bend = 0.0f; std::array<bool, kOrganStops> has {}; };
+    struct Key { bool used = false, held = false; NoteKey id = kInvalidNoteKey; int note = 60; uint64_t age = 0; NoteExpression expression; float volume = 1.0f, bend = 0.0f; std::array<bool, kOrganStops> has {}; OvertoneFilter filter; bool filtered = false; float octaves = 0.0f, envelope = 0.0f, envelopeNow = 0.0f; };
     struct Pipe
     {
         bool live = false, ending = false; int key = -1, stop = 0, place = 0, over = 0, before = 0; float pitch = 60.0f, off = 0.0f, gain = 1.0f, since = 0.0f, wait = 0.0f, eats = 0.1f, phase = 0.0f, lastDp = 0.0f;
-        float first = 0.0f, rest = 0.0f, firstTo = 0.0f, restTo = 0.0f, early = 0.0f, stopNow = 0.0f, riseFirst = 0.02f, riseRest = 0.01f, fallFirst = 0.02f, noisy = 0.0f, chiffFor = 0.03f, vol = 1.0f, bent = 0.0f;
+        float first = 0.0f, rest = 0.0f, firstTo = 0.0f, restTo = 0.0f, early = 0.0f, stopNow = 0.0f, riseFirst = 0.02f, riseRest = 0.01f, fallFirst = 0.02f, noisy = 0.0f, chiffFor = 0.03f, vol = 1.0f, bent = 0.0f; OvertoneFilter kept; bool filtered = false;      // (the filter of its key, for a pipe whose key has been taken away)
         alignas (16) float tone[kOver] {}, amp[kOver] {};
     };
 
     static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 78.233f) * 43758.547f; return v - std::floor (v); }     // 0 .. 1, always the same for a pipe
     static float hash2 (int k) noexcept { return 2.0f * hash (k) - 1.0f; }
     bool anyone() const noexcept { for (auto& p : *pipes) if (p.live) return true; for (auto& k : keys) if (k.used) return true; return false; }
-    void cutKey (int at) noexcept { for (auto& p : *pipes) if (p.live && p.key == at) { p.key = -1; p.ending = true; } }
+    void cutKey (int at) noexcept { for (auto& p : *pipes) if (p.live && p.key == at) { p.key = -1; p.ending = true; p.kept = keys[(size_t) at].filter; p.filtered = keys[(size_t) at].filtered; } }
 
     /** The pipes of one stop for one key. */
     void pull (int at, int s) noexcept
@@ -221,6 +223,8 @@ private:
         {
             auto& k = keys[(size_t) i]; if (! k.used) continue;
             k.volume += (k.expression.volume - k.volume) * near; k.bend += (k.expression.pitchBendSemis - k.bend) * near;
+            k.envelopeNow += (k.envelope - k.envelopeNow) * std::min (1.0f, near * 2.0f);
+            k.filtered = k.filter.set (want.filter, { k.octaves, k.envelopeNow, 1.0f, (float) k.note + k.bend }, sr, dt);
             if (k.held) for (int s = 0; s < kOrganStops; ++s) if (want.stops[(size_t) s] > 0.001f) pull (i, s);          // (a stop that is drawn while the key is down)
         }
         bool used[kPlaces] {}; std::array<bool, kKeysDown> alive {}; float mono[kPlaces][64], breath[kPlaces][2] {};
@@ -255,9 +259,11 @@ private:
                     a *= std::exp (0.115129f * (oct * (bright + 24.0f * strain) - closed * (5.0f + 4.2f * std::max (0.0f, std::log2 (hz * (float) (h + 1) * (1.0f / 160.0f))))));
                 next[h] = level * a;
             }
+            const OvertoneFilter* filter = p.key >= 0 ? (keys[(size_t) p.key].filtered ? &keys[(size_t) p.key].filter : nullptr) : p.filtered ? &p.kept : nullptr; const float lift = filter != nullptr ? filter->lift() : 1.0f;
+            if (filter != nullptr) { alignas (16) float lets[kOver]; filter->gains (hz, count, lets); for (int h = 0; h < count; ++h) next[h] *= lift * lets[h]; }
             if (! used[p.place]) { used[p.place] = true; std::fill (mono[p.place], mono[p.place] + block, 0.0f); }
             draw (p, dp, next, count, mono[p.place]);
-            const float puff = 0.4f * level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * closed);
+            const float puff = 0.4f * level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * closed) * (filter != nullptr ? lift * filter->gain (hz < 700.0f ? 1100.0f : 3600.0f) : 1.0f);
             breath[p.place][hz < 700.0f ? 0 : 1] += puff * puff;
         }
         for (int i = 0; i < kKeysDown; ++i) if (keys[(size_t) i].used && ! alive[(size_t) i] && ! keys[(size_t) i].held)

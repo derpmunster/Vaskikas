@@ -436,16 +436,16 @@ add("Keys & Plucks", "House", "Unique", key("flute"), [
 # ==== Basses ====================================================================================================================
 def bass(who, **k): return both(who) | dict(windPlayers=0, windStage=.05, sawLevel=1, subLevel=.7, detune=3, cutoff=1400, **fenv(1.4, .005, .3, .2, .2), **env(.005, .3, .9, .12), ensMix=0, hybBreath=.6, windEnds=.1) | room(.05, .3, .8) | k
 add("Basses", "House", "Unique", bass("tuba"), [
-("Growling Horn Bass", dict(xyY=.35, hybHorn=.9, hybBell=1 + WHO["trombone"], hybBrass=1, windMute=MUTE["plunger"], modEnvA=.05, modEnvD=.35, **mods(("modenv", "mute", .9)), cutoff=2600), "A bass synth and a tuba, through a trombone with a plunger."),
+("Growling Horn Bass", dict(synSection=0, xyY=.35, hybHorn=.9, hybBell=1 + WHO["trombone"], hybBrass=1, windMute=MUTE["plunger"], modEnvA=.05, modEnvD=.35, **mods(("modenv", "mute", .9)), cutoff=2600), "A bass synth and a tuba, through a trombone with a plunger."),
 ("Tuba and Saw", dict(windEnds=.2, windEndsThin=1, synSection=0, cutoff=1900, windBright=.65, windChamber=.3, fxEOn=1, fxE1F=230, fxE1G=4, fxE1Q=.6, fxE2F=530, fxE2G=-3.5, fxE2Q=1.1, fxDlOn=1, fxDlMix=.3, fxDlTime=3, fxDlFeed=.45, fxDlFilter=4, fxDlCut=400, fxDlRes=0), "The tuba gives the weight, the saw the line. Its echo has no lows."),
-("Bari Bass", dict(windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
+("Bari Bass", dict(synSection=0, windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
 ("Bass Clarinet Sub", dict(windWho=WHO["bassclarinet"], sawLevel=0, subLevel=1, cutoff=500, xyY=.6), "Wood on top, sine below."),
 ("Brass Rubber Bass", dict(windWho=WHO["tuba"], xyY=.72, windOther=OTHER["horn"], toneMorph=.5, windChamber=.6, windBright=1, windDynamics=1, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=1400, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A tuba and a French horn in one bell. Overlap the notes and it bounces between them."),
 ("Brass Edge Bass", dict(windWho=WHO["basstrombone"], hybHorn=1, hybBrass=1, xyY=.3, cutoff=5000), "Play it hard: the horn tears the wave."),
 ])
 add("Basses", "Hip-hop", "Unique", bass("tuba"), [
 ("Parade 808", dict(sawLevel=0, subLevel=1, cutoff=300, hybStart=.8, hybStartTime=.25, hybBreath=0, **env(.005, 1.4, .3, .4)), "A sousaphone hits, a sub stays."),
-("Dirty Bari Bass", dict(windWho=WHO["barisax"], windFrill=FRILL["growl"], windFrills=.5, **dirt(.3, 7, .35)), "Low and rude."),
+("Dirty Bari Bass", dict(synSection=0, windWho=WHO["barisax"], windFrill=FRILL["growl"], windFrills=.5, **dirt(.3, 7, .35)), "Low and rude."),
 ("Round Horn Bass", dict(windWho=WHO["horn"], xyY=.55, cutoff=600, windBright=.36), "Soft shoulders."),
 ("Drone Bass Reeds", dict(windWho=WHO["bassclarinet"], windLungs=0, xyY=.7, windOther=OTHER["saw"], toneMorph=.4, toneLfoRate=.1, toneLfoDepth=.8, cutoff=900, ampRelease=.8), "One long note that keeps moving."),
 ])

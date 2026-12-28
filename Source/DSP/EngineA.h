@@ -21,6 +21,7 @@
 #include "AnalogDrift.h"
 #include "Envelope.h"
 #include "LadderFilter.h"
+#include "ToneFilter.h"
 
 namespace vaskikas::dsp
 {
@@ -34,6 +35,8 @@ struct EngineAParams
     float driftAmount        = 0.5f;    // 0..1 -> +/- 2 cents at the default, +/- 12 at full, and the
                                         //         filter and level of every voice wander with it
     float cutoffHz           = 3500.0f;
+    float cutoffHomeHz       = 0.0f;    // where the preset has Cutoff (0: where it is now); for who blows: see OvertoneFilter
+    int   filterType         = 0;       // FilterType
     float resonance          = 0.1f;    // 0..1 of self-oscillation (UI limits to 0..0.2)
     float keyTrack           = 0.5f;    // 0..1
     float filterEnvOctaves   = 2.0f;    // filter envelope depth
@@ -142,6 +145,8 @@ public:
             saw4.setPhase (rng.nextUnipolar());
             sub .setPhase (rng.nextUnipolar());
             filter.reset();
+            clearTone();
+            typeNow = -1;
             bodyPrimed = gainPrimed = false;
             driftCommon.randomiseStart();
             driftSaw1.randomiseStart();
@@ -174,7 +179,7 @@ public:
     }
 
     void kill() noexcept         { ampEnv.kill(); }
-    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = gainPrimed = false; noise = 0.0f; }
+    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); clearTone(); typeNow = -1; bodyPrimed = gainPrimed = false; noise = 0.0f; }
     float getFilterEnvLevel() const noexcept { return filtEnv.getLevel(); }
     const AdsrEnvelope& getAmpEnv() const noexcept    { return ampEnv; }
     const AdsrEnvelope& getFilterEnv() const noexcept { return filtEnv; }
@@ -265,10 +270,16 @@ public:
         const float noteHz  = midiNoteToHz (m.pitchNote);
         const float wanted  = p.cutoffHz * std::exp2 (octaves);
         const float floorHz = 0.8f * noteHz;
-        const float fc      = std::min (sr * 0.45f, std::sqrt (wanted * wanted + floorHz * floorHz));
-        filter.setBlockTarget (fc, p.resonance, n);
+        // Another Type than the ladder comes in after a few milliseconds of silence, so that it does not click.
+        if (typeNow < 0) { typeNow = p.filterType; typeGain = 1.0f; }
+        else if (typeNow != p.filterType && typeGain <= 0.0f) { typeNow = p.filterType; filter.reset(); clearTone(); bodyPrimed = false; }
+        const float typeStep = (typeNow != p.filterType ? -1.0f : typeGain < 1.0f ? 1.0f : 0.0f) / (0.005f * sr);
+        const bool  ladder = typeNow == (int) FilterType::lowpass24, lowpass = isLowpass (typeNow);
+        const float fc      = lowpass ? std::min (sr * 0.45f, std::sqrt (wanted * wanted + floorHz * floorHz)) : filterStandsAt (typeNow, wanted, noteHz, sr);
+        if (ladder) filter.setBlockTarget (fc, p.resonance, n);
+        else        tone.setBlock (typeNow, fc, p.resonance, sr, n);
         const float darkOctaves = clampf (std::log2 (4000.0f / fc), 0.0f, 5.0f);
-        const float bodyTarget  = dbToGain (1.6f * darkOctaves) * levelWander;
+        const float bodyTarget  = (lowpass ? dbToGain (1.6f * darkOctaves) : filterLift (typeNow, fc, noteHz)) * levelWander;
         if (! bodyPrimed) { body = bodyTarget; bodyPrimed = true; }
         const float bodyStep = (bodyTarget - body) / (float) n;
 
@@ -299,7 +310,8 @@ public:
             float x = saws * sawGain + sub.process() * subGain;
             x *= 0.3f;                              // keep the ladder's tanh in its soft region
             body += bodyStep;
-            const float y = filter.process (x) * 1.6f * env * body;
+            float y = (ladder ? filter.process (x) : tone.process (fastTanh (x), toneState, i)) * 1.6f * env * body;
+            if (typeStep != 0.0f) { typeGain = clampf (typeGain + typeStep, 0.0f, 1.0f); y *= typeGain; }
 
             gainL += stepL; gainR += stepR;
             outL[i] += y * gainL;
@@ -320,6 +332,8 @@ public:
             ampEnv.process();
         }
         filter.reset();
+        clearTone();
+        typeNow = -1;
         bodyPrimed = gainPrimed = false;
         noise = 0.0f;
     }
@@ -340,6 +354,12 @@ private:
     PolyBlepSquare sub;
     AnalogDrift driftCommon, driftSaw1, driftSaw2, driftSub, driftSaw3, driftSaw4;
     LadderFilter filter;
+    // Every other Type: its curve, what the synth remembers of it, which one sounds, and its fade
+    ToneCurve tone;
+    ToneCurve::State toneState[2];
+    int   typeNow = -1;
+    float typeGain = 1.0f;
+    void clearTone() noexcept { tone.reset(); for (auto& s : toneState) s = {}; }
     AdsrEnvelope ampEnv, filtEnv;
     Random rng;
 };

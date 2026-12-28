@@ -12,6 +12,7 @@
 
 #include "DspUtils.h"
 #include "Four.h"
+#include "ToneFilter.h"
 #include "WindPlayer.h"
 #include "WindTones.h"
 
@@ -42,6 +43,7 @@ struct WindColor
     bool  rugged = false;                                                                    // its overtones stand at uneven heights, as recorded ones do, and stand still there when it is loud
     float thin = 0.0f;                                                                       // dB that a note which rings out loses with every octave under kThinUnder
     static constexpr float kThinUnder = 420.0f;
+    const OvertoneFilter* filter = nullptr;                                                  // Cutoff and Type, once they have something to do (nobody: they rest)
     // 100 Hz .. 12.8 kHz, half an octave from one to the next
     static constexpr int kMutePoints = 15;
     static float along (const float* curve, float hz) noexcept
@@ -116,6 +118,15 @@ public:
             const float wide = calm * lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
             next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + kept - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
         }
+        float back = 1.0f;
+        if (color.filter != nullptr)
+        {
+            // What a filter takes, it takes from the loudness: half of that (in dB) is given back. With a weak first overtone, as low brass has it, hardly anything would be left otherwise.
+            alignas (16) float lets[kOver]; color.filter->gains (hz, kOver, lets); float had = 0.0f, has = 0.0f;
+            for (int k = 0; k < count; ++k) { had += next[k] * next[k]; next[k] *= lets[k]; has += next[k] * next[k]; }
+            if (had > 1.0e-20f) back = clampf (std::sqrt (std::sqrt (had / std::max (has, 1.0e-24f))), 0.5f, 4.0f);
+            for (int k = 0; k < count; ++k) next[k] *= back;
+        }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
         alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];
         const float a = 6.2831853f * phase, w = 6.2831853f * (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp);
@@ -166,6 +177,7 @@ public:
             if (loud > 0.0f && ! color.rugged) base += 0.5f * loud * std::max (0.0f, WindColor::along (life.blare, kCentre[j]));
             if (kCentre[j] < hz) base -= std::min (36.0f, 18.0f * std::log2 (hz / kCentre[j]));      // (what was recorded down there was the room)
             ng[j] = whole * std::exp (0.115129f * (base + slope * x + more * (life.noiseStart + (life.noiseTop - life.noiseStart) * (float) j * (1.0f / 7.0f)) + life.noise[j] + bite)) * even[j];
+            if (color.filter != nullptr) ng[j] *= back * color.filter->gain (kCentre[j]);
         }
         const Four A0 = Four::from (fa), G0 = Four::from (fg), A1 = Four::from (fa + 4), G1 = Four::from (fg + 4), K (fk[0]);
         Four z1 = Four::from (s1), z2 = Four::from (s2), y1 = Four::from (s1 + 4), y2 = Four::from (s2 + 4), h0 = Four::from (hissAmp), h1 = Four::from (hissAmp + 4);

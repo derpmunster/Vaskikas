@@ -160,6 +160,7 @@ public:
     static constexpr const char* kVersionString = "0.1.0";
     static constexpr const char* kWebsite = "eetusalin.fi";   // the owner's: a link on the About page (none while this is empty)
     static constexpr const char* kFxOrderProperty = "fxOrder";
+    static constexpr const char* kCutoffHomeProperty = PresetManager::kCutoffHome;
 
 private:
     juce::AudioProcessorValueTreeState apvts;
@@ -178,6 +179,7 @@ private:
     std::atomic<int>  bowDeckRequest { -1 }, bowDeck { 0 }, bowRootPc { 9 }, bowMinor { -1 }, bowPass { -1 };
     std::atomic<float> bowPosition { -1.0f };
     std::atomic<double> hostBpm { 120.0 };
+    std::atomic<float> cutoffHome { 0.0f };                 // where the sound that was loaded has Cutoff (dsp::OvertoneFilter)
     std::atomic<uint32_t> fxOrder { dsp::fx::packOrder (dsp::fx::kFxDefault) };
     bool snapParameters = true;
 

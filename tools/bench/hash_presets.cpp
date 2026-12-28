@@ -9,6 +9,7 @@
 
       g++ -std=c++20 -O2 -I. tools/bench/hash_presets.cpp -o build/hash_presets -lpthread       (from the root of the repository)
       build/hash_presets Presets/Factory.jbank > before.txt
+      build/hash_presets Presets/Factory.jbank phrases > before2.txt        every preset plays eight seconds of its own Forgerun instead
   ==============================================================================
 */
 #include "Tests/PresetLoader.h"
@@ -23,16 +24,19 @@ namespace presets = vaskikas::presets;
 
 struct Heard { uint64_t hash = 0xcbf29ce484222325ull; double levelDb = 0.0; };
 
-static Heard listenTo (const presets::BankPreset& preset)
+static Heard listenTo (const presets::BankPreset& preset, bool phrase)
 {
     constexpr double kSampleRate = 48000.0, kBpm = 120.0;
     constexpr int    kBlock = 256, kChord[] = { 48, 55, 60, 64, 72 };
-    constexpr long   kTotal = (long) (1.8 * kSampleRate), kKeysUp = (long) (1.3 * kSampleRate);
+    const long kTotal = (long) ((phrase ? 8.5 : 1.8) * kSampleRate), kKeysUp = (long) ((phrase ? 8.0 : 1.3) * kSampleRate);
 
     auto e = std::make_unique<VaskikasEngine>();
     e->prepare (kSampleRate);
-    e->setParameters (presets::parametersFrom (preset.text), true);
-    for (int k = 0; k < 5; ++k) e->noteOn ((NoteKey) (k + 1), kChord[k], 0.5f + 0.1f * (float) k);
+    auto p = presets::parametersFrom (preset.text);
+    if (phrase) p.bowshots.on = 1;
+    e->setParameters (p, true);
+    if (phrase) { e->setTransport (kBpm, 0.0, true); e->noteOn (1, 60, 0.78f); }
+    else for (int k = 0; k < 5; ++k) e->noteOn ((NoteKey) (k + 1), kChord[k], 0.5f + 0.1f * (float) k);
 
     Heard heard;
     double sum = 0.0, beat = 0.0;
@@ -59,13 +63,14 @@ static Heard listenTo (const presets::BankPreset& preset)
 
 int main (int argc, char** argv)
 {
-    if (argc < 2) { std::fprintf (stderr, "usage: hash_presets <bank.jbank>\n"); return 2; }
+    if (argc < 2) { std::fprintf (stderr, "usage: hash_presets <bank.jbank> [phrases]\n"); return 2; }
     const auto bank = presets::readBank (argv[1]);
+    const bool phrases = argc > 2;
     std::vector<Heard> heard (bank.size());
     std::atomic<size_t> next { 0 };
     std::vector<std::thread> pool;
     for (unsigned t = 0; t < std::max (1u, std::thread::hardware_concurrency()); ++t)
-        pool.emplace_back ([&] { for (size_t i = next++; i < bank.size(); i = next++) heard[i] = listenTo (bank[i]); });
+        pool.emplace_back ([&] { for (size_t i = next++; i < bank.size(); i = next++) heard[i] = listenTo (bank[i], phrases); });
     for (auto& t : pool) t.join();
     for (size_t i = 0; i < bank.size(); ++i)
         std::printf ("%016llx %7.2f %s\n", (unsigned long long) heard[i].hash, heard[i].levelDb, bank[i].name.c_str());

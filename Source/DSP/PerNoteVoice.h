@@ -313,6 +313,9 @@ public:
     /** What the mod matrix added to this voice in its last render, and how many octaves its cutoff stands from the
         knob (matrix, pressure, slide, envelope, key follow and velocity). For the window. */
     const ModDestValues& getAddedModulation() const noexcept { return added; }
+    /** The same for the filter of its players: what pressure, brightness and the matrix add (the rest is the filter's own, see OvertoneFilter), and the envelope. */
+    float getPlayersOctaves() const noexcept { return addedOctaves - breathOctaves; }
+    float getFilterEnvLevel() const noexcept { return engine.getFilterEnvLevel(); }
     float getCutoffOctaves (const EngineAParams& p) const noexcept
     {
         return addedOctaves + p.keyTrack * ((float) note - 60.0f) * (1.0f / 12.0f)

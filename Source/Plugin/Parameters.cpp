@@ -426,6 +426,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addFloat (windEndsThin, "Note Ends Low Cut", Range (0.0f, 1.0f), 0.0f, percent());
     addFloat (windChamber, "Instrument Ring", Range (0.0f, 1.0f), 0.0f, percent());
 
+    // What kind of filter Cutoff turns (ToneFilter.h)
+    {
+        juce::StringArray kinds;
+        for (auto* n : dsp::kFilterTypeNames) kinds.add (n);
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { filterType, 1 }, "Filter Type", kinds, 0));
+    }
+
     return { p.begin(), p.end() };
 }
 
@@ -439,7 +446,7 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
 
     sawLevel = get (s, ParamIDs::sawLevel);   subLevel = get (s, ParamIDs::subLevel);
     detune   = get (s, ParamIDs::detune);     drift    = get (s, ParamIDs::drift);
-    cutoff   = get (s, ParamIDs::cutoff);     resonance = get (s, ParamIDs::resonance);
+    cutoff   = get (s, ParamIDs::cutoff);     resonance = get (s, ParamIDs::resonance);   filterType = get (s, ParamIDs::filterType);
     keyTrack = get (s, ParamIDs::keyTrack);   filterEnvAmt = get (s, ParamIDs::filterEnvAmt);
     fAttack  = get (s, ParamIDs::fAttack);    fDecay   = get (s, ParamIDs::fDecay);
     fSustain = get (s, ParamIDs::fSustain);   fRelease = get (s, ParamIDs::fRelease);
@@ -557,6 +564,7 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     a.driftAmount      = drift->load();
     a.cutoffHz         = cutoff->load();
     a.resonance        = resonance->load();
+    a.filterType       = juce::jlimit (0, (int) dsp::FilterType::count - 1, juce::roundToInt (filterType->load()));
     a.keyTrack         = keyTrack->load();
     a.filterEnvOctaves = filterEnvAmt->load();
     a.filtAttack       = fAttack->load();

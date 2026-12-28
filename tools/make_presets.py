@@ -39,14 +39,17 @@ def env(a, d, s, r): return dict(ampAttack=a, ampDecay=d, ampSustain=s, ampRelea
 def fenv(amt, a, d, s, r=.6): return dict(filterEnvAmt=amt, fAttack=a, fDecay=d, fSustain=s, fRelease=r)
 
 ROOM, HALL, CHURCH, CLUB, STUDIO = room(.15, .5, 1.7), room(.22, .75, 2.6), room(.3, .92, 4.4, .5), room(.1, .35, 1.0, .5), room(.07, .3, .8)
-# The players alone: no synth, no grains, no ensemble effect.
-ALONE = dict(windOn=1, xyY=1, granMix=0, ensMix=0, saturation=0, ampAttack=.02, ampRelease=.3)
+# The players alone: no synth, no grains, no ensemble effect. (Nor an envelope on the filter: who turns Cutoff down wants a darker player, not one who opens late.)
+ALONE = dict(windOn=1, xyY=1, filterEnvAmt=0, granMix=0, ensMix=0, saturation=0, ampAttack=.02, ampRelease=.3)
 # Players and synth together. The pad stands between them.
 BOTH = dict(windOn=1, xyY=.5, granMix=0, ensMix=.4, saturation=1, windLungs=.3, hybBreath=.7)
 
 BANK = []
 def add(category, genre, character, base, rows):
-    for name, change, about in rows: BANK.append(dict(name=name, category=category, genre=genre, character=character, about=about, values=base | change))
+    for name, change, about in rows:
+        values = base | change
+        if values.get("xyY", 1) < 1 and values.get("filterEnvAmt") == 0 and "filterEnvAmt" not in change: del values["filterEnvAmt"]     # (an organ with the synth beneath it: that one has its envelope)
+        BANK.append(dict(name=name, category=category, genre=genre, character=character, about=about, values=values))
 def solo(who, **k): return ALONE | dict(windWho=WHO[who], windPlayers=0) | k
 
 exec((ROOT / "tools/preset_list.py").read_text())

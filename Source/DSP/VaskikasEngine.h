@@ -130,7 +130,7 @@ public:
         lfos[0].prepare (0x1F01u);
         lfos[1].prepare (0x1F02u);
 
-        for (auto* s : { &sCutoff, &sRes, &sSaw, &sSub, &sDetune, &sDrift, &sFenv, &sOutGain,
+        for (auto* s : { &sCutoff, &sHome, &sRes, &sSaw, &sSub, &sDetune, &sDrift, &sFenv, &sOutGain,
                          &sSynth, &sWinds, &sGranSend, &sMorph, &sOneBreath,
                          &sSection, &sBreath, &sSynthVib })
             s->prepare (controlRate, 0.03f);
@@ -473,6 +473,7 @@ public:
             // ---- Engine A: voices --------------------------------------------------
             EngineAParams a = targets.engineA;
             a.cutoffHz         = std::exp2 (sCutoff.next());   // smoothed in log domain
+            a.cutoffHomeHz     = std::exp2 (sHome.next());
             a.resonance        = sRes.next();
             a.sawLevel         = sSaw.next();
             a.subLevel         = sSub.next();
@@ -526,6 +527,7 @@ public:
                 w.tune = targets.expression.masterTuneSemis;
                 w.start = H.start; w.startTime = H.startTime;
                 currentToneMorph = w.morph;
+                w.filter = { a.filterType, a.cutoffHz, a.cutoffHomeHz, a.resonance, a.keyTrack, a.filterEnvOctaves, a.velocityToCutoff * a.velocitySens };
                 winds.setParameters (w);
                 for (auto& v : voices)                                       // what the matrix does to a note, it does to its players
                     if (v.isActive() && v.isHeld())
@@ -533,6 +535,7 @@ public:
                         const auto& m = v.getAddedModulation();
                         winds.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]);
                     }
+                for (auto& v : voices) if (v.isActive()) winds.filterWith (v.getKey(), v.getPlayersOctaves(), v.getFilterEnvLevel());
                 winds.render (wl, wr, n);
                 if (! clean (wl, wr, n)) { startClean(); continue; }
             }
@@ -754,7 +757,7 @@ private:
         const auto& a = targets.engineA;
         const auto& L = targets.layers;
         const std::pair<LinearSmoother*, float> pairs[] = {
-            { &sCutoff, std::log2 (std::max (20.0f, a.cutoffHz)) }, { &sRes, a.resonance }, { &sSaw, a.sawLevel },
+            { &sCutoff, std::log2 (std::max (20.0f, a.cutoffHz)) }, { &sHome, std::log2 (std::max (20.0f, a.cutoffHomeHz > 0.0f ? a.cutoffHomeHz : a.cutoffHz)) }, { &sRes, a.resonance }, { &sSaw, a.sawLevel },
             { &sSub, a.subLevel }, { &sDetune, a.detuneCents }, { &sDrift, a.driftAmount },
             { &sFenv, a.filterEnvOctaves }, { &sOutGain, dbToGain (targets.master.outputGainDb) },
             { &sMorph, targets.winds.morph }, { &sOneBreath, targets.hybrid.oneBreath },
@@ -821,7 +824,7 @@ private:
     int recoveries = 0;
     bool faultForTest = false;
 
-    LinearSmoother sCutoff, sRes, sSaw, sSub, sDetune, sDrift, sFenv, sOutGain,
+    LinearSmoother sCutoff, sHome, sRes, sSaw, sSub, sDetune, sDrift, sFenv, sOutGain,
                    sSynth, sWinds, sGranSend, sMorph, sOneBreath, sSection, sBreath, sSynthVib;
 };
 
