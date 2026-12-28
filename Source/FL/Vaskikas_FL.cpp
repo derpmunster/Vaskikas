@@ -459,6 +459,7 @@ public:
     /** A key of the keyboard in the window (a velocity of 0 lets it go), and whether one is shown as sounding. */
     void pressKey (int note, float velocity)                                 { if (velocity > 0.0f) proc->pressKey (note, velocity); else proc->releaseKey (note); }
     bool isKeySounding (int note) const                                      { return proc->isKeySounding (note); }
+    int  windowPage (int page)                                               { if (page >= 0) proc->setWindowPage (page); return proc->getWindowPage(); }
 
 private:
     using Lock = std::lock_guard<std::recursive_mutex>;
@@ -647,6 +648,16 @@ extern "C" __attribute__ ((visibility ("default"))) bool VaskikasWindowKey (TFru
     auto* p = static_cast<FLPlugin*> (plugin);
     if (! onlyAsk) p->pressKey (note, velocity);
     return p->isKeySounding (note);
+}
+
+// The page the next window opens on, for the tests: 0 to 3 chooses it, -1 only asks.
+#if JUCE_WINDOWS
+extern "C" __declspec (dllexport) int VaskikasWindowPage (TFruityPlug* plugin, int page)
+#else
+extern "C" __attribute__ ((visibility ("default"))) int VaskikasWindowPage (TFruityPlug* plugin, int page)
+#endif
+{
+    return static_cast<FLPlugin*> (plugin)->windowPage (page);
 }
 
 #if JUCE_WINDOWS
