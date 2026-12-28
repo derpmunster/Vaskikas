@@ -168,7 +168,12 @@ public:
                 proc->getEngine().reset();
                 break;
             }
-            case FPD_SetPlaying:   playing = value != 0; break;                       // Bowshots and the gate follow the song
+            case FPD_SetPlaying:                                                      // Bowshots and the gate follow the song
+            {
+                playing = value != 0;
+                if (value == 0) { Lock l (m); proc->getEngine().stopBowshotsWithSong(); }
+                break;
+            }
             case FPD_SetTimeSig:   if (value != 0 && ((PTimeSigInfo) value)->PPQ > 0) ppq = ((PTimeSigInfo) value)->PPQ; break;
             case FPD_UseVoiceLevels: return index == 0 || index == 1 ? 2 : 0;          // Mod X and Mod Y, used for brightness and pressure
             case FPD_GetParamInfo:

@@ -73,7 +73,7 @@ inline std::vector<BowMidiEvent> bowNotes (const BowSettings& s, int rootPc, int
         {
             const double at = p * len + buf[(size_t) i].at;
             out.push_back ({ at, std::max (1 / 96., std::min (bowHeld (buf[(size_t) i], s.length), end - at)),
-                             std::clamp (root + bowSemis (buf[(size_t) i].deg, scale, buf[(size_t) i].alt), 0, 127), buf[(size_t) i].vel, std::max (0, bowColour (buf[(size_t) i])) });
+                             bowOnPiano (root + bowSemis (buf[(size_t) i].deg, scale, buf[(size_t) i].alt)), buf[(size_t) i].vel, std::max (0, bowColour (buf[(size_t) i])) });
             auto& e = out.back();
             if (s.isPlayed()) e.pan = buf[(size_t) i].touch.seat();
             if (! s.anyLane()) continue;
@@ -138,7 +138,7 @@ inline std::vector<BowMidiEvent> bowPassNotes (const BowSettings& s, int rootPc,
     const int scale = bowScaleFor (s, info.scale, chordMinor), root = bowRootNote (info.role, s.key >= 0 ? s.key : rootPc) + 12 * s.octave;
     const int n = buildBowPass (s, std::max (0L, pass), buf.data(), kBowMost);
     for (int i = 0; i < n; ++i)
-        out.push_back ({ buf[(size_t) i].at, bowHeld (buf[(size_t) i], s.length), std::clamp (root + bowSemis (buf[(size_t) i].deg, scale, buf[(size_t) i].alt), 0, 127), buf[(size_t) i].vel, std::max (0, bowColour (buf[(size_t) i])) });
+        out.push_back ({ buf[(size_t) i].at, bowHeld (buf[(size_t) i], s.length), bowOnPiano (root + bowSemis (buf[(size_t) i].deg, scale, buf[(size_t) i].alt)), buf[(size_t) i].vel, std::max (0, bowColour (buf[(size_t) i])) });
     return out;
 }
 

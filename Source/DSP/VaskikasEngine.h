@@ -166,6 +166,7 @@ public:
     {
         bpm = (float) std::min (999.0, std::max (20.0, bpmIn));          // (a tempo that is no number is 20 here)
         ppq = std::isfinite (ppqAtBlockStart) ? ppqAtBlockStart : 0.0;   // (and a place in the song that is none is its beginning)
+        if (playing && ! isPlaying) bowshots.stopWithSong();
         playing = isPlaying;
     }
     void setModWheel (float value01) noexcept { modWheel = clampf (value01, 0.0f, 1.0f); winds.setModWheel (value01); }
@@ -280,6 +281,8 @@ public:
 
     /** Bowshots Play / Pause / Stop (0 stop, 1 play, 2 pause). Audio thread. */
     void setBowshotsDeck (int deck) noexcept { bowshots.requestDeck (deck); }
+    /** Stop was pressed in the host, also when its song was not running (a song that stops running is noticed without it). */
+    void stopBowshotsWithSong() noexcept { bowshots.stopWithSong(); }
 
     /** Panic: fast-fade every voice and clear all delay / grain buffers. */
     void panic() noexcept

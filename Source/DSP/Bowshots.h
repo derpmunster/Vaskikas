@@ -182,6 +182,8 @@ inline int bowRootNote (int role, int pc)
     const int r = ((pc % 12) + 12) % 12;
     return bowInParts (role) ? 40 + (r - 4 + 12) % 12 : role == kRoleLine ? 52 + (r - 4 + 12) % 12 : 45 + (r - 9 + 12) % 12;
 }
+/** The MIDI note: one that would fall off the piano (A0 to C8) in this key is played an octave nearer. */
+inline int bowOnPiano (int note) noexcept { while (note < 21) note += 12; while (note > 108) note -= 12; return note; }
 // The scale a phrase plays in: as written, or the player's, or as written turned major or minor to fit a held chord.
 // A minor phrase over a major chord becomes Mixolydian and a major one over a minor chord Dorian: the chords keep their place.
 inline int bowScaleFor (const BowSettings& s, int written, int chordMinor /* -1 none, 0 major, 1 minor */)
@@ -391,7 +393,7 @@ public:
 
     void reset() noexcept
     {
-        heldCount = 0; sounding = 0; line = -1; run = Run{}; deckAsk = -1; position = -1.0f; was = false;
+        heldCount = 0; sounding = 0; line = -1; run = Run{}; deckAsk = -1; position = -1.0f; was = false; songStopped = false;
     }
 
     //==============================================================================
@@ -439,6 +441,8 @@ public:
     /** Play / Pause / Stop (any thread hands it to the audio thread through the engine). */
     void requestDeck (int d) noexcept { deckAsk = std::clamp (d, 0, 2); }
     int  getDeck() const noexcept     { return run.deck; }
+    /** The host's Stop was pressed: the phrase stops too, however it was started, and stays stopped until Play or a new key. */
+    void stopWithSong() noexcept { heldCount = 0; deckAsk = -1; run.deck = kDeckStop; run.kept = -1; songStopped = true; }     // (a key that comes after it plays)
 
     /** Forget all keys and end every note (all-notes-off, Bowshots switched off). */
     void stopAll (Events& ev, int& count) noexcept { release (ev, count); heldCount = 0; run.running = false; run.deck = kDeckStop; run.kept = -1; }
@@ -460,6 +464,9 @@ public:
         live.swell = s.swell; live.length = s.length;
         live.automation = s.automation;
         for (int i = 0; i < kBowLanes; ++i) live.lane[i] = s.lane[i];
+
+        // Stop in the host is Stop here: without this a phrase that Play or a held key had started would go on by itself, free of the song.
+        if (songStopped) { release (ev, count); run.running = false; position = -1.0f; songStopped = false; }
 
         if (deckAsk >= 0)
         {
@@ -655,7 +662,7 @@ private:
     {
         if (startCount >= (int) starts.size()) return;
         const BowInfo& info = kBowPhrases[std::clamp ((int) live.phrase, 0, kNumBowPhrases - 1)];
-        const int note = std::clamp (bowRootNote (info.role, run.rootPc) + 12 * live.octave + bowSemis (x.deg, bowScaleFor (live, info.scale, run.minor), x.alt), 12, 120);
+        const int note = bowOnPiano (bowRootNote (info.role, run.rootPc) + 12 * live.octave + bowSemis (x.deg, bowScaleFor (live, info.scale, run.minor), x.alt));
         // (Players read how hard a note is struck: in parts, a key struck plainly, 78 %, plays the phrase as it is written.)
         const float plain = bowInParts (info.role) ? 0.55f + 0.45f * 0.78f : 1.0f;
         const float vel = std::clamp (x.vel * (0.55f + 0.45f * run.keyVelocity) / plain, 0.05f, 1.0f);
@@ -701,7 +708,7 @@ private:
     int startCount = 0;
     std::array<BowNote, kBowMost> pass {};
     Run run;
-    int deckAsk = -1;
+    int deckAsk = -1; bool songStopped = false;
     float position = -1.0f;
     bool was = false;
     uint32_t nextKey = 0;
