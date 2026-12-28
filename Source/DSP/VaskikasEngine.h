@@ -167,8 +167,33 @@ public:
         bpm = (float) std::min (999.0, std::max (20.0, bpmIn));          // (a tempo that is no number is 20 here)
         ppq = std::isfinite (ppqAtBlockStart) ? ppqAtBlockStart : 0.0;   // (and a place in the song that is none is its beginning)
         if (playing && ! isPlaying) bowshots.stopWithSong();
+        if (isPlaying) stopTrying();
         playing = isPlaying;
     }
+    /** Holds up to four keys for a while, for whoever looks through presets in the window. They are the engine's own: a
+        host neither sees nor records them. They end by themselves, on Stop and on Panic, and as soon as a song plays. */
+    void tryKeys (const int* notes, int count, float seconds) noexcept
+    {
+        stopTrying();
+        if (playing || count <= 0 || ! (seconds > 0.0f)) return;
+        if (getNumActiveVoices() == 0) freeBeats = 0.0;
+        tried = std::min (seconds, 60.0f);
+        triedCount = std::min (count, kMostTried);
+        for (int i = 0; i < triedCount; ++i)
+        {
+            if (targets.bowshots.on) bowshots.keyDown (kTryKey - i, notes[i], 0.8f, false);
+            else                     startVoice (kTryKey - i, notes[i], 0.8f, {});
+        }
+    }
+    void stopTrying() noexcept
+    {
+        for (int i = 0; i < triedCount; ++i)                                    // (the phrase may have been switched on or off meanwhile)
+            if (! bowshots.keyUp (kTryKey - i, false)) releaseVoice (kTryKey - i, 0.5f);
+        triedCount = 0;
+        tried = 0.0f;
+    }
+    bool isTrying() const noexcept { return triedCount > 0; }
+
     void setModWheel (float value01) noexcept { modWheel = clampf (value01, 0.0f, 1.0f); winds.setModWheel (value01); }
     /** A breath controller (MIDI CC 2): from its first message on it blows the players, and velocity is how hard the tongue is. */
     void setBreath (float value01) noexcept { winds.setBreath (value01); }
@@ -288,12 +313,14 @@ public:
     /** Bowshots Play / Pause / Stop (0 stop, 1 play, 2 pause). Audio thread. */
     void setBowshotsDeck (int deck) noexcept { bowshots.requestDeck (deck); }
     /** Stop was pressed in the host, also when its song was not running (a song that stops running is noticed without it). */
-    void stopBowshotsWithSong() noexcept { bowshots.stopWithSong(); }
+    void stopBowshotsWithSong() noexcept { stopTrying(); bowshots.stopWithSong(); }
 
     /** Panic: fast-fade every voice and clear all delay / grain buffers. */
     void panic() noexcept
     {
         bowshots.reset();
+        triedCount = 0;
+        tried = 0.0f;
         effects.flush();
         fxExtras.reset();
         for (auto& v : voices) v.kill();
@@ -348,6 +375,8 @@ public:
                 return std::isfinite (sum);
             };
             auto startClean = [&] { recover(); std::fill (l, l + n, 0.0f); std::fill (r, r + n, 0.0f); };
+
+            if (tried > 0.0f && (tried -= dt) <= 0.0f) stopTrying();
 
             // ---- Global modulation -----------------------------------------------
             GlobalModState g;
@@ -779,6 +808,11 @@ private:
     double freeBeats = 0.0;
     EngineParameters targets;
     uint64_t ageCounter = 0;
+
+    static constexpr int     kMostTried = 4;
+    static constexpr NoteKey kTryKey  = -3;             // the keys of tryKeys, downwards from here: no host has such ones
+    int   triedCount = 0;                    // how many of them are held, and for how much longer
+    float tried = 0.0f;
 
     float bpm = 120.0f, modWheel = 0.0f;
     double ppq = 0.0;

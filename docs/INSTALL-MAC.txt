@@ -83,9 +83,9 @@ YOUR PRESETS AND PACKS
 ----------------------
   ~/Documents/Vaskikas/Presets     the presets you save
   ~/Documents/Vaskikas/Packs       expansion packs (*.jbank): drop a pack here, or use
-                                    "Add a pack" on the Presets page
+                                    "Add a pack" in the Browser
 
-The factory presets are inside the plugin. Everything else is on the Presets page.
+The factory presets are inside the plugin. Everything else is in the Browser.
 
 
 REMOVING

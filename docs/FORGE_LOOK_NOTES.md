@@ -62,7 +62,7 @@ sounding. Icons for their own sake. Sentences that explain the obvious. Lamps wi
 | `Widgets.h`, `.cpp` | The controls every page is made of: knobs, values, choices, lamps, words that are buttons, lists, text fields, and `Page`, which places them. |
 | `PluginEditor` | The header, the four pages, About, the computer keyboard, the scaling. |
 | `SynthPage`, `InstrumentPanel`, `EnvelopeEditor` | The Synth page. |
-| `FxPage`, `BowshotsPage`, `PresetsPage` | The other three. |
+| `FxPage`, `BowshotsPage`, `PresetsPage` | The other three. `PresetsPage` is the Browser, which stands first ([BROWSER_NOTES.md](BROWSER_NOTES.md)). |
 
 The window is laid out once, at 1840 x 880, and scaled as a whole (60 to 150 %, 90 % to begin with).
 
@@ -75,7 +75,7 @@ notes and takes pictures of it, menus and tool tips included.
 Xvfb :97 -screen 0 2000x1100x24 &
 python3 tools/bench/build_window.py build/window
 DISPLAY=:97 build/window look Light preset "Concert Horn" on 57 0.8 wait 800 shot synth.png 2
-DISPLAY=:97 build/window click 1355 36 size 1104 wait 300 shot bowshots-60.png 1
+DISPLAY=:97 build/window click 1470 36 size 1104 wait 300 shot bowshots-60.png 1
 ```
 
 Two quick tests that say more than a long look: make the picture a quarter of its size, and take the
