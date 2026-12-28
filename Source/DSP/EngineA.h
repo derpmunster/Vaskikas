@@ -142,7 +142,7 @@ public:
             saw4.setPhase (rng.nextUnipolar());
             sub .setPhase (rng.nextUnipolar());
             filter.reset();
-            bodyPrimed = false;
+            bodyPrimed = gainPrimed = false;
             driftCommon.randomiseStart();
             driftSaw1.randomiseStart();
             driftSaw2.randomiseStart();
@@ -174,7 +174,7 @@ public:
     }
 
     void kill() noexcept         { ampEnv.kill(); }
-    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = false; noise = 0.0f; }
+    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = gainPrimed = false; noise = 0.0f; }
     float getFilterEnvLevel() const noexcept { return filtEnv.getLevel(); }
     const AdsrEnvelope& getAmpEnv() const noexcept    { return ampEnv; }
     const AdsrEnvelope& getFilterEnv() const noexcept { return filtEnv; }
@@ -278,6 +278,8 @@ public:
         const float noiseStep = (noiseTarget - noise) / (float) n;
         const bool  noisy = noiseTarget > 1.0e-5f || noise > 1.0e-5f;
 
+        if (! gainPrimed) { gainL = m.gainL; gainR = m.gainR; gainPrimed = true; }
+        const float stepL = (m.gainL - gainL) / (float) n, stepR = (m.gainR - gainR) / (float) n;
         for (int i = 0; i < n; ++i)
         {
             filtEnv.process();
@@ -299,8 +301,9 @@ public:
             body += bodyStep;
             const float y = filter.process (x) * 1.6f * env * body;
 
-            outL[i] += y * m.gainL;
-            outR[i] += y * m.gainR;
+            gainL += stepL; gainR += stepR;
+            outL[i] += y * gainL;
+            outR[i] += y * gainR;
         }
     }
 
@@ -317,7 +320,7 @@ public:
             ampEnv.process();
         }
         filter.reset();
-        bodyPrimed = false;
+        bodyPrimed = gainPrimed = false;
         noise = 0.0f;
     }
 
@@ -327,7 +330,8 @@ private:
     float cutoffTolerance = 0.0f;
     float debugFreq = 0.0f;
     float body = 1.0f;                       // level lift for dark settings (and the drift's level walk)
-    bool  bodyPrimed = false;
+    bool  bodyPrimed = false, gainPrimed = false;
+    float gainL = 0.0f, gainR = 0.0f;         // (what a player's breath does to the level goes in a line, not in steps)
 
     float noteTime = 0.0f, noise = 0.0f;
     uint32_t noiseSeed = 1u;

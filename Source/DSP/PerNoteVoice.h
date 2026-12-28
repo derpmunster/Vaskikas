@@ -17,6 +17,7 @@
 #pragma once
 
 #include "EngineA.h"
+#include "Hybrid.h"
 #include "Modulation.h"
 
 namespace vaskikas::dsp
@@ -126,7 +127,7 @@ public:
             synthVibPhase = randomSeed.nextUnipolar();
         }
 
-        noteSeconds = 0.0f;
+        noteSeconds = 0.0f; breathGain = 1.0f; breathNow = 0.0f; if (! follows) { breathSemis = 0.0f; }
         randomValue = randomSeed.nextBipolar();
         modEnv.noteOn();
         engine.startNote (velocity);
@@ -171,6 +172,18 @@ public:
     void setTimbre    (float value01) noexcept     { if (std::isfinite (value01))   expression.timbre = clampf (value01, 0.0f, 1.0f); }
     void setPan       (float bipolar) noexcept     { if (std::isfinite (bipolar))   expression.pan = clampf (bipolar, -1.0f, 1.0f); }
     void setVolume    (float gain) noexcept        { if (std::isfinite (gain))      expression.volume = clampf (gain, 0.0f, 4.0f); }
+
+    /** One Breath: the player who has the same key lends this voice their loudness (dB against a middle one) and the moves of their pitch.
+        After the player has stopped, the voice stays where they left it. share: what Start From leaves it. */
+    void breatheWith (const KeyBreath& b, float amount, float start, float startTime) noexcept
+    {
+        follows = amount > 0.0005f; share = hybridShare (start, noteSeconds, startTime, false);
+        if (! b.found) { if (! follows) { breathGain = 1.0f; breathSemis = 0.0f; } return; }
+        breathNow = clampf (1.0f + b.db * (1.0f / 30.0f), 0.0f, 1.3f);
+        if (! follows) { breathGain = 1.0f; breathSemis = breathOctaves = 0.0f; ownVelocity = 1.0f; return; }
+        breathGain = dbToGain (amount * clampf (b.db, -80.0f, 12.0f)); breathSemis = amount * b.semis; ownVelocity = 1.0f - amount;
+        breathOctaves = amount * clampf (0.075f * b.db, -3.0f, 0.7f);
+    }
 
     //==============================================================================
     bool     isActive() const noexcept    { return engine.isActive() || hasPending; }
@@ -228,6 +241,7 @@ public:
         sources[(size_t) ModSource::random]   = randomValue;
         sources[(size_t) ModSource::filterEnv] = engine.getFilterEnvLevel();
         sources[(size_t) ModSource::ampEnv]    = engine.getLevel();
+        sources[(size_t) ModSource::breath]    = breathNow;
 
         ModDestValues mod {};
         for (const auto& slot : mp.matrix)
@@ -249,14 +263,14 @@ public:
         }
 
         VoiceModulation m;
-        m.pitchNote     = (float) note + ep.masterTuneSemis + bend + vibrato + mod[(size_t) ModDest::pitch];
+        m.pitchNote     = (float) note + ep.masterTuneSemis + bend + vibrato + mod[(size_t) ModDest::pitch] + breathSemis;
         m.cutoffOctaves = pressure * ep.pressureToCutoffOct
                         + (timbre - 0.5f) * 2.0f * ep.timbreToCutoffOct
-                        + mod[(size_t) ModDest::cutoff];
+                        + mod[(size_t) ModDest::cutoff] + breathOctaves;
         added = mod;
         addedOctaves = m.cutoffOctaves;
 
-        const float velGain = dbToGain (-24.0f * p.velocitySens * (1.0f - velocity));
+        const float velGain = dbToGain (-24.0f * p.velocitySens * (1.0f - velocity) * ownVelocity) * breathGain * share;
         const float modVol  = clampf (1.0f + mod[(size_t) ModDest::volume], 0.0f, 2.0f);
         float gl, gr;
         equalPowerPan (pan + spreadSide * ep.voiceSpread * 0.35f + mod[(size_t) ModDest::pan], gl, gr);
@@ -306,6 +320,8 @@ private:
     ModDestValues   added {};
     float addedOctaves = 0.0f;
 
+    bool  follows = false;
+    float breathGain = 1.0f, breathNow = 0.0f, breathSemis = 0.0f, breathOctaves = 0.0f, ownVelocity = 1.0f, share = 1.0f;
     float noteSeconds = 0.0f, randomValue = 0.0f, spreadSide = 0.0f;
     float vibratoPhase = 0.0f, vibratoRateJitter = 1.0f;
     float synthVibPhase = 0.0f, synthVibRate = 1.0f, synthVibDepth = 1.0f, synthVibDelay = 0.2f;

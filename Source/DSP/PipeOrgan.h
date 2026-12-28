@@ -115,6 +115,9 @@ public:
     bool isActive() const noexcept { return tail > 0 || anyone(); }
     int  countPipes() const noexcept { int n = 0; for (auto& p : *pipes) if (p.live) ++n; return n; }
     float getPressure() const noexcept { return pressure; }
+    /** What the wind does to every flue pipe: dB and semitones. */
+    float getLoudness() const noexcept { return 20.0f * std::log10 (std::max (0.1f, 1.0f + 1.1f * strainNow)); }
+    float getSway() const noexcept { return 1.3f * strainNow; }
 
     /** Adds n samples. */
     void render (float* outL, float* outR, int n) noexcept
@@ -206,7 +209,7 @@ private:
         tremPhase += dt * want.tremRate; tremPhase -= std::floor (tremPhase); tremNow += (want.tremulant - tremNow) * near * 0.2f;
         const float sn = std::sin (6.2831853f * tremPhase), shaken = 0.11f * tremNow * (sn + 0.18f * std::sin (12.5663706f * tremPhase + 0.7f));
         breeze += (rng.nextBipolar() - breeze) * std::min (1.0f, dt * 9.0f);
-        const float now = clampf (pressure + shaken + 0.012f * want.wind * breeze, 0.5f, 1.3f), strain = now - 1.0f;
+        const float now = clampf (pressure + shaken + 0.012f * want.wind * breeze, 0.5f, 1.3f), strain = now - 1.0f; strainNow = strain;
         // How much of the whole organ is drawn: a full one is louder, but it does not have to break anything.
         float drawn = 0.0f; for (int s = 0; s < kOrganStops; ++s) drawn += want.stops[(size_t) s] * want.stops[(size_t) s] * dbToGain (2.0f * organStops()[s].db);
         const float q = std::pow (std::max (drawn, 0.3f), -0.32f); quiet = quiet < 0.0f ? q : quiet + (q - quiet) * near;
@@ -314,7 +317,7 @@ private:
     static constexpr float kOct[kOver] { 0.0f, 1.0f, 1.585f, 2.0f, 2.322f, 2.585f, 2.807f, 3.0f, 3.17f, 3.322f, 3.459f, 3.585f, 3.7f, 3.807f, 3.907f, 4.0f, 4.087f, 4.17f, 4.248f, 4.322f, 4.392f, 4.459f, 4.524f, 4.585f };
     std::unique_ptr<std::array<Pipe, kPipes>> pipes; std::array<Key, kKeysDown> keys; std::array<StagePlace, kPlaces> places; OrganParams want; Random rng;
     std::array<float, 2 * kPlaces> air1 {}, air2 {}, air3 {}, air4 {}, airNow {};
-    float sr = 48000.0f, dt = 0.001f, duller = 0.3f, pressure = 1.0f, moving = 0.0f, tremPhase = 0.0f, tremNow = 0.0f, breeze = 0.0f, swellNow = -1.0f, quiet = -1.0f, turnC[kOver] {}, turnS[kOver] {};
+    float sr = 48000.0f, dt = 0.001f, duller = 0.3f, pressure = 1.0f, moving = 0.0f, tremPhase = 0.0f, tremNow = 0.0f, strainNow = 0.0f, breeze = 0.0f, swellNow = -1.0f, quiet = -1.0f, turnC[kOver] {}, turnS[kOver] {};
     int block = 32, have = 0, tail = 0, stoodFor = -1; size_t mask = 0, written = 0; uint64_t ages = 0;
     float left[64] {}, right[64] {};
 };

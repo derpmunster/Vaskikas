@@ -32,6 +32,7 @@
 #include <memory>
 #include <vector>
 #include "PerNoteVoice.h"
+#include "Hybrid.h"
 #include "PipeOrgan.h"
 #include "StagePlaces.h"
 #include "WindInstruments.h"
@@ -74,6 +75,7 @@ inline const WindGroup* windGroups() noexcept
 }
 /** One list for the panel: the soloists, then room for more of them, then the groups. */
 inline constexpr int kWindFirstGroup = 40, kWindOrgan = 60, kWindChoices = 96;
+inline constexpr int kMachineFirst = 24;      // where the machine tones begin among the second instruments (WindParams::other)
 inline const char* windChoiceName (int choice) noexcept
 {
     if (choice >= 0 && choice < kWindInstruments) return windInstruments()[choice].name;
@@ -102,6 +104,7 @@ struct WindParams
     float stage = 0.3f;                  // 0 close and dry .. 1 far back in the hall
     float blow = 0.0f, tune = 0.0f;      // dB and semitones that everybody gets (the mod matrix; Master tune)
     float ends = 0.3f;                   // how long a note rings out
+    float start = 0.0f, startTime = 0.25f;                                         // who has the start of a note and who the rest (see HybridParams)
     OrganParams organ;                   // the pipe organ's own
 };
 
@@ -136,7 +139,7 @@ public:
         rng.setSeed (0x7A5Cu);
         size_t ring = 1; while (ring < (size_t) (0.16f * sr) + 64) ring *= 2;
         for (auto& p : places) p.prepare (ring);
-        organ.prepare (sampleRate);
+        organ.prepare (sampleRate); (void) MachineTables::get (0);
         mask = ring - 1; duller = 1.0f - std::exp (-6.2831853f * 4200.0f / sr); wetNow = -1.0f; stoodFor = -1;
         reset();
     }
@@ -213,11 +216,13 @@ public:
     bool isActive() const noexcept { return tail > 0 || anyone() || organ.isActive(); }
     const PipeOrgan& getOrgan() const noexcept { return organ; }
     int  countPlayers() const noexcept { int n = 0; for (const auto& l : *lines) if (l.active) for (const auto& d : l.desks) if (d.live) ++n; return n; }
-    /** How hard the players of this key blow now, in dB against a middle loudness (-100: nobody). */
-    float breathOf (NoteKey key) const noexcept
+    /** What the synth voice of the same key can breathe with: loudness in dB against a middle one, and how far the pitch is from the key by the player's own doing. */
+    KeyBreath breathFor (NoteKey key) const noexcept
     {
-        for (const auto& l : *lines) if (l.active) for (int i = 0; i < l.count; ++i) if (l.keys[i].key == key) return l.loudest;
-        return -100.0f;
+        KeyBreath b;
+        for (const auto& l : *lines) if (l.active && l.held) for (int i = 0; i < l.count; ++i) if (l.keys[i].key == key) { b.found = true; b.db = l.loudest; b.semis = l.sways; return b; }
+        if (organ.isKeyAlive (key)) { b.found = true; b.db = organ.getLoudness(); b.semis = organ.getSway(); }
+        return b;
     }
 
     /** Adds n samples. */
@@ -241,7 +246,7 @@ private:
     struct Line
     {
         std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
-        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
+        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
     struct Color { double last = -10.0; bool any = false; int syllable = 0, row = -1; };
@@ -312,7 +317,7 @@ private:
             const int before = l.players; seat (l, note);
             for (int i = l.players; i < before; ++i) l.desks[(size_t) i].part.end (true);
         }
-        l.note = note; if (! slurs) { l.volume = volumeDb (l.expression); l.bend = l.expression.pitchBendSemis; l.pressure = l.expression.pressure; }
+        l.note = note; if (! slurs) { l.tongued = clock; l.volume = volumeDb (l.expression); l.bend = l.expression.pitchBendSemis; l.pressure = l.expression.pressure; }
         l.tuned = tuning (l, note);
         const int first = l.desks[0].instrument; const bool brass = windInstruments()[first].family == WindFamily::brass;
         // How the note is tongued.
@@ -424,12 +429,13 @@ private:
         const float breathDb = breathUsed ? 34.0f * (breath - 0.75f) : 0.0f, near = 1.0f - std::exp (-dt / 0.012f);
         WindColor open; open.bright = 14.0f * (want.bright - 0.5f); open.air = want.air < 0.5f ? 40.0f * (want.air - 0.5f) : 24.0f * (want.air - 0.5f);
         if (want.other >= 0 && want.other < kWindInstruments && want.morph > 0.0f) { const auto& o = windInstruments()[want.other]; open.other = o.tone; open.otherShift = o.lower; open.morph = clampf (want.morph, 0.0f, 1.0f); }
+        else if (want.other >= kMachineFirst && want.other < kMachineFirst + kMachineTones && want.morph > 0.0f) { open.other = &MachineTables::get (want.other - kMachineFirst); open.morph = clampf (want.morph, 0.0f, 1.0f); }
         const float mutedWant = want.mute == (int) WindMute::plunger || want.mute == (int) WindMute::harmon ? 1.0f - 0.85f * want.muteOpen : 1.0f; muted += (mutedWant - muted) * near;
         for (auto& l : *lines)
         {
             if (! l.active) continue;
             l.volume += (volumeDb (l.expression) - l.volume) * near; l.bend += (l.expression.pitchBendSemis - l.bend) * std::min (1.0f, near * 2.0f); l.pressure += (l.expression.pressure - l.pressure) * near;
-            bool alive = false; l.loudest = -100.0f;
+            bool alive = false; l.loudest = -100.0f; const float share = hybridShare (want.start, (float) (clock - l.tongued), want.startTime, true);
             for (int i = 0; i < kDesks; ++i)
             {
                 auto& d = l.desks[(size_t) i]; if (! d.live) continue;
@@ -452,10 +458,11 @@ private:
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
                 WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
-                const float gain = kGain * dbToGain (d.db + gives);
+                const float gain = kGain * share * dbToGain (d.db + gives);
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
                 d.part.render (mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
+                if (i == 0) l.sways = d.part.getPitch() - ask.bend - (float) l.note;
                 if (d.part.isSilent() && d.out <= 0.0f && d.wait < 0.0f) d.live = false; else alive = true;
             }
             if (! alive && ! l.held) l.active = false;

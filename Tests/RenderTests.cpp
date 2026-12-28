@@ -638,6 +638,36 @@ int main (int argc, char** argv)
         check (e->getWinds().getOrgan().countPipes() == 0, "more keys than there is room for leave no pipe hanging");
     }
 
+    if (section ("10d", "Hybrids: players and synth as one instrument"))
+    {
+        const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); std::vector<float> L, R;
+        const auto dB = [&] (double from, double to) { return 20.0 * std::log10 (rms (L, from, to) + 1e-9); };
+        const auto both = [&] (float y) { auto p = windsOnly (idTrumpet); p.layers.xyY = y; p.ensemble.mix = 0.0f; p.layers.granularMix = 0.0f; p.engineA.sawLevel = 0.0f; p.engineA.subLevel = 1.0f; p.engineA.cutoffHz = 3000.0f; p.engineA.ampRelease = 0.05f; return p; };
+        const auto play = [&] (const EngineParameters& p, int key, double seconds, float velocity = 0.63f) { e->reset(); e->setParameters (p, true); L.clear(); R.clear(); e->noteOn (1, key, velocity); render (*e, seconds, L, R); };
+        const auto fresh = [&] (const EngineParameters& p) { const auto x = std::make_unique<VaskikasEngine>(); x->prepare (kSampleRate); x->setParameters (p, true); L.clear(); R.clear(); x->noteOn (1, 60, 0.7f); render (*x, 1.0, L, R); return L; };
+        auto p = both (1.0f); const auto plain = fresh (p); p.hybrid.oneBreath = 1.0f; p.hybrid.horn = 1.0f; p.hybrid.brass = 1.0f; check (fresh (p) == plain, "with the pad at the players, nothing of the synth is left, sample for sample");
+        p = both (0.0f); play (p, 60, 1.0); const double steady = dB (0.5, 0.9); p.hybrid.oneBreath = 1.0f; play (p, 60, 1.0); const double breathed = dB (0.5, 0.9);
+        check (std::abs (breathed - steady) < 5.0, "One Breath keeps the synth about as loud (" + std::to_string (breathed - steady) + " dB)");
+        e->reset(); e->setBreath (0.3f); L.clear(); R.clear(); e->noteOn (1, 60, 0.63f); render (*e, 1.0, L, R); const double little = dB (0.5, 0.9); e->setBreath (0.75f); check (breathed - little > 10.0, "less breath is less synth, by " + std::to_string (breathed - little) + " dB");
+        p.winds.lanes.fill ((int) WindLane::staccato); play (p, 60, 1.0); check (dB (0.6, 0.9) < steady - 40.0, "a short note of the player is a short note of the synth");
+        p = both (0.5f); p.hybrid.start = 1.0f; p.hybrid.startTime = 0.2f; play (p, 60, 1.2); const auto whole = L; auto only = p; only.layers.xyY = 1.0f; play (only, 60, 1.2); const double begins = dB (0.05, 0.1), later = dB (0.6, 1.0);
+        check (begins - later > 40.0, "Start From: the players have the start only (" + std::to_string (begins - later) + " dB)"); only.layers.xyY = 0.0f; play (only, 60, 1.2); check (dB (0.6, 1.0) - dB (0.0, 0.03) > 12.0, "and the synth has the rest");
+        p.hybrid.start = -1.0f; p.layers.xyY = 0.0f; play (p, 60, 1.2); check (dB (0.05, 0.1) - dB (0.6, 1.0) > 40.0, "and the other way round");
+        double lo = 99.0, hi = -99.0; bool finite = true; std::vector<double> tenth;
+        for (int bell = 1; bell <= kWindInstruments; ++bell)
+        {
+            p = both (0.0f); p.hybrid.horn = 1.0f; p.hybrid.brass = 1.0f; p.hybrid.bell = bell; play (p, 48, 1.0); const double d = dB (0.6, 0.95) - steady; lo = std::min (lo, d); hi = std::max (hi, d); for (float v : L) finite = finite && std::isfinite (v) && std::abs (v) < 1.0f;
+        }
+        check (finite && lo > -5.0 && hi < 5.0, "through every horn the synth stays about as loud (" + std::to_string (lo) + " to " + std::to_string (hi) + " dB)");
+        double worst = 0.0; lo = 99.0; hi = -99.0; play (both (1.0f), 60, 1.0); const double trumpet = dB (0.5, 0.9);
+        for (int t = 0; t < kMachineTones; ++t)
+        {
+            p = both (1.0f); p.winds.other = kMachineFirst + t; p.winds.morph = 1.0f; play (p, 60, 1.0); worst = std::max (worst, std::abs (std::remainder (centsBetween (estimateFrequency (L, 24000, 48000), 261.63), 1200.0)));
+            const double d = dB (0.5, 0.9) - trumpet; lo = std::min (lo, d); hi = std::max (hi, d);
+        }
+        check (lo > -5.0 && hi < 5.0, "the machine tones are as loud as a trumpet, " + std::to_string (lo) + " to " + std::to_string (hi) + " dB");
+    }
+
     //==========================================================================
     if (section ("11", "Trance gate: alternating 1/16 steps"))
     {

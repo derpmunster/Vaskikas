@@ -116,14 +116,16 @@ public:
     bool isSilent() const noexcept { return player.isSilent(); }
     bool isSounding() const noexcept { return player.isSounding(); }
     float getLevel() const noexcept { return player.getLevel(); }
+    /** The pitch it plays right now, with everything the player does to it. */
+    float getPitch() const noexcept { return pitch; }
     /** For the bench: how long before the beat a note has to be asked for, so that it is heard on it; and how much sooner than written it is let go. */
     float leadTime() const noexcept { return windInstruments()[which].habits.lead; }
     float earlyTime() const noexcept { return windInstruments()[which].habits.early; }
     /** Adds one control block. */
-    void render (float* out, float gain, const WindAsked& ask = {}, const WindColor& color = {}) noexcept { drawn.render (player.next (ask), out, gain, color); }
+    void render (float* out, float gain, const WindAsked& ask = {}, const WindColor& color = {}) noexcept { const Blow b = player.next (ask); pitch = b.midi; drawn.render (b, out, gain, color); }
 
 private:
-    WindPlayer player; DrawnWind drawn; int which = -1;
+    WindPlayer player; DrawnWind drawn; int which = -1; float pitch = 60.0f;
 };
 
 } // namespace vaskikas::dsp

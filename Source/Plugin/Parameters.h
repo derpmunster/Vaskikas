@@ -84,6 +84,14 @@ namespace ParamIDs
     inline constexpr auto windStage    = "windStage";
     inline constexpr auto windEnds     = "windEnds";
     inline constexpr auto windEnsemble = "windEnsemble";
+    // Players and synth as one (Hybrid.h)
+    inline constexpr auto hybBreath    = "hybBreath";
+    inline constexpr auto hybHorn      = "hybHorn";
+    inline constexpr auto hybBell      = "hybBell";
+    inline constexpr auto hybBrass     = "hybBrass";
+    inline constexpr auto hybStart     = "hybStart";
+    inline constexpr auto hybStartTime = "hybStartTime";
+    inline constexpr auto granFrom     = "granFrom";
     // Pipe organ (stop n: "orgStop1" ...)
     inline juce::String orgStop (int i) { return "orgStop" + juce::String (i + 1); }
     inline constexpr auto orgSplit     = "orgSplit";
@@ -191,6 +199,7 @@ private:
                        *windOn, *windWho, *windOther, *toneMorph, *toneLfoRate, *toneLfoDepth, *toneEnvSrc, *toneEnvAmt,
                        *windFrill, *windFrills, *windMute, *windMuteOpen, *windVibrato, *windVibDelay, *windDynamics, *windBright, *windAir,
                        *windSlur, *windOverlap, *windLungs, *windHuman, *windTuning, *windPlayers, *windStage, *windEnds, *windEnsemble,
+                       *hybBreath, *hybHorn, *hybBell, *hybBrass, *hybStart, *hybStartTime, *granFrom,
                        *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
                        *synSection, *synBreath, *synVibrato;

@@ -139,6 +139,12 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
         o.split = ivalue ("orgSplit", o.split); o.swell = value ("orgSwell", o.swell); o.tremulant = value ("orgTremulant", o.tremulant); o.tremRate = value ("orgTremRate", o.tremRate); o.wind = value ("orgWind", o.wind);
         o.chiff = value ("orgChiff", o.chiff); o.mistuned = value ("orgMistuned", o.mistuned); o.air = value ("orgAir", o.air); o.speech = value ("orgSpeech", o.speech);
     }
+    L.grainsFrom = std::clamp (ivalue ("granFrom", 0), 0, 2);
+    {
+        auto& h = p.hybrid;
+        h.oneBreath = value ("hybBreath", h.oneBreath); h.horn = value ("hybHorn", h.horn); h.bell = ivalue ("hybBell", 0); h.brass = value ("hybBrass", h.brass);
+        h.start = value ("hybStart", h.start); h.startTime = value ("hybStartTime", h.startTime);
+    }
     L.xyX = value ("xyX", L.xyX);  L.xyY = value ("xyY", L.xyY);
 
     for (int i = 0; i < 2; ++i)

@@ -195,7 +195,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         // (both lists have room: new names take a place that is free, and nothing in a host's automation moves)
         const auto who = listed (dsp::kWindChoices, dsp::kWindChoices, [] (int i) { return dsp::windChoiceName (i); });
         juce::StringArray other { "None" };
-        for (int i = 0; i < dsp::kWindFirstGroup - 1; ++i) other.add (i < dsp::kWindInstruments ? dsp::windInstruments()[i].name : "-");
+        for (int i = 0; i < dsp::kWindFirstGroup - 1; ++i)
+            other.add (i < dsp::kWindInstruments ? dsp::windInstruments()[i].name
+                       : i >= dsp::kMachineFirst && i < dsp::kMachineFirst + dsp::kMachineTones ? dsp::kMachineToneList[i - dsp::kMachineFirst].name : "-");
         p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windOn, 1 },    "Players", false));
         p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windWho, 1 },   "Instrument", who, 0));
         p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { windOther, 1 }, "Second Instrument", other, 0));
@@ -229,6 +231,16 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         addFloat (windStage,    "Stage",           Range (0.0f, 1.0f), 0.3f, named ({ { 0.02f, "Dry" }, { 0.35f, "Close" }, { 0.7f, "In the hall" }, { 1.0f, "Far" } }));
         addFloat (windEnds,     "Note Ends",       Range (0.0f, 1.0f), 0.3f, named ({ { 0.1f, "Cut" }, { 0.45f, "As played" }, { 0.7f, "Soft" }, { 1.0f, "Long" } }));
         p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windEnsemble, 1 }, "Players In Ensemble", false));
+
+        const dsp::HybridParams hybrid;
+        juce::StringArray bells { "As Played" }; for (int i = 0; i < 39; ++i) bells.add (i < dsp::kWindInstruments ? dsp::windInstruments()[i].name : "-");
+        addFloat (hybBreath,    "One Breath",      Range (0.0f, 1.0f),   hybrid.oneBreath, percent());
+        addFloat (hybHorn,      "Synth Through Horn", Range (0.0f, 1.0f), hybrid.horn,     percent());
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { hybBell, 1 }, "Horn", bells, 0));
+        addFloat (hybBrass,     "Horn Edge",       Range (0.0f, 1.0f),   hybrid.brass,     percent());
+        addFloat (hybStart,     "Start From",      Range (-1.0f, 1.0f),  hybrid.start,     named ({ { -0.05f, "Synth starts" }, { 0.05f, "Both" }, { 1.0f, "Players start" } }));
+        addFloat (hybStartTime, "Start Time",      Range (0.02f, 3.0f, 0.0f, 0.4f), hybrid.startTime, seconds());
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { granFrom, 1 }, "Grains From", juce::StringArray { "Everything", "Synth", "Players" }, 0));
 
         const dsp::OrganParams organ;
         for (int i = 0; i < dsp::kOrganStops; ++i)
@@ -444,6 +456,7 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     windHuman = get (s, ParamIDs::windHuman);       windTuning = get (s, ParamIDs::windTuning);
     windPlayers = get (s, ParamIDs::windPlayers);   windStage = get (s, ParamIDs::windStage);
     windEnds = get (s, ParamIDs::windEnds);         windEnsemble = get (s, ParamIDs::windEnsemble);
+    hybBreath = get (s, ParamIDs::hybBreath); hybHorn = get (s, ParamIDs::hybHorn); hybBell = get (s, ParamIDs::hybBell); hybBrass = get (s, ParamIDs::hybBrass); hybStart = get (s, ParamIDs::hybStart); hybStartTime = get (s, ParamIDs::hybStartTime); granFrom = get (s, ParamIDs::granFrom);
     for (int i = 0; i < dsp::kOrganStops; ++i) orgStop[(size_t) i] = get (s, ParamIDs::orgStop (i));
     orgSplit = get (s, ParamIDs::orgSplit);
     orgSwell = get (s, ParamIDs::orgSwell);
@@ -588,6 +601,13 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     w.players    = windPlayers->load();
     w.stage      = windStage->load();
     w.ends       = windEnds->load();
+    out.hybrid.oneBreath = hybBreath->load();
+    out.hybrid.horn      = hybHorn->load();
+    out.hybrid.bell      = choice (hybBell);
+    out.hybrid.brass     = hybBrass->load();
+    out.hybrid.start     = hybStart->load();
+    out.hybrid.startTime = hybStartTime->load();
+    L.grainsFrom         = juce::jlimit (0, 2, choice (granFrom));
     for (size_t i = 0; i < (size_t) dsp::kOrganStops; ++i) w.organ.stops[i] = orgStop[i]->load();
     w.organ.split     = choice (orgSplit);
     w.organ.swell     = orgSwell->load();

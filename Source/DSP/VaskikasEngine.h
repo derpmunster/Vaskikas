@@ -57,6 +57,7 @@ struct LayerParams
     int   toneEnvSource    = 0;       // 0 off, 1 filter envelope, 2 volume envelope, 3 mod envelope: the highest of the notes that sound
     float toneEnvAmount    = 0.5f;    // -1..1
     bool  windsInEnsemble  = false;   // the ensemble takes the players too
+    int   grainsFrom       = 0;       // 0 everything, 1 the synth, 2 the players
 
     // XY pad
     float xyX = 0.5f;   // 0 = ensemble, 1 = granular
@@ -73,6 +74,7 @@ struct EngineParameters
     EnsembleParams   ensemble;
     LayerParams      layers;
     WindParams       winds;
+    HybridParams     hybrid;
     TranceGateParams gate;
     BowSettings      bowshots;
     fx::FxParameters fx;
@@ -115,6 +117,7 @@ public:
         ensemble.prepare (sr);
         winds.prepare (sr);
         granular.prepare (sr, 0x6A0001u);
+        horn.prepare (sr);
         saturation.prepare (sr);
         limiter.prepare (sr);
         effects.prepare (sr);
@@ -126,7 +129,7 @@ public:
         lfos[1].prepare (0x1F02u);
 
         for (auto* s : { &sCutoff, &sRes, &sSaw, &sSub, &sDetune, &sDrift, &sFenv, &sOutGain,
-                         &sSynth, &sWinds, &sGranSend, &sMorph,
+                         &sSynth, &sWinds, &sGranSend, &sMorph, &sOneBreath,
                          &sSection, &sBreath, &sSynthVib })
             s->prepare (controlRate, 0.03f);
 
@@ -139,7 +142,7 @@ public:
         for (auto& v : voices) v.hardReset();
         ensemble.reset();
         winds.reset();
-        granular.reset();
+        granular.reset(); horn.reset();
         saturation.reset();
         limiter.reset();
         fxExtras.reset();
@@ -285,7 +288,7 @@ public:
         for (auto& v : voices) v.kill();
         ensemble.reset();
         winds.reset();
-        granular.reset();
+        granular.reset(); horn.reset();
         gate.reset();
     }
 
@@ -299,7 +302,7 @@ public:
         fxExtras.reset();
         ensemble.reset();
         winds.reset();
-        granular.reset();
+        granular.reset(); horn.reset();
         gate.reset();
         saturation.reset();
         limiter.reset();
@@ -426,12 +429,25 @@ public:
             ExpressionParams expr = targets.expression;
             expr.synthVibratoCents = sSynthVib.next();
 
+            const auto& H = targets.hybrid;
+            const float oneBreath = windsOn ? sOneBreath.next() : 0.0f, startFrom = windsOn ? H.start : 0.0f;
+            for (auto& v : voices)
+                if (v.isActive()) v.breatheWith (windsOn ? winds.breathFor (v.getKey()) : KeyBreath {}, oneBreath, startFrom, H.startTime);
+
             for (auto& v : voices)
                 v.render (a, expr, targets.modulation, g, l, r, n);
 
             for (int i = 0; i < n; ++i) { l[i] *= kVoiceMixGain; r[i] *= kVoiceMixGain; }
             if (faultForTest) { l[0] = r[0] = std::numeric_limits<float>::quiet_NaN(); faultForTest = false; }
             if (! clean (l, r, n)) { startClean(); continue; }     // the voices
+
+            // ---- The synth through a bell -------------------------------------------
+            {
+                const int played = targets.winds.choice, first = played >= kWindFirstGroup && played < kWindFirstGroup + kWindGroups ? windGroups()[played - kWindFirstGroup].row[0].instrument : played < kWindInstruments ? played : (int) idHorn;
+                const int bell = H.bell > 0 ? std::min (H.bell - 1, kWindInstruments - 1) : std::max (0, first), mute = targets.winds.mute;
+                const float open = mute == (int) WindMute::plunger || mute == (int) WindMute::harmon ? 1.0f - 0.85f * clampf (targets.winds.muteOpen + globalMod[(size_t) ModDest::muteOpen], 0.0f, 1.0f) : 1.0f;
+                horn.process (l, r, n, g.synthHeard ? H.horn : 0.0f, H.brass, bell, windMuteCurve (mute, (int) windInstruments()[bell].family), open);
+            }
 
             // ---- The players -------------------------------------------------------
             float wl[kControlBlock] = {}, wr[kControlBlock] = {};
@@ -453,6 +469,7 @@ public:
                 w.muteOpen = clampf (w.muteOpen + globalMod[(size_t) ModDest::muteOpen], 0.0f, 1.0f);
                 w.blow = globalMod[(size_t) ModDest::breath];
                 w.tune = targets.expression.masterTuneSemis;
+                w.start = H.start; w.startTime = H.startTime;
                 currentToneMorph = w.morph;
                 winds.setParameters (w);
                 for (auto& v : voices)                                       // what the matrix does to a note, it does to its players
@@ -467,6 +484,8 @@ public:
             else currentToneMorph = clampf (morph, 0.0f, 1.0f);
 
             for (int i = 0; i < n; ++i) { l[i] *= synthGain; r[i] *= synthGain; wl[i] *= windGain * kWindMixGain; wr[i] *= windGain * kWindMixGain; }
+            float pl[kControlBlock], pr[kControlBlock];                               // (the players by themselves, for the grains)
+            std::copy (wl, wl + n, pl); std::copy (wr, wr + n, pr);
             if (L.windsInEnsemble)
                 for (int i = 0; i < n; ++i) { l[i] += wl[i]; r[i] += wr[i]; wl[i] = wr[i] = 0.0f; }
 
@@ -475,6 +494,8 @@ public:
             ens.mix = clampf (ens.mix * std::min (1.0f, 2.0f * (1.0f - x)) + globalMod[(size_t) ModDest::ensembleMix], 0.0f, 1.0f);
             ensemble.setParameters (ens);
             ensemble.process (l, r, n);
+            float sl[kControlBlock], sr2[kControlBlock];                              // (and the synth)
+            std::copy (l, l + n, sl); std::copy (r, r + n, sr2);
             for (int i = 0; i < n; ++i) { l[i] += wl[i]; r[i] += wr[i]; }
 
             // ---- Granular pad send (always records, plays when > 0) ---------------
@@ -487,7 +508,7 @@ public:
             gp.positionMod     = globalMod[(size_t) ModDest::granularPosition];
             gp.lowpassHz       = 4000.0f;
             granular.setParameters (gp);
-            granular.process (l, r, gl, gr, n, granSend > 1.0e-4f);
+            granular.process (L.grainsFrom == 1 ? sl : L.grainsFrom == 2 ? pl : l, L.grainsFrom == 1 ? sr2 : L.grainsFrom == 2 ? pr : r, gl, gr, n, granSend > 1.0e-4f);
             for (int i = 0; i < n; ++i)
             {
                 l[i] += gl[i] * granSend * kGranularGain;
@@ -623,7 +644,7 @@ private:
             { &sCutoff, std::log2 (std::max (20.0f, a.cutoffHz)) }, { &sRes, a.resonance }, { &sSaw, a.sawLevel },
             { &sSub, a.subLevel }, { &sDetune, a.detuneCents }, { &sDrift, a.driftAmount },
             { &sFenv, a.filterEnvOctaves }, { &sOutGain, dbToGain (targets.master.outputGainDb) },
-            { &sMorph, targets.winds.morph },
+            { &sMorph, targets.winds.morph }, { &sOneBreath, targets.hybrid.oneBreath },
             { &sSection, a.section }, { &sBreath, a.breath }, { &sSynthVib, targets.expression.synthVibratoCents }
         };
 
@@ -656,6 +677,7 @@ private:
     Ensemble ensemble;
     WindBand winds;
     GranularLayer granular;
+    SynthHorn horn;
     std::array<EnvelopeView, 3> envelopeViews;
     ModView modView;
     TapeSaturation saturation;
@@ -680,7 +702,7 @@ private:
     bool faultForTest = false;
 
     LinearSmoother sCutoff, sRes, sSaw, sSub, sDetune, sDrift, sFenv, sOutGain,
-                   sSynth, sWinds, sGranSend, sMorph, sSection, sBreath, sSynthVib;
+                   sSynth, sWinds, sGranSend, sMorph, sOneBreath, sSection, sBreath, sSynthVib;
 };
 
 } // namespace vaskikas::dsp
