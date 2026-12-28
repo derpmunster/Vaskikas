@@ -82,7 +82,7 @@ Source: "{#Package}\FL Studio\Vaskikas\Vaskikas_x64.dll"; DestDir: "{code:FLFold
 #for {i = 0; i <= Slots; i++} FLFile
 Source: "{#Package}\VST3\Vaskikas.vst3\*"; DestDir: "{commoncf64}\VST3\Vaskikas.vst3"; Components: vst3; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Package}\Standalone\Vaskikas.exe"; DestDir: "{app}"; Components: app; Flags: ignoreversion
-#define Guide FileExists(AddBackslash(SourcePath) + "..\" + Package + "\Vaskikas Users Guide.pdf")
+#define Guide FileExists(AddBackslash(SourcePath) + Package + "\Vaskikas Users Guide.pdf")
 #if Guide
 Source: "{#Package}\Vaskikas Users Guide.pdf"; DestDir: "{app}"; Flags: ignoreversion
 #endif
