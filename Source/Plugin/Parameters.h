@@ -84,6 +84,7 @@ namespace ParamIDs
     inline constexpr auto windStage    = "windStage";
     inline constexpr auto windEnds     = "windEnds";
     inline constexpr auto windEnsemble = "windEnsemble";
+    inline constexpr auto windEndsThin = "windEndsThin";
     // Players and synth as one (Hybrid.h)
     inline constexpr auto hybBreath    = "hybBreath";
     inline constexpr auto hybHorn      = "hybHorn";
@@ -204,7 +205,7 @@ private:
     std::atomic<float> *granMix, *grainSize, *granPitch, *granDensity, *granSpread,
                        *windOn, *windWho, *windOther, *toneMorph, *toneLfoRate, *toneLfoDepth, *toneEnvSrc, *toneEnvAmt,
                        *windFrill, *windFrills, *windMute, *windMuteOpen, *windVibrato, *windVibDelay, *windDynamics, *windBright, *windAir,
-                       *windSlur, *windOverlap, *windLungs, *windHuman, *windTuning, *windPlayers, *windStage, *windEnds, *windEnsemble,
+                       *windSlur, *windOverlap, *windLungs, *windHuman, *windTuning, *windPlayers, *windStage, *windEnds, *windEndsThin, *windEnsemble,
                        *hybBreath, *hybHorn, *hybBell, *hybBrass, *hybStart, *hybStartTime, *granFrom,
                        *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,

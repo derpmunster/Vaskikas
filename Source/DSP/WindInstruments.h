@@ -36,6 +36,16 @@ struct WindInstrument
 inline WindInstrument* windInstruments() noexcept
 {
     using namespace windtone; using namespace windfit; using enum WindFamily;
+    // What loud players have over the table, dB from 100 Hz on, half an octave from one figure to the next: from the loudest notes of the University of Iowa's players
+    // against ours (28 Dec 2026). Flugelhorn, baritone, tenor and baritone saxophone after their relatives.
+    //                                       100  141  200  283  400  566  800 1131 1600 2263 3200 4525 6400 9051 12800
+    static constexpr float tubaBlare[]     { -8,  -8,  -6,  -5,  -2,   3,   9,  15,  21,  26,  22,  21,  20,  18,  16 };
+    static constexpr float hornBlare[]     { 10,   6,   0,   2,   0,   0,   0,   1,   6,  12,  17,  17,  18,  10,   0 };
+    static constexpr float trumpetBlare[]  {-20, -18, -15, -14,  -9,  -6,  -2,   0,   4,   3,   6,   8,   7,   5,   2 };
+    static constexpr float fluglerBlare[]  {-10,  -9,  -8,  -7,  -5,  -3,   0,   1,   4,   5,   7,   8,   7,   5,   2 };
+    static constexpr float lowBoneBlare[]  {  2,   0,   2,   2,   0,   0,   0,   0,   0,   0,   4,   9,  17,  17,  15 };
+    static constexpr float altoBlare[]     {  0,   0,   0,  -2,   2,   2,   1,   1,   2,   2,   8,   6,  11,  10,  10 };
+    static constexpr float lowSaxBlare[]   {  0,   0,   0,   0,   2,   1,   1,   3,   6,   7,   9,  11,  11,  10,   8 };
     static WindInstrument all[]
     {
         { "trumpet",      "Trumpet",       &windtone::trumpet,      trumpetLife,      trumpetHabits,      brass,  52, 86, { 6.0f, 0.3f, 5.1f }, 12.0f, false, 0.0f, 4.0f },
@@ -60,6 +70,16 @@ inline WindInstrument* windInstruments() noexcept
         { "piccolo",      "Piccolo",       &windtone::flute,        fluteLife,        fluteHabits,        flutes, 74, 108, { 9.0f, 1.4f, 5.4f }, 9.0f, false, 12.0f, 6.0f },
         { "tenorsax",     "Tenor Sax",     &windtone::altosax,      altosaxLife,      altosaxHabits,      reeds,  44, 76, { 10.0f, 0.8f, 4.8f }, 8.0f, false, -5.0f, 6.0f },
     };
+    [[maybe_unused]] static const bool loud = []
+    {
+        for (auto& w : all)
+        {
+            const auto is = [&w] (const char* id) { return std::strcmp (w.id, id) == 0; };
+            w.life.blare = is ("tuba") ? tubaBlare : is ("horn") ? hornBlare : is ("trumpet") ? trumpetBlare : is ("flugelhorn") ? fluglerBlare : is ("basstrombone") || is ("baritone") ? lowBoneBlare
+                         : is ("altosax") || is ("sopranosax") ? altoBlare : is ("tenorsax") || is ("barisax") ? lowSaxBlare : nullptr;
+        }
+        return true;
+    }();
     return all;
 }
 /** The places in this list are stored in sounds: new ones only ever at the end. */

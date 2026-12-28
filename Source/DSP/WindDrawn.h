@@ -27,6 +27,7 @@ struct WindLife
     float follow = 0.8f;                             // dB: how much brighter the tenth gets when the breath stirs by 1 dB
     float noiseStart = 0.0f, noiseTop = 0.0f;        // dB: more breath at a start, at the bottom and at the top
     float noise[8] {};                               // dB: the breath in eight bands, against the table
+    const float* blare = nullptr;                    // dB at kMutePoints frequencies that are missing from the table when somebody plays as loud as they can (+12 dB)
     float pulse = 0.0f;                              // 0 the breath streams evenly .. 1 it comes in puffs, one each time reed or lips open
 };
 
@@ -37,6 +38,9 @@ struct WindColor
     const float* mute = nullptr; float muted = 0.0f;                                         // dB at kMutePoints frequencies, and how much of that
     float bright = 0.0f;                                                                     // dB that the tenth overtone gets more
     float air = 0.0f;                                                                        // dB that the breath gets more
+    bool  whole = false;                                                                     // a single player whose loud notes open up all the way, with every overtone there is
+    float thin = 0.0f;                                                                       // dB that a note which rings out loses with every octave under kThinUnder
+    static constexpr float kThinUnder = 420.0f;
     // 100 Hz .. 12.8 kHz, half an octave from one to the next
     static constexpr int kMutePoints = 15;
     static float along (const float* curve, float hz) noexcept
@@ -64,7 +68,7 @@ public:
             fa[b] = 1.0f / (1.0f + g * (g + k)); fg[b] = g; fk[b] = k; s1[b] = s2[b] = q1[b] = q2[b] = 0.0f; hissAmp[b] = 0.0f;
             even[b] = std::sqrt (3.0f * 0.5f * sr / (k * kCentre[b] * 0.7854f));              // (what the two filters leave of white noise)
         }
-        phase = 0.0f; lastDp = 0.0f; before = 0;
+        phase = 0.0f; lastDp = 0.0f; before = 0; above = 0.0f; ratio = 0.7f;
     }
     /** Several of them that begin together are not one. */
     void turnTo (float place) noexcept { phase = place - std::floor (place); }
@@ -76,7 +80,9 @@ public:
     /** Adds one control block. gain: of the whole, 1 is a middle loudness at an amplitude of 0.1. */
     void render (const Blow& b, float* out, float gain, const WindColor& color = {}) noexcept
     {
-        const float hz = midiNoteToHz (b.midi), dp = hz / sr;
+        // (Lips and reeds at full strength are never quite the same from one swing to the next.)
+        const float strain = color.whole ? clampf ((b.level - 2.0f) * 0.1f, 0.0f, 1.0f) : 0.0f; if (strain > 0.0f) shiver += (rng.nextBipolar() - shiver) * 0.45f; else shiver = 0.0f;
+        const float hz = midiNoteToHz (b.midi + 0.10f * strain * shiver), dp = hz / sr, loud = color.whole && life.blare != nullptr ? clampf (b.level * (1.0f / 12.0f), 0.0f, 1.25f) : 0.0f;
         const float at = clampf (b.midi - lower - (float) tone->low, 0.0f, (float) (tone->keys - 1)); const int i = std::min ((int) at, tone->keys - 2); const float f = at - (float) i;
         const std::int8_t* b0 = tone->base + i * kRow; const std::int8_t* s0 = tone->slope + i * kRow;
         const windtone::Tone* to = color.morph > 0.0f ? color.other : nullptr; const std::int8_t *b1 = nullptr, *s1Row = nullptr; float f1 = 0.0f;
@@ -87,7 +93,7 @@ public:
             base += color.morph * (((1.0f - f1) * (float) b1[k] + f1 * (float) b1[k + kRow]) * (1.0f / 1.5f) - base); slope += color.morph * (((1.0f - f1) * (float) s1Row[k] + f1 * (float) s1Row[k + kRow]) * 0.25f - slope);
         };
         const float x = clampf (b.level, -40.0f, 20.0f) * 0.1f, late = b.tongue > 0.0f ? 0.0f : life.lateDb * std::exp (-std::max (0.0f, b.since) / life.lateTime);
-        const float whole = 0.1f * gain * dbToGain (b.level);
+        const float whole = 0.1f * gain * dbToGain (b.level + 0.9f * strain * shiver), lively = b.lively * (1.0f + 0.5f * strain);
         for (int g = 0; g < kGroups; ++g) { slowNow[g] = slow[g].next (rng); quickNow[g] = quick[g].next (rng); }
         // Every overtone's level: the table, the loudness, and its own wandering.
         alignas (16) float next[kOver];
@@ -98,11 +104,13 @@ public:
             float base = ((1.0f - f) * (float) b0[k] + f * (float) b0[k + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[k] + f * (float) s0[k + kRow]) * 0.25f;
             mixed (base, slope, k);
             if (color.mute != nullptr) base += color.muted * WindColor::along (color.mute, hz * (float) (k + 1));
+            if (color.thin > 0.0f && hz * (float) (k + 1) < WindColor::kThinUnder) base -= color.thin * std::log2 (WindColor::kThinUnder / (hz * (float) (k + 1)));
             const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
-            const float own = b.lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
+            if (loud > 0.0f) base += loud * WindColor::along (life.blare, hz * (float) (k + 1));
+            const float own = lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
                             + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
             const float kept = kMostWander * std::tanh (own / kMostWander);      // (a player's tone moves, but no part of it ever breaks out)
-            const float wide = b.lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
+            const float wide = lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
             next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + kept - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
         }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
@@ -120,6 +128,28 @@ public:
                 const Four t = co * tc - si * ts; si = si * tc + co * ts; co = t;
             }
         }
+        // Over the last of them: a low note has many more than are in the table, and without them it sounds as if it came through a filter. They go on as the last ones fall, by 10 dB in every 1,000 Hz at least.
+        const float most = std::min (0.44f * sr, 13000.0f); int more32 = color.whole && overtones && count == kOver ? (int) (most / hz) - kOver : 0; float over = 0.0f, fallTo = ratio;
+        if (more32 > 1)
+        {
+            float low = 0.0f, high = 0.0f; for (int k = 16; k < 24; ++k) { low += std::log (next[k] + 1.0e-12f); high += std::log (next[k + 8] + 1.0e-12f); }
+            fallTo = clampf (std::exp ((high - low) * (1.0f / 64.0f)), 0.55f, std::exp (-0.00115f * hz)); over = std::exp (high * 0.125f) * std::pow (fallTo, 4.5f);
+        }
+        if (over > 1.0e-7f || above > 1.0e-7f)
+        {
+            if (more32 < 2) more32 = std::max (2, (int) (most / hz) - kOver);
+            float zc = std::cos (a), zs = std::sin (a), pc = std::cos (33.0f * a), ps = std::sin (33.0f * a), qc = std::cos ((float) more32 * a), qs = std::sin ((float) more32 * a);
+            const float zwc = std::cos (w), zws = std::sin (w), pwc = std::cos (33.0f * w), pws = std::sin (33.0f * w), qwc = std::cos ((float) more32 * w), qws = std::sin ((float) more32 * w);
+            float g = above, r = ratio, rm = std::pow (ratio, (float) more32); const float dg = (over - g) * per, dr = (fallTo - r) * per, drm = (std::pow (fallTo, (float) more32) - rm) * per;
+            for (int n = 0; n < size; ++n)                       // a row that falls evenly, summed at once: z^33 (1 - (r z)^m) / (1 - r z)
+            {
+                const float ur = 1.0f - rm * qc, ui = -rm * qs, dre = 1.0f - r * zc, dim = -r * zs, inv = 1.0f / (dre * dre + dim * dim);
+                const float vr = (ur * dre + ui * dim) * inv, vi = (ui * dre - ur * dim) * inv; out[n] += g * (pc * vi + ps * vr);
+                const float zt = zc * zwc - zs * zws; zs = zs * zwc + zc * zws; zc = zt; const float pt = pc * pwc - ps * pws; ps = ps * pwc + pc * pws; pc = pt; const float qt = qc * qwc - qs * qws; qs = qs * qwc + qc * qws; qc = qt;
+                g += dg; r += dr; rm += drm;
+            }
+        }
+        above = over; ratio = fallTo;
         for (int k = 0; k < kOver; ++k) amp[k] = next[k];
         phase += (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp) * (float) size; phase -= std::floor (phase); lastDp = dp; before = count;
         // The breath: noise in eight bands.
@@ -130,6 +160,7 @@ public:
             float base = ((1.0f - f) * (float) b0[kOver + j] + f * (float) b0[kOver + j + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[kOver + j] + f * (float) s0[kOver + j + kRow]) * 0.25f;
             mixed (base, slope, kOver + j);
             if (color.mute != nullptr) base += color.muted * WindColor::along (color.mute, kCentre[j]);
+            if (loud > 0.0f) base += 0.5f * loud * std::max (0.0f, WindColor::along (life.blare, kCentre[j]));
             if (kCentre[j] < hz) base -= std::min (36.0f, 18.0f * std::log2 (hz / kCentre[j]));      // (what was recorded down there was the room)
             ng[j] = whole * std::exp (0.115129f * (base + slope * x + more * (life.noiseStart + (life.noiseTop - life.noiseStart) * (float) j * (1.0f / 7.0f)) + life.noise[j] + bite)) * even[j];
         }
@@ -164,7 +195,7 @@ private:
     const windtone::Tone* tone = &windtone::clarinet; WindLife life;
     float sr = 48000.0f, lower = 0.0f; int size = 32, before = 0; Random rng; FourRandom hiss;
     Wander slow[kGroups + 1], quick[kGroups + 1]; float slowNow[kGroups + 1] {}, quickNow[kGroups + 1] {};
-    float turnC[kOver], turnS[kOver], phase = 0.0f, lastDp = 0.0f;
+    float turnC[kOver], turnS[kOver], phase = 0.0f, lastDp = 0.0f, above = 0.0f, ratio = 0.7f, shiver = 0.0f;
     alignas (16) float amp[kOver] {}, fa[kBands], fg[kBands], fk[kBands], s1[kBands], s2[kBands], q1[kBands], q2[kBands], even[kBands], hissAmp[kBands];
     Four sum[kMost];
 };

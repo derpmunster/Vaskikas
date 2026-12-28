@@ -188,7 +188,7 @@ private:
         p->riseFirst = slow * few * (stop.family == 3 ? 0.006f + 2.5f * period : 0.005f + 4.5f * period); p->riseRest = (stop.family == 3 ? 1.15f : stop.family == 2 ? 0.9f : 0.4f) * p->riseFirst; p->chiffFor = 0.012f + 7.0f * period;
         p->early = dbToGain (stop.chiff * 2.0f * want.chiff * (0.8f + 0.4f * hash (who + 23))) - 1.0f; p->fallFirst = 0.006f + 3.0f * period;
         p->noisy = stop.family == 3 ? 0.35f : stop.family == 2 ? 1.2f : 1.0f;
-        p->wait = 0.004f + 0.010f * hash (who + 29) + std::min (0.012f, 0.6f * period); p->phase = rng.nextUnipolar();
+        p->wait = 0.004f + (want.chiff > 0.6f ? 0.022f : 0.010f) * hash (who + 29) + std::min (0.012f, 0.6f * period); p->phase = rng.nextUnipolar();
         // Its place: the pipes of a rank stand to the left and to the right in turns, the big ones outside.
         const float outside = clampf ((84.0f - pitch) / 60.0f, 0.1f, 1.0f), side = ((int) std::lround (pitch) & 1) ? 1.0f : -1.0f;
         p->place = std::clamp ((int) std::lround (3.0f * side * outside + 0.8f * hash2 (s * 37 + 2)) + kPlaces / 2, 0, kPlaces - 1);
@@ -225,6 +225,8 @@ private:
         }
         bool used[kPlaces] {}; std::array<bool, kKeysDown> alive {}; float mono[kPlaces][64], breath[kPlaces][2] {};
         const float airy = want.air * want.air * 0.075f;
+        // (With clear starts asked for, the start of a pipe gets past closed shutters: without it, soft voices that play together grow out of nothing, as a synth with a slow filter does.)
+        const float past = clampf ((want.chiff - 0.6f) * 6.0f, 0.0f, 1.0f);
         for (auto& p : *pipes)
         {
             if (! p.live) continue;
@@ -245,16 +247,17 @@ private:
             const float hz = midiNoteToHz (p.pitch + p.bent + want.tune + 0.01f * cents), dp = hz / sr;
             const float level = 0.24f * quiet * blow * p.gain * p.stopNow * p.vol * std::max (0.0f, 1.0f + (reed ? 1.6f : 1.1f) * strain), over = 1.0f + p.early * std::exp (-p.since / p.chiffFor);
             alignas (16) float next[kOver] {}; const int count = std::min (p.over, (int) (0.46f / dp));
+            const float closed = p.ending || past <= 0.0f ? shut : shut * (1.0f - 0.75f * past * std::exp (-p.since / (1.6f * p.chiffFor)));
             for (int h = 0; h < count; ++h)
             {
                 const float oct = kOct[h]; float a = p.tone[h] * (h == 0 ? p.first : p.rest * over);
-                if (shut > 0.001f || std::abs (bright) > 0.01f || std::abs (strain) > 0.001f)
-                    a *= std::exp (0.115129f * (oct * (bright + 24.0f * strain) - shut * (5.0f + 4.2f * std::max (0.0f, std::log2 (hz * (float) (h + 1) * (1.0f / 160.0f))))));
+                if (closed > 0.001f || std::abs (bright) > 0.01f || std::abs (strain) > 0.001f)
+                    a *= std::exp (0.115129f * (oct * (bright + 24.0f * strain) - closed * (5.0f + 4.2f * std::max (0.0f, std::log2 (hz * (float) (h + 1) * (1.0f / 160.0f))))));
                 next[h] = level * a;
             }
             if (! used[p.place]) { used[p.place] = true; std::fill (mono[p.place], mono[p.place] + block, 0.0f); }
             draw (p, dp, next, count, mono[p.place]);
-            const float puff = 0.4f * level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * shut);
+            const float puff = 0.4f * level * p.noisy * (airy * p.first + (p.ending ? 0.0f : 0.35f * want.chiff * std::exp (-p.since / (0.7f * p.chiffFor)))) * (1.0f - 0.9f * closed);
             breath[p.place][hz < 700.0f ? 0 : 1] += puff * puff;
         }
         for (int i = 0; i < kKeysDown; ++i) if (keys[(size_t) i].used && ! alive[(size_t) i] && ! keys[(size_t) i].held)

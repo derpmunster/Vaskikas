@@ -65,7 +65,7 @@ def phrases():
 TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
 # (their phrases go up to the loudest a player can: room for that, dB)
-ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Horn Choir": -2, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -2}
+ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Reed Rubber Bass": -1, "Horn Choir": 1}
 
 def write(trims):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- Vaskikas factory presets. Freeware - free to use, free to share. Written by tools/make_presets.py. -->', '<VaskikasBank name="Factory" version="1">']
