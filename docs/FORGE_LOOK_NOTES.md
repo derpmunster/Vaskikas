@@ -81,7 +81,10 @@ colour out of it. The preset, the instrument and the main knobs must still be th
 
 ## What was checked
 
-@CHECKED@
+- 28 Dec 2026: pictures of the four pages in all three looks, of the players' other tabs, the keyboard, the header of the standalone app, the menu, and the window at half
+  size. MIDI test and FL host test pass with the window in it. `contrast.py` finds nothing in Dark or Light.
+- Drawing with a note held, in a bench built with -O1 on a busy cloud computer: Scene 8 % of a core (the fire), Dark 0.5 %.
+- Not tried yet: Windows, Mac, and a window that is moved between screens of different sharpness.
 
 ## The one set of colours that is not the panel's own
 
