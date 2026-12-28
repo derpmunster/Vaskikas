@@ -117,7 +117,10 @@ inline Stats measure (const BankPreset& bp)
     engine->prepare (kStatsRate);
     engine->setParameters (p, true);
     double beat = 0.0;
-    return measureChord (*engine, 0, 1, beat);
+    // (a soloist is measured where the instrument is at home)
+    const auto& w = p.winds; const bool alone = w.on && w.choice >= 0 && w.choice < kWindInstruments;
+    const int octave = alone ? 12 * (int) std::lround ((0.5 * (windInstruments()[w.choice].low + windInstruments()[w.choice].high) - 54.0) / 12.0) : 0;
+    return measureChord (*engine, octave, 1, beat);
 }
 
 } // namespace vaskikas::presets

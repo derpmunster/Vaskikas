@@ -160,7 +160,7 @@ int main()
 
         // a sound with players and a reverb: there such values stayed
         int at = -1;
-        for (int i = 0; i < manager.getPresets().size(); ++i) if (manager.getPresets().getReference (i).name == "Afterglow Vox Pad") at = i;
+        for (int i = 0; i < manager.getPresets().size(); ++i) if (manager.getPresets().getReference (i).name == "Titan Pad") at = i;
         const bool found = at >= 0 && manager.loadPreset (at);
         p.play (0.3);
         juce::MemoryBlock good, damaged;
