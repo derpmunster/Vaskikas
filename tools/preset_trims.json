@@ -36,7 +36,7 @@
 "Plunger Trombone": 0.74,
 "Dub Trombone": 1.34,
 "Falling Trombone": 1.38,
-"Bass Trombone": 1.34,
+"Bass Trombone": -0.66,
 "Menacing Bass Trombone": -2.96,
 "Bass Trombone Muted": 1.21,
 "Baritone Horn": 0.48,
@@ -338,5 +338,17 @@
 "Alto Flute Sine": -2.79,
 "Toy Reed Organ": 1.6,
 "Soft Brass Keys": 6.0,
-"Rolling Reed Bass": 0.91
+"Rolling Reed Bass": 0.91,
+"Swing Forge": -7.74,
+"Parade Forge": -7.4,
+"Score Forge": -3.59,
+"March Forge": -5.4,
+"Fugue Forge": -3.22,
+"Clockwork Forge": 1.83,
+"House Forge": -4.24,
+"Trance Forge": -0.64,
+"Dusty Forge": 1.22,
+"Ska Forge": -6.46,
+"Dawn Forge": -0.91,
+"Doom Forge": -5.74
 }

@@ -111,7 +111,7 @@ inline Stats measureChord (VaskikasEngine& e, int octave, NoteKey key, double& b
 
 inline Stats measure (const BankPreset& bp)
 {
-    auto p = parametersFrom (bp.text);
+    auto p = parametersFrom (bp.text); p.bowshots.on = 0;      // (a Forge is leveled by its sound, as every other is)
     p.bowshots.on = 0;
     auto engine = std::make_unique<VaskikasEngine>();
     engine->prepare (kStatsRate);

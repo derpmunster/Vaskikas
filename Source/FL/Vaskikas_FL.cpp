@@ -165,6 +165,7 @@ public:
             case FPD_Flush:
             {
                 Lock l (m);
+                proc->getEngine().stopBowshotsWithSong();      // (reset silences the voices only: a phrase would come back with its next note)
                 proc->getEngine().reset();
                 break;
             }

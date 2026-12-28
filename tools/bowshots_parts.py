@@ -26,6 +26,7 @@ it begins under its level, rises and gives way again. phrase() takes what a phra
   double   the same music, heard as it was, on a grid of twice the tempo with every note twice as long
   loud     the way from soft to loud, by hand: [(beat, loudness 0..1)], 0 as soft as is still a tone, straight lines between. It takes the place of the shapes above:
            a note is as loud as the loudest place it passes, and begins and ends where the line is (organ=True: the swell pedal)
+  balance  louder or softer by color, whatever else shapes the loudness: so that the tune is heard over the rest
   seats    where each part sits, -100..100, in the order they are written
 
 Loudness is what the reader of the notes goes by: .78 is a plain key. The bar and the phrase give it a shape: the first
@@ -104,7 +105,7 @@ def twice(rows):
 GROOVE = (.05, -.07, .0, -.09, .03, -.07, .01, -.05)
 
 
-def played(name, role, bpm, bars, rows, struck=(), groove=GROOVE, soft=None, build=0, breath=None, apart=None, seats=(), life=1.0, level=0, lengths=0, ramps=(), slides=True, loud=(), organ=False):
+def played(name, role, bpm, bars, rows, struck=(), groove=GROOVE, soft=None, build=0, breath=None, apart=None, seats=(), life=1.0, level=0, lengths=0, ramps=(), slides=True, loud=(), organ=False, balance={}):
     """[(tick, length, note, loudness, color, (late, tail, arm, pan))] of all parts (see the top)."""
     rng, beat = random.Random(name), 60 / bpm
     more = random.Random(name + " lengths")
@@ -196,6 +197,7 @@ def played(name, role, bpm, bars, rows, struck=(), groove=GROOVE, soft=None, bui
             for c, since, until, low, high in ramps:
                 if c == color & 31 and since * TPB - .5 <= t < until * TPB - .5:
                     v = low + (high - low) * (t / TPB - since) / max(.25, until - since - .25) + .3 * loud[t]
+            v += balance.get(color & 31, 0)
             if lengths and "~" not in how and length > 3:
                 tail -= lengths * more.random() * length / TPB
             step = lambda q: max(-127, min(127, round(200 * q)))
@@ -451,3 +453,170 @@ players("Rubber Reed", "House", "Groovy", "Reed Rubber Bass", 124, "a", "minor",
     lead("a2/.75~ a2/.25 e3/.5~ g3/.5 r/.5 a2/.5~ c3/.5 d3/.5 | a2/.75~ a2/.25 g3/.5~ e3/.5 r/.5 d3/.5~ c3/.5 g2/.5 | f2/.75~ f2/.25 c3/.5~ e3/.5 r/.5 f2/.5~ a2/.5 c3/.5 | g2/.75~ g2/.25 d3/.5~ f3/.5 r/.5 g2/.5~ b2/.5 d3/.5", 1, .8), struck=(1,), life=.8, loud=[(0, 0.7), (2, 0.85), (4, 0.55), (8, 0.8), (12, 0.6), (16, 1)])
 players("Hold the Chord", "Trance", "Transcendent", "Anthem Horn Pad", 136, "a", "minor", "i VI III VII x2",
     part("[c4 e4 a4]/4~ | [c4 f4 a4]/4~ | [c4 e4 g4]/4~ | [b3 d4 g4]/4 | [e4 a4 c5]/4~ | [f4 a4 c5]/4~ | [e4 g4 c5]/4~ | [d4 g4 b4]/4", 1, .72), part("a2/4~ | f2/4~ | c3/4~ | g2/4 | a2/4~ | f2/4~ | c3/4~ | g2/4", 16, .76), life=.6, auto=[("Cutoff", "Rise", "Whole phrase", .35)], loud=[(0, 0.2), (12, 0.55), (16, 0.35), (20, 0.6), (28, 1), (32, 1)])
+
+
+# ==============================================================================================
+# For many sounds each (28 Dec 2026). The first name is the sound it was written on; every one of them opens with it on the page, switched off.
+# ==============================================================================================
+def shared(name, genre, mood, sounds, *rest, **kw):
+    names = [s.strip() for s in sounds.split(";")]
+    players(name, genre, mood, names[0], *rest, **kw)
+    PHRASES[-1]["also"] = names[1:]
+
+
+shared("Letter Home", "Classical", "Beautiful", "Concert Trumpet; Offstage Trumpet; Bucket Trumpet; Cup Mute Trumpet; Straight Mute Trumpet; Warm Flugelhorn; Bright Flugelhorn; Flugelhorn Scoops; Flugelhorn at the Window; Concert Oboe; Shepherd's Oboe; Dry Oboe; English Horn; Desert Horn; Close English Horn; Concert Clarinet; Whispering Clarinet; Bedroom Clarinet; Gliding Clarinet; Soprano Sax; Soprano Sax Far Off; Classical Alto Sax",
+    76, "c", "major", "I V vi IV I ii V I",
+    lead("g4/1~ c5/1.5~ d5/.5~ e5/1 | d5/1.5~ b4/.5~ g4/2' | a4/1~ c5/1~ e5/1.5~ d5/.5~ | c5/1~ a4/3' | g4/1~ c5/1~ e5/1~ g5/1 | f5/1.5~ e5/.5~ d5/2' | b4/1~ d5/1~ f5/1~ e5/.5~ d5/.5~ | c5/4'", 1, .64),
+        breath=.18, loud=[(0, .2), (4, .45), (8, .3), (12, .55), (16, .45), (19.5, 1), (21, .9), (24, .5), (26.5, .7), (28, .4), (32, .13)])
+shared("Corner Store", "Jazz", "Groovy", "Jazz Trumpet; Growling Trumpet; Pop Trumpet; Lead Trumpet; Dancing Clarinet; Wedding Clarinet; Jazz Flute; Alto Sax; Eighties Sax Solo; House Sax; Screaming Alto Sax; Searching Soprano Sax",
+    118, "f", "mixolydian", "I7 IV7 I7 V7 I7 IV7 ii7-V7 I",
+    lead("r/.5 c5/.5. a4/.5. c5/.5. d5/1> c5/.5. a4/.5. | ab4/.5~ bb4/.5. d5/.5. f5/1.> r/.5 d5/.5. bb4/.5. | r/.5 c5/.5. a4/.5. c5/.5. eb5/1> d5/.5. c5/.5. | bb4/.5. g4/.5. e4/.5. g4/.5. f4/1>' r/1 |"
+         "f5/1.5>~ eb5/.5 c5/.5. a4/.5. r/1 | d5/.5. f5/.5. ab5/1> f5/.5. d5/.5. bb4/1 | g4/.5. bb4/.5. d5/.5. f5/.5. e5/.5. c5/.5. bb4/.5. g4/.5. | a4/.5. c5/.5. f5/1.5>' r/1.5", 1, .78), swing=58, life=1.3,
+        loud=[(0, .55), (5, .8), (8, .5), (12, .7), (14, .4), (16, .95), (21, 1), (24, .5), (30, .95), (32, .8)])
+shared("River Bend", "Cinematic", "Melancholic", "Concert Trombone; Trombone in a Cup; Jazz Trombone; Plunger Trombone; Blazing Trombone; Falling Trombone; Concert Horn; Dream Horn; Stopped Horn; Muted Horn; Trembling Horn; Baritone Horn; Sad Baritone; Tuba Lullaby; Concert Bassoon; Dry Bassoon; Alto Flute; Alto Flute Close; Low Flute; Tenor Sax; Late Tenor Sax; Mellow Bari",
+    68, "d", "minor", "i VII VI V i iv V i",
+    lead("a3/1.5~ d4/.5~ f4/2~ | e4/1~ d4/.5~ c4/.5~ g3/2' | bb3/1.5~ c4/.5~ d4/1~ f4/1 | e4/1.5~ d4/.5~ c#4/2' | d4/1~ a3/1~ f3/1~ a3/1 | bb3/1.5~ a3/.5~ g3/2' | a3/1~ c#4/1~ e4/1~ g4/.5~ e4/.5~ | d4/4'", 1, .62),
+        breath=.2, loud=[(0, .2), (3, .55), (8, .3), (11, .8), (14, .45), (16, .35), (20, .25), (27, 1), (28.5, .6), (32, .13)])
+shared("Loading Dock", "Soul", "Groovy", "Bass Trombone; Menacing Bass Trombone; Bass Trombone Muted; Concert Tuba; Tuba Bass; Grumbling Tuba; Bass Clarinet; Barking Bass Clarinet; Dark Bassoon; Baritone Sax; Growling Bari; Bari Bass Line; Bari Wall; Tuba Quartet; Low Clarinets; Bassoon Band; Hard Tenor Sax",
+    104, "e", "minor", "i i VI-VII i",
+    lead("e2/.5.> r/.25 e2/.25. g2/.5. a2/.5. bb2/.25~ b2/.25. r/.5 d3/.5. b2/.5. | a2/.5. g2/.5. e2/1> r/.5 d2/.5. e2/.5. g2/.5. | c3/.75> c3/.25 b2/.5. g2/.5. d3/.75> d3/.25 c3/.5. a2/.5. | b2/.5. g2/.5. f#2/.5. d2/.5. e2/1.5>' r/.5", 1, .82),
+        struck=(1,), life=1.2, loud=[(0, .7), (6, .9), (8, .6), (12, .95), (16, 1)])
+shared("Paper Boats", "Classical", "Groovy", "Bird Flute; Whistling Piccolo; Concert Piccolo; Fluttering Flute; Close Flute; Lo-fi Flute; Flute to Horn; Flute Pluck; Oboe and Its Double",
+    112, "g", "major", "I ii-V I V-I",
+    lead("d5/.5. g5/.25 a5/.25 b5/.5. g5/.5. d5/.5. b4/.5. d5/1. | e5/.5. a5/.25 b5/.25 c6/.5. a5/.5. f#5/.5. d5/.5. e5/.5. f#5/.5. | g5/.25 f#5/.25 g5/.25 a5/.25 b5/.5. d6/.5. c6/.25 b5/.25 a5/.25 g5/.25 e5/1. | f#5/.5. a5/.5. d5/.5. f#5/.5. g5/1.> r/1", 1, .7),
+        struck=(1,), slides=False, loud=[(0, .4), (6, .65), (8, .5), (10, .9), (12, .6), (16, .8)])
+shared("Last Train", "Jazz", "Melancholic", "Slowed Sax; Tenor Machine; Sax to Voice; Clarinet to Saw; Plunger Synth",
+    84, "c", "minor", "i7 iv7 i7 i7 VImaj7 iv7 VI-V7 i",
+    lead("r/.5 g4/.5~ bb4/.5~ c5/.5 eb5/1.5~ d5/.25~ c5/.25 | bb4/.5~ c5/.5~ ab4/1~ f4/1.5' r/.5 | r/.5 g4/.5~ bb4/.5~ c5/.5 f5/1~ eb5/.5~ c5/.5 | bb4/.25~ c5/.25~ bb4/.5~ g4/2.5' r/.5 |"
+         "c5/.5~ eb5/.5~ g5/2~ f5/.5~ eb5/.5 | f5/.5~ eb5/.5~ c5/1~ ab4/1.5' r/.5 | ab4/.5~ c5/.5~ eb5/1~ d5/.5~ b4/.5~ g4/1 | c4/.5~ g4/.5~ c5/2.5' r/.5", 1, .62),
+        breath=.14, life=1.3, loud=[(0, .25), (3, .6), (6, .35), (10, .65), (14, .3), (18, 1), (20, .85), (24, .45), (26, .6), (28, .3), (32, .13)])
+shared("Banner Day", "Classical", "Transcendent", "Bright Trumpet Section; Muted Trumpet Section; Fluttering Trumpets; Trumpets Far Away; Trumpets in Cups; Harmon Trio; Double Tongued Trumpets; Choir of Trumpets; Electric Trumpet; Trumpet Start, Glass Body; Trumpet Laser; Flute Choir; Flutes in Glass; Oboe Band",
+    112, "bb", "major", "I ii-V vi V-I",
+    lead("f5/.5> f5/.25 f5/.25 bb5/1 a5/.5 g5/.5 f5/1 | g5/.5 eb5/.5 c5/1 f5/2>' | d5/.5> d5/.25 d5/.25 g5/1 f5/.5 eb5/.5 d5/1 | c5/.5 d5/.5 eb5/.5 f5/.5 d5/2>'", 1, .8),
+    part("d5/.5> d5/.25 d5/.25 f5/1 f5/.5 eb5/.5 d5/1 | eb5/.5 c5/.5 g4/1 c5/2>' | bb4/.5> bb4/.25 bb4/.25 d5/1 d5/.5 c5/.5 bb4/1 | a4/.5 bb4/.5 c5/.5 c5/.5 bb4/2>'", 16, .74),
+    part("bb4/.5> bb4/.25 bb4/.25 d5/1 c5/.5 bb4/.5 bb4/1 | c5/.5 g4/.5 eb4/1 a4/2>' | g4/.5> g4/.25 g4/.25 bb4/1 bb4/.5 g4/.5 g4/1 | f4/.5 f4/.5 a4/.5 a4/.5 f4/2>'", 2, .72),
+        struck=(1, 2, 16), seats=(0, -30, 30), loud=[(0, .8), (4, .7), (7.9, 1), (8, .4), (12, .6), (16, 1)])
+shared("Long Shadows", "Cinematic", "Dark", "Brass Swells; Quiet Brass; Muted Brass; Brass in the Church; Legato Brass; Trembling Brass; Horn Section; Stopped Horn Section; Soft Horn Chords; Horns and Horizon; Trombone Section; Trombones in Buckets; Sliding Trombones; Trombone Sunrise; Swelling Saxes; Sax Quartet Soft; Sax Quartet in a Tunnel; Clarinet Choir; Reed Choir; Woodwinds in the Mist",
+    60, "e", "minor", "i VI III VII i iv VImaj7 V",
+    lead("b4/2~ e5/2~ | e5/2~ d5/2' | b4/2~ d5/2~ | d5/2~ a4/2' | b4/2~ g5/2~ | e5/2~ c5/2' | c5/2~ b4/2~ | b4/4'", 1, .62),
+    part("g4/4 | g4/4' | g4/4~ | f#4/4' | g4/4~ | a4/4' | g4/4~ | f#4/4'", 16, .56), part("e4/4~ | c4/4' | d4/4 | d4/4' | e4/4 | e4/2~ c4/2' | e4/4~ | d#4/4'", 7, .56), part("e2/4 | c3/4' | g2/4 | d3/4' | e2/4 | a2/4' | c3/4 | b2/4'", 6, .6),
+        breath=.2, seats=(15, -20, 35, -40), balance={1: .05, 6: -.2, 7: -.15, 16: -.1}, loud=[(0, .13), (3.5, .5), (8, .2), (12, .6), (15.9, .25), (16, .3), (19, 1), (22, .8), (24, .4), (28, .5), (32, .12)])
+shared("Rush Hour", "Soul", "Groovy", "Brass Stabs; Tight Horn Stabs; Soul Horns; Shaking Horns; Ska Horns; Scooping Horns; Big Band Saxes; Shouting Saxes; Growling Saxes; Epic Brass; Synth Brass and Horns; Horns Plus Octave Saw; Vocoder Horns; Filtered Horn Loop; Saxes in a Bell Jar",
+    108, "g", "dorian", "i7 IV9 i7 i7",
+    part("r/.5 [f4 bb4 d5]/.25.> [f4 bb4 d5]/.25. r/1 [f4 bb4 d5]/.5.> r/.5 [e4 bb4 d5]/1> | r/1.5 [e4 g4 c5]/.5.> r/.5 [e4 bb4 d5]/.5. r/1 | r/.5 [f4 bb4 d5]/.25.> [f4 bb4 d5]/.25. r/1 [f4 bb4 d5]/.5.> r/.5 [g4 c5 f5]/1> | r/.5 d4/.25. f4/.25. g4/.25. bb4/.25. c5/.25. c#5/.25. d5/.5. [f4 bb4 d5]/.5.> r/1", 5, .8),
+    lead("g2/.5.> r/1 g2/.25. bb2/.25. c3/.5. r/.5 d3/.5. f3/.5. | c3/.5.> r/1 c3/.25. bb2/.25. g2/.5. r/.5 f2/.5. f#2/.5. | g2/.5.> r/1 g2/.25. bb2/.25. c3/.5. r/.5 d3/.5. f3/.5. | g3/.5. f3/.5. d3/.5. c3/.5. bb2/.5. g2/.5.> r/1", 1, .8),
+        struck=(1, 5), slides=False, life=1.1, loud=[(0, .8), (4, .7), (8, .75), (12, .5), (15, 1), (16, 1)])
+shared("Quiet Hours", "Classical", "Beautiful", "Soft Flutes; Principal 8 Alone; Flutes and Tremulant; Gedackt 8; Little Chamber Organ; Voix Celeste; Gamba and Bourdon; Oboe Stop; Quint Color; Swell Reeds, Shut; Echo Organ; Organ Under Water; Glass Organ; Church in the Clouds; Organ and Its Shadow; Icy Organ; Organ Swell; Organ With Lungs; Toy Reed Organ; Breath Organ",
+    66, "f", "major", "I IV vi-IV V I IV V7 I",
+    lead("c5/1~ f5/1~ e5/.5~ d5/.5~ c5/1 | bb4/1~ d5/1~ c5/2' | a4/1~ bb4/.5~ c5/.5~ d5/1~ bb4/1 | g4/1~ a4/1~ g4/2' | c5/1~ f5/1~ g5/1~ a5/1 | f5/1~ d5/1~ bb4/2' | c5/1~ bb4/.5~ a4/.5~ g4/1~ e4/1 | f4/4'", 1, .72),
+    part("a4/2~ g4/1~ f4/1 | f4/4' | f4/4~ | e4/1~ f4/1~ e4/2' | a4/2~ c5/2 | bb4/2~ f4/2' | f4/2~ e4/1~ c4/1 | a3/4'", 16, .68), part("c4/3~ a3/1 | bb3/2~ a3/2' | c4/2~ bb3/2~ | c4/4' | f4/4 | d4/4' | c4/2~ bb3/2 | c4/4'", 7, .68),
+    part("f3/2 c3/2 | d3/1 bb2/1 f3/2' | f3/1 e3/1 bb2/2 | c3/4' | f3/1 e3/1 d3/1 c3/1 | bb2/4' | c3/4 | f2/4'", 6, .72), apart=.007, life=.5, organ=True, loud=[(0, .53), (8, .6), (16, .7), (20, 1), (28, .7), (32, .55)])
+shared("Rose Window", "Classical", "Transcendent", "Principal Chorus; Full Organ; Trumpet Tune; Solo Trumpet Stop; Cornet; Bells of the Mixture; Baroque Organ; Romantic Organ; French Reeds; Regal; Hammering Nave",
+    92, "c", "major", "I V IV V I-vi ii-V I/5-V I",
+    lead("g5/.5 e5/.5 c5/.5 e5/.5 g5/.5 c6/.5 b5/.5 a5/.5 | b5/.5 g5/.5 d5/.5 g5/.5 b5/1 g5/1' | a5/.5 f5/.5 c5/.5 f5/.5 a5/.5 c6/.5 a5/.5 f5/.5 | g5/.5 f#5/.5 g5/.5 a5/.5 b5/2' |"
+         "c6/1 g5/.5 e5/.5 a5/1 e5/.5 c5/.5 | f5/1 d5/.5 a4/.5 g5/1 d5/.5 b4/.5 | e5/.5 f5/.5 g5/.5 e5/.5 d5/1 b4/1 | c5/4'", 1, .82),
+    part("[c4 e4 g4]/4 | [b3 d4 g4]/4' | [a3 c4 f4]/4 | [b3 d4 g4]/4' | [c4 e4 g4]/2 [a3 c4 e4]/2 | [a3 d4 f4]/2 [b3 d4 g4]/2 | [c4 e4 g4]/2 [b3 d4 f4]/2 | [g3 c4 e4]/4'", 16, .78), part("c3/2 e3/2 | g2/4' | f2/2 a2/2 | g2/4' | c3/2 a2/2 | d3/2 g2/2 | g2/4 | c2/4'", 6, .8),
+        apart=.008, life=.4, organ=True, loud=[(0, .75), (8, .7), (16, .9), (28, 1), (32, 1)])
+shared("Under the Crypt", "Cinematic", "Dark", "Dark Nave; Haunted Organ; Monolith; Pedal Reeds; Deep Pedal; Broken Bellows; Cathedral Machine",
+    72, "c", "minor", "i bII i-V i VI bII V i",
+    lead("r/2 g4/1~ ab4/1~ | ab4/1.5~ g4/.5~ f4/2' | eb4/1~ g4/1~ d4/1~ f4/1 | eb4/4' | r/1 c5/1~ eb5/1~ c5/1~ | db5/1.5~ c5/.5~ ab4/2' | g4/1~ b4/1~ d5/1~ f5/1 | eb5/2~ c5/2'", 1, .78),
+    part("[c3 g3 c4 eb4]/4 | [db3 ab3 db4 f4]/4' | [c3 g3 c4]/2 [b2 g3]/2 | [c3 g3 c4]/4' | [ab2 eb3 ab3 c4]/4 | [db3 f3 ab3]/4' | [d3 g3 b3 f4]/4 | [c3 g3 c4 eb4]/4'", 16, .72), part("c2/4 | db2/4' | c2/2 g2/2 | c2/4' | ab2/4 | db2/4' | g2/4 | c2/4'", 6, .8),
+        apart=.01, life=.4, organ=True, loud=[(0, .55), (8, .7), (15.9, .6), (16, .75), (28, 1), (32, .9)])
+shared("Slow Weather", "Ambient", "Melancholic", "Warm Horn Blanket; Clarinet Sea; Endless Low Brass; Saxophone Clouds; Northern Winds; Horns Under Ice; Titan Pad; Bassoon Abyss; Vowel Brass Pad; Reeds and Rust; Tuba Mountains; Mellow Flute Tape; Velvet Flugelhorns; Bari Drone; Baritone Horn Haze; Deep Horn Chords; Trombones Say Ah; Reeds From Nowhere; Breath Becomes Pad; Pad Becomes Horn; Two Reeds in One; Soft Brass Keys; Horn Rhodes",
+    76, "f", "minor", "i7 VImaj7 IIImaj7 VII iv7 i7 VImaj7 Vsus4-V",
+    part("[ab3 c4 eb4 g4]/4~ | [ab3 c4 f4]/4' | [g3 c4 eb4]/4~ | [g3 bb3 eb4]/4' | [ab3 db4 f4]/4~ | [ab3 c4 eb4]/4' | [ab3 c4 f4]/4~ | [g3 c4 f4]/2~ [g3 c4 e4]/2'", 1, .6), part("f2/4~ | db3/4' | ab2/4~ | eb3/4' | bb2/4~ | f2/4' | db3/4~ | c3/4'", 16, .64),
+    lead("r/4 | r/2 ab4/1~ c5/1~ | eb5/3~ c5/1~ | bb4/4' | r/2 db5/1~ f5/1~ | eb5/3~ c5/1~ | ab4/2~ c5/2~ | bb4/2~ g4/2'", 7, .6), apart=.024, balance={7: .08, 16: .1}, loud=[(0, .15), (6, .5), (12, .7), (15.9, .25), (16, .35), (21, 1), (26, .6), (32, .13)])
+shared("First Light", "Ambient", "Transcendent", "Flute Fog; Alto Flute Lake; Oboe Haze; Rising Brass Pad; Quintet Halo; Slow Dawn; Trumpet Supersaw Pad; Euphoric Reeds; Paper Flutes; Soprano Shimmer; Flute of Sines; Horn of Glass",
+    70, "d", "major", "Iadd9 IVmaj7 vi V Iadd9 vi IVmaj7 Vsus4-V",
+    part("[f#3 a3 e4]/4~ | [f#3 b3 d4]/4' | [f#3 b3 d4]/4~ | [e3 a3 c#4]/4' | [a3 d4 e4]/4~ | [b3 d4 f#4]/4' | [g3 b3 f#4]/4~ | [a3 d4 e4]/2~ [a3 c#4 e4]/2'", 1, .58), part("d3/4~ | g2/4' | b2/4~ | a2/4' | d3/4~ | b2/4' | g2/4~ | a2/4'", 16, .62),
+    lead("r/1 a4/1~ d5/1~ e5/1~ | f#5/3~ e5/1~ | d5/2~ a4/2~ | c#5/4' | r/1 a4/1~ e5/1~ f#5/1~ | a5/3~ f#5/1~ | b4/2~ d5/2~ | e5/4'", 7, .6), apart=.024, balance={7: .08, 16: .12}, loud=[(0, .13), (7, .55), (12, .35), (16, .3), (22, 1), (24, .8), (28, .5), (32, .15)])
+shared("Neon Alley", "Trance", "Groovy", "Soprano Sky Lead; Glide Horn Lead; Reed Laser; Muted Night Lead; Square Flute Lead; Bone Whistle; West Coast Clarinet; Sax and Saw; Growl Lead; Talking Lead; Falling Lead; Hollow Clarinet Lead; Piccolo Sparks; Duel Lead; Acid Clarinet",
+    128, "a", "minor", "i i VI VII i i VI-iv i",
+    lead("a4/.75> c5/.75 e5/.5~ d5/1~ c5/.5 b4/.5 | c5/.75> e5/.75 g5/.5~ e5/1.5' r/.5 | f5/.75> e5/.75 c5/.5~ a4/1~ c5/.5 d5/.5 | e5/.75> d5/.75 b4/.5~ g4/1~ b4/1 | a4/.75> c5/.75 e5/.5~ a5/1~ g5/.5 e5/.5 | g5/.75> e5/.75 c5/.5~ e5/1.5' r/.5 |"
+         "f5/.5 a5/.5 g5/.5 f5/.5 e5/.5 d5/.5 c5/.5 b4/.5 | a4/2.5> e4/.5 a4/1'", 1, .78), life=.8, breath=0, loud=[(0, .6), (7, .8), (8, .5), (15, .85), (16, .7), (21, 1), (24, .8), (28, 1), (32, .6)])
+shared("Glasshouse", "House", "Beautiful", "Harp of Reeds; Chiff Pluck; Clarinet Marimba; Oboe Clavinet; Brass Bells; Bassoon Pluck; Muted Trumpet Keys; Alto Flute Sine",
+    120, "e", "minor", "i9 VImaj7 III VII",
+    part(" | ".join(" ".join(f"{n}/.5" for n in bar.split()) for bar in ("e3 b3 e4 g4 b4 g4 f#4 b3", "c3 g3 e4 g4 b4 g4 e4 g3", "g3 d4 g4 b4 d5 b4 a4 d4", "d3 a3 d4 f#4 a4 f#4 e4 a3")), 1, .68), lead("r/3 e5/1 | r/3 g5/1 | r/2.5 d5/.5 b5/1 | r/3 a5/1", 16, .74),
+        struck=(1,), slides=False, life=.8, loud=[(0, .45), (8, .6), (13, .95), (16, .7)])
+shared("Low Gear", "House", "Groovy", "Tuba and Saw; Growling Horn Bass; Bari Bass; Bass Clarinet Sub; Brass Edge Bass; Dirty Bari Bass; Bassoon Robot; Rolling Reed Bass",
+    122, "f", "minor", "i i VI VII",
+    lead("f2/.5.> r/.5 f2/.25. ab2/.25. f2/.5. r/.5 eb2/.5. f2/.5. r/.5 | f2/.5.> r/.5 f2/.25. ab2/.25. bb2/.5. r/.5 c3/.5. ab2/.5. eb2/.5. | db2/.5.> r/.5 db2/.25. f2/.25. ab2/.5. r/.5 c3/.5. bb2/.5. ab2/.5. | eb2/.5.> r/.5 eb2/.25. g2/.25. bb2/.5. db3/.5> c3/.5. bb2/.5. g2/.5.", 1, .82), struck=(1,), life=.7)
+shared("Sidewalk Weight", "Hip-hop", "Dark", "Parade 808; Round Horn Bass; Drone Bass Reeds; Sub Tuba",
+    78, "a", "minor", "i III-V VI VII-V",
+    lead("a1/1.75> a1/.25 r/.5 e2/.5 g2/.5~ a2/.5 | c2/1.5> r/.5 b1/.5 a1/.5 g1/1> | f1/1.75> f1/.25 r/.5 c2/.5 e2/.5~ f2/.5 | g1/1.5> r/.5 b1/.5 d2/.5 e2/1>", 1, .82), swing=30, life=.9)
+shared("Market Day", "Folk", "Groovy", "Wind Quintet; Dry Quintet; Orchestral Woodwinds; Trilling Woodwinds; Woodwind Staccato; Brass Band",
+    100, "c", "major", "I-IV I/3-V I-IV V-I",
+    lead("e5/1~ g5/.5 e5/.5 f5/1~ a5/1 | g5/1~ e5/.5~ c5/.5~ d5/2' | c5/1~ e5/.5 g5/.5 a5/1~ f5/1 | e5/.5~ d5/.5~ c5/.5~ b4/.5~ c5/2'", 1, .7), part("c5/4 | c5/2~ b4/2' | c5/4' | f4/2~ e4/2'", 16, .58), part("g4/2~ a4/2~ | g4/4' | g4/2~ a4/2~ | g4/4'", 7, .56),
+    part("c3/1. g3/1. f3/1. c3/1. | e3/1. c3/1. g3/1. g2/1. | c3/1. e3/1. f3/1. a3/1. | g3/1. g2/1. c3/2'", 5, .66), struck=(5,), seats=(-40, -15, 15, 40), balance={16: -.06, 7: -.04}, loud=[(0, .4), (4, .65), (8, .5), (11, .95), (16, .6)])
+shared("Ash and Echo", "Ambient", "Dark", "Woodwind Dust; Trumpets in Pieces; Air Shaft; Growling Deep; Reed Swarm; Frozen Horns; Radio Brass; Whale Tuba; Breathing Forest; Vowel Storm",
+    60, "d", "minor", "iadd9 i VIadd9 VI iv iv Vsus V",
+    part("[d3 a3 e4]/4~ | [d3 a3 f4]/4' | [bb2 f3 c4]/4~ | [bb2 f3 d4]/4' | [g2 d3 a3]/4~ | [g2 d3 bb3]/4' | [a2 e3 b3]/4~ | [a2 e3 c#4]/4'", 1, .6), lead("r/2 a4/2~ | c5/1~ a4/3' | r/2 f4/2~ | a4/1~ g4/3' | r/3 d5/1~ | bb4/4' | r/2 e5/2~ | c#5/4'", 16, .58),
+        apart=.03, loud=[(0, .15), (6, .6), (12, .3), (20, 1), (26, .6), (32, .12)])
+shared("Two Worlds", "Cinematic", "Melancholic", "Two Horns, One Real; Synth Through a Horn; Bassoon to Trumpet; Slow Metamorphosis",
+    88, "g", "minor", "i iv-i VI V",
+    lead("d4/1.5~ g4/.5~ bb4/1~ a4/1 | g4/1~ f4/.5~ eb4/.5~ d4/2' | eb4/1.5~ g4/.5~ bb4/1~ c5/1 | a4/3' r/1", 1, .68), part("g2/4 | c3/2~ g2/2 | eb3/4 | d3/4'", 16, .62), part("bb3/4~ | g3/2~ bb3/2' | g3/4~ | f#3/4'", 7, .56), breath=.12, balance={16: -.08}, loud=[(0, .3), (5, .6), (8, .4), (11.5, 1), (16, .3)])
+shared("Piston Row", "House", "Groovy", "Trance Trumpets; Tresillo Saxes; Chopped Horns; Offbeat Brass; Pumping Clarinets; Triplet Reeds; Flute Morse; Machine Room Brass; Gated Brass Pad; Flute Garden; Saxes Through a Wall",
+    126, "a", "minor", "i7 VI i/5 VII",
+    part("[a3 c4 e4 g4]/4~ | [a3 c4 f4]/4 | [g3 c4 e4]/4~ | [g3 b3 d4]/4'", 1, .74), part("a2/4~ | f2/4 | e2/4~ | g2/4'", 16, .74), lead("r/2 e5/1~ g5/1~ | f5/3~ c5/1' | r/2 c5/1~ e5/1~ | d5/4'", 7, .7), life=.6, balance={16: .05}, loud=[(0, .6), (8, .75), (16, 1)])
+
+# ==============================================================================================
+# The Forges (28 Dec 2026): each has a sound of its own that opens with the Forgeruns on, so that one key plays all of it
+# ==============================================================================================
+players("Seven Brothers", "Jazz", "Groovy", "Swing Forge", 138, "f", "mixolydian", "I7 IV7 I7 I7 IV7 I7 ii7-V7 I",
+    part("r/.5 [a4 c5 f5]/.5. r/1 [a4 d5 f5]/.5. [a4 c5 f5]/1> r/.5 | r/.5 [ab4 d5 f5]/.5. r/1 [ab4 d5 f5]/.5. [bb4 d5 ab5]/1> r/.5 | r/.5 [a4 c5 f5]/.5. r/1 [a4 d5 f5]/.5. [a4 c5 f5]/1> r/.5 | r/1 [eb4 a4 c5]/.5. [eb4 a4 d5]/.5. r/.5 [eb4 a4 f5]/1> r/.5 |"
+         "r/.5 [ab4 d5 f5]/.5. r/1 [ab4 d5 f5]/.5. [bb4 d5 ab5]/1> r/.5 | [a4 c5 f5]/.5. r/.5 [g4 c5 eb5]/.5. r/.5 [a4 c5 f5]/1.5> r/.5 | [bb4 d5 f5]/.5. [bb4 d5 f5]/.5. r/.5 [bb4 d5 g5]/.5.> r/.5 [bb4 e5 g5]/1> r/.5 | [a4 c5 f5]/.5.> r/1 [a4 eb5 g5]/1.5> r/1", 5, .8),
+    lead("c4/1.5~ d4/.5 f4/1' r/1 | r/2 d4/.5. f4/.5. ab4/1>' | c4/1.5~ d4/.5 f4/1' r/1 | r/3 c4/.5. d4/.5. | f4/1.5~ ab4/.5 f4/1' r/1 | r/2 c4/.5. eb4/.5. f4/1> | d4/1 g4/1 e4/1 bb3/1 | a3/1>' r/3", 1, .8),
+    part("f2/1 a2/1 c3/1 d3/1 | bb2/1 d3/1 f3/1 d3/1 | f2/1 a2/1 c3/1 a2/1 | f3/1 eb3/1 c3/1 b2/1 | bb2/1 c3/1 d3/1 e3/1 | f3/1 d3/1 c3/1 a2/1 | g2/1 bb2/1 c3/1 e3/1 | f2/1> c3/1 f2/1>' r/1", 2, .74),
+        swing=62, struck=(2, 5), life=1.1, seats=(10, -30, 30), balance={1: .06, 5: -.2}, loud=[(0, .6), (6, .75), (8, .65), (15, .9), (16, .8), (24, 1), (29, 1), (32, 1)])
+players("Second Line Sunday", "Jazz", "Transcendent", "Parade Forge", 100, "bb", "major", "I I IV I ii V I I-V-I",
+    lead("f4/.5 g4/.5 bb4/1~ d5/.5. bb4/.5. f5/1> | d5/.5. bb4/.5. g4/.5~ bb4/.5 f4/1.5' r/.5 | g4/.5 bb4/.5 eb5/1~ g5/.5. eb5/.5. bb5/1> | f5/.5. d5/.5. bb4/.5~ c5/.5 d5/1.5' r/.5 |"
+         "eb5/1.5~ d5/.5 c5/.5. bb4/.5. g4/1 | a4/.5 c5/.5 eb5/.5 f5/.5 g5/.5. f5/.5. eb5/1 | d5/.5. f5/.5. bb5/1> ab5/.5. g5/.5. eb5/.5. c#5/.5. | d5/.5. bb4/.5. c5/.5. a4/.5. bb4/1> r/1", 1, .84),
+    part("r/2 d4/1~ bb3/1 | r/2 f3/.5. g3/.5. ab3/1> | r/2 bb3/1~ g3/1 | r/2 f3/.5. ab3/.5. bb3/1> | eb4/2~ c4/2' | c4/2~ a3/2' | bb3/1 d4/1 eb4/1 g3/1 | f3/1 eb3/1 d3/1> r/1", 16, .78),
+    part(" | ".join(f"r/1 {c}/.5. r/1.5 {c}/.5. r/.5" for c in ("[d4 f4]", "[d4 f4]", "[eb4 g4]", "[d4 f4]", "[c4 eb4]", "[c4 eb4]", "[d4 f4]", "[d4 f4]")), 2, .66),
+    part("bb1/1. r/.5 f2/.5. bb2/.5. f2/.5. bb1/1. | bb1/1. r/.5 f2/.5. g2/.5. f2/.5. d2/1. | eb2/1. r/.5 bb2/.5. eb3/.5. bb2/.5. e2/1. | f2/1. r/.5 d2/.5. bb1/.5. c2/.5. d2/1. | c2/1. r/.5 g2/.5. c3/.5. g2/.5. c2/1. | f2/1. r/.5 c3/.5. eb3/.5. c3/.5. a2/1. | bb1/1. r/.5 f2/.5. eb2/.5. e2/.5. f2/1. | bb1/1. f2/1. bb1/1.> r/1", 4, .8),
+        swing=45, struck=(2, 4), life=1.3, seats=(20, -30, 40, -10), balance={1: .05, 2: -.22, 16: -.15}, loud=[(0, .7), (8, .85), (16, .65), (24, 1), (32, 1)])
+SCORE = [("d2", "a2", "d3"), ("d2", "a2", "d3"), ("bb1", "f2", "bb2"), ("c2", "g2", "c3"), ("d2", "a2", "d3"), ("g1", "d2", "g2"), ("bb1", "f2", "bb2"), ("a1", "e2", "a2")]
+players("The Last Gate", "Cinematic", "Transcendent", "Score Forge", 120, "d", "minor", "i i VI VII i iv VI V",
+    lead("d4/1.5>~ e4/.5~ f4/1~ a4/1~ | g4/1.5~ f4/.5~ e4/2' | f4/1.5>~ g4/.5~ bb4/1~ d5/1~ | c5/1.5~ bb4/.5~ g4/2' | a4/1.5>~ bb4/.5~ d5/1~ f5/1~ | d5/1.5~ c5/.5~ bb4/2' | bb4/1~ d5/1~ f5/1~ g5/1~ | e5/3>' r/1", 1, .84),
+    part("[f3 a3]/4 | [f3 a3]/4' | [f3 bb3]/4 | [e3 g3 c4]/4' | [f3 a3 d4]/4 | [g3 bb3 d4]/4' | [f3 bb3 d4]/4 | [e3 a3 c#4]/4'", 3, .68),
+    part(" | ".join(f"{r}/.5.> {r}/.25. {r}/.25. {q}/.5. {r}/.5. {o}/.5.> {r}/.5. {q}/.5. {r}/.5." for r, q, o in SCORE), 4, .78), struck=(4,), seats=(0, 25, -20), balance={3: -.12, 4: .03}, loud=[(0, .45), (7, .6), (8, .55), (15, .8), (16, .7), (24, .9), (30, 1), (32, 1)])
+MARCH = [("eb2", "bb1", "[g3 bb3 eb4]")] * 2 + [("f2", "bb1", "[ab3 bb3 d4]")] * 2 + [("bb1", "f2", "[f3 bb3 d4]"), ("bb1", "d2", "[ab3 bb3 d4]"), ("eb2", "bb1", "[g3 bb3 eb4]")]
+players("Polished Buttons", "Classical", "Groovy", "March Forge", 116, "eb", "major", "I I V7 V7 V V7 I I",
+    lead("bb4/.75> bb4/.25 bb4/.5. g4/.5. eb5/1> bb4/1 | g4/.5. ab4/.5. bb4/.5. c5/.5. bb4/1.5>' r/.5 | ab4/.75> ab4/.25 ab4/.5. f4/.5. d5/1> ab4/1 | f4/.5. g4/.5. ab4/.5. bb4/.5. ab4/1.5>' r/.5 |"
+         "d5/.75> d5/.25 d5/.5. bb4/.5. f5/1> d5/1 | c5/.5. d5/.5. eb5/.5. f5/.5. ab5/1> f5/1 | g5/.5. eb5/.5. bb4/.5. eb5/.5. g5/.5. f5/.5. eb5/.5. d5/.5. | eb5/1> bb4/.5. bb4/.5. eb5/1> r/1", 1, .82),
+    part("g3/2~ bb3/2~ | eb4/2~ d4/1~ c4/1 | bb3/2~ ab3/2~ | f3/3' r/1 | f3/2~ bb3/2~ | d4/2~ c4/1~ bb3/1 | bb3/2~ c4/1~ ab3/1 | g3/1> r/3", 16, .68),
+    part(" | ".join(f"r/1 {c}/.5. r/1.5 {c}/.5. r/.5" for _, _, c in MARCH) + " | [g3 bb3 eb4]/.5.> r/1.5 [g3 bb3 eb4]/.5.> r/1.5", 2, .64), part(" | ".join(f"{a}/1. r/1 {b}/1. r/1" for a, b, _ in MARCH) + " | eb2/1.> bb1/1. eb2/1.> r/1", 4, .78),
+        struck=(1, 2, 4), slides=False, seats=(15, -20, 35, -40), balance={16: -.12, 2: -.05}, loud=[(0, .8), (7, .85), (8, .6), (16, .7), (22, 1), (32, 1)])
+players("Three Voices", "Classical", "Dark", "Fugue Forge", 92, "g", "harmonic", "i i v v i i iv-VII-III-VI iv-V-I",
+    lead("r/4 | r/4 | r/.5 a4/.5 d5/.5 e5/.5 f5/.5 e5/.25 d5/.25 a5/1 | bb5/.5 a5/.25 g5/.25 f5/.5 e5/.5 d5/.5 c#5/.5 d5/1 | bb4/1 g4/1 d5/1 bb4/.5 a4/.5 | g4/1 d5/.5 c5/.5 bb4/.5 a4/.5 bb4/1 | c5/.5 d5/.25 eb5/.25 f5/.5 eb5/.5 d5/.5 eb5/.25 f5/.25 g5/.5 f5/.5 | eb5/.5 d5/.5 c5/.5 a4/.5 b4/2'", 1, .8),
+    part("r/.5 d4/.5 g4/.5 a4/.5 bb4/.5 a4/.25 g4/.25 d5/1 | eb5/.5 d5/.25 c5/.25 bb4/.5 a4/.5 g4/.5 f#4/.5 g4/1 | f4/1 d4/1 a4/1 f4/.5 e4/.5 | d4/1 a4/.5 g4/.5 f4/.5 e4/.5 f4/1 | d4/2 g4/1 g4/.5 f#4/.5 | eb4/1 g4/.5 f#4/.5 d4/1 d4/1 | g4/1 a4/1 f4/1 bb4/1 | g4/1 f#4/1 [d4 g4]/2'", 16, .78),
+    part("r/4 | r/4 | r/4 | r/4 | r/.5 d2/.5 g2/.5 a2/.5 bb2/.5 a2/.25 g2/.25 d3/1 | eb3/.5 d3/.25 c3/.25 bb2/.5 a2/.5 g2/.5 f#2/.5 g2/1 | c3/1 f2/1 bb2/1 eb3/1 | c3/1 d3/1 [g1 g2]/2'", 6, .84),
+        apart=.008, life=.5, organ=True, loud=[(0, .55), (8, .7), (16, .85), (24, .95), (32, 1)])
+CLOCK = [("b5 e5 f#5 g5", "g4 b4", "e4 d4", "e3/3 b2/1"), ("b5 e5 f#5 g5", "g4 b4", "e4 d4", "e3/2.5 d3/1.5"), ("a5 e5 f#5 c#6", "a4 c#5", "e4 c#4", "a2/3 e3/1"), ("a5 e5 f#5 c#6", "a4 c#5", "e4 c#4", "a2/2.5 b2/1.5"),
+         ("b5 d5 g5 a5", "g4 b4", "d4 b3", "g2/3 d3/1"), ("b5 d5 g5 a5", "g4 b4", "d4 b3", "g2/2.5 b2/1.5"), ("a5 d5 f#5 e5", "f#4 a4", "d4 a3", "d3/3 a2/1"), ("a5 d5 f#5 e5", "f#4 a4", "d4 a3", "d3/2.5 a2/1.5")]
+players("Brass Gears", "Classical", "Groovy", "Clockwork Forge", 126, "e", "dorian", "i i IV IV III III VII VII",
+    part(" | ".join("{0}/.5. {1}/.5. {2}/.5. {0}/.5. {1}/.5. {3}/.5. {2}/.5. {1}/.5.".format(*c[0].split()) for c in CLOCK), 4, .68), part(" | ".join("{0}/.75. {1}/.75. {0}/.5. {1}/.75. {0}/.75. {1}/.5.".format(*c[1].split()) for c in CLOCK), 2, .64),
+    part(" | ".join("{0}/1.5. {1}/1.5. {0}/1.".format(*c[2].split()) for c in CLOCK), 5, .6), part(" | ".join(c[3] for c in CLOCK), 6, .68), lead("r/4 | r/4 | c#5/4~ | e5/4' | d5/4~ | b4/2~ d5/2' | f#5/4~ | e5/2~ d5/2'", 1, .62),
+        struck=(2, 4, 5), slides=False, seats=(-40, 20, -10, 40, 0), balance={4: .1}, loud=[(0, .35), (8, .5), (16, .7), (28, 1), (32, .8)])
+HOUSE = ["[ab3 c4 eb4 g4]", "[ab3 c4 eb4 g4]", "[ab3 c4 f4]", "[g3 bb3 f4]"]
+players("Doors at Ten", "House", "Groovy", "House Forge", 124, "f", "minor", "i9 i9 VImaj7 VII",
+    part(" | ".join(f"r/.5 {c}/.5. r/.5 {c}/.5.> r/1 {c}/.5. r/.5" for c in HOUSE), 2, .74), part("f2/.5.> r/1 f2/.5. r/.5 ab2/.5. r/.5 eb2/.5. | f2/.5.> r/1 f2/.5. r/.5 ab2/.5. r/.5 c3/.5. | db2/.5.> r/1 db2/.5. r/.5 f2/.5. r/.5 ab2/.5. | eb2/.5.> r/1 eb2/.5. r/.5 g2/.5. r/.5 bb2/.5.", 4, .84),
+    lead("r/4 | r/2 c5/.5. eb5/.5. f5/1> | r/4 | r/1 eb5/.5. db5/.5. bb4/.5. c5/1> r/.5 | r/4 | r/2 c5/.5. eb5/.5. g5/1> | f5/1.5~ eb5/.5 c5/1~ ab4/1 | bb4/.5. c5/.5. eb5/.5. f5/1.5> r/1", 1, .84), struck=(2, 4), life=.8, seats=(15, 0, -15), balance={4: .12}, loud=[(0, .8), (16, .85), (24, 1), (32, 1)])
+ARPS = [("a4", "c5", "e5", "a5"), ("a4", "c5", "f5", "a5"), ("g4", "c5", "e5", "g5"), ("g4", "b4", "d5", "g5")]
+players("Molten Sky", "Trance", "Transcendent", "Trance Forge", 138, "a", "minor", "i VI III VII x2",
+    part(" | ".join(" ".join(f"{h}/.25> {t}/.25 {f}/.25 {h}/.25> {t}/.25 {f}/.25 {h}/.25> {t}/.25" for _ in range(2)) for l, f, t, h in ARPS), 4, .66), part(" | ".join(" ".join(f"r/.5 {b}/.5." for _ in range(4)) for b in ("a2", "f2", "c3", "g2")), 2, .8),
+    part("[a3 c4 e4]/4 | [a3 c4 f4]/4 | [g3 c4 e4]/4 | [g3 b3 d4]/4'", 3, .6), lead("r/4 | r/4 | r/4 | r/2 e5/.5 g5/.5 b5/1' | a5/1.5>~ e5/.5~ c5/1~ d5/1 | c5/1.5>~ a4/.5~ f5/2' | e5/1.5>~ g5/.5~ e5/1~ c5/1 | d5/1.5>~ b4/.5~ g5/2'", 1, .84),
+        struck=(2, 4), slides=False, life=.6, seats=(-20, 0, 20, 0), balance={2: .15, 3: -.12}, loud=[(0, .35), (8, .5), (14, .8), (16, .85), (28, 1), (32, 1)])
+players("Corner Booth", "Hip-hop", "Melancholic", "Dusty Forge", 82, "d", "minor", "iv9 VII13 IIImaj7 i7",
+    lead("r/.5 a4/.5~ bb4/.5~ d5/.5 f5/1.5~ d5/.5 | e5/1~ d5/.5~ bb4/.5~ a4/1.5' r/.5 | r/.5 g4/.5~ a4/.5~ c5/.5 e5/1.5~ c5/.5 | d5/.5~ c5/.5~ a4/2.5' r/.5", 1, .68), part("f4/2 f4/1.5' r/.5 | e4/2 e4/1.5' r/.5 | e4/2 e4/1.5' r/.5 | f4/2 f4/1.5' r/.5", 16, .58),
+    part("bb3/2 bb3/1.5' r/.5 | bb3/2 bb3/1.5' r/.5 | a3/2 a3/1.5' r/.5 | c4/2 c4/1.5' r/.5", 7, .56), part("g2/1.5 d3/.5 g2/1 bb2/1 | c3/1.5 g2/.5 c3/1 e3/1 | f2/1.5 c3/.5 f3/1 e3/1 | d3/1.5 a2/.5 d3/1 f3/1", 6, .7), swing=40, life=1.3, seats=(-10, -30, 30, 10), balance={6: .05}, loud=[(0, .45), (3, .7), (6, .5), (11, .85), (16, .4)])
+SKA = ["[b3 d4 g4]", "[b3 e4 g4]", "[c4 e4 g4]", "[a3 d4 f#4]"]
+players("Checkerboard", "Pop", "Transcendent", "Ska Forge", 152, "g", "major", "I vi IV V x2",
+    lead("d5/.5. d5/.5. g5/1> f#5/.5. g5/.5. d5/1 | e5/.5. e5/.5. g5/1> e5/.5. d5/.5. b4/1 | c5/.5. e5/.5. g5/.5. a5/.5. g5/1> e5/1 | f#5/.5. e5/.5. d5/.5. a4/.5. d5/1.5>' r/.5 | d5/.5. d5/.5. g5/1> a5/.5. b5/.5. g5/1 | e5/.5. g5/.5. b5/1> a5/.5. g5/.5. e5/1 | c5/.5. d5/.5. e5/.5. g5/.5. a5/1> g5/1 | f#5/.5. a5/.5. f#5/.5. d5/.5. g5/1> r/1", 1, .84),
+    part(" | ".join(" ".join(f"r/.5 {c}/.5." for _ in range(4)) for c in SKA), 4, .68), part("g2/1 b2/1 d3/1 b2/1 | e2/1 g2/1 b2/1 d3/1 | c3/1 e3/1 g3/1 e3/1 | d3/1 a2/1 f#2/1 d2/1", 2, .78), struck=(1, 2, 4), life=1.3, seats=(0, 30, -30), loud=[(0, .8), (16, .85), (24, 1), (32, 1)])
+players("Embers to Morning", "Ambient", "Transcendent", "Dawn Forge", 58, "e", "major", "I IVadd9 vi7 Vsus4 I/3 IV ii7 Vsus4-V",
+    part("[b3 e4 g#4]/4~ | [b3 c#4 e4]/4' | [b3 e4 g#4]/4~ | [b3 e4 f#4]/4' | [b3 e4 g#4]/4~ | [c#4 e4 a4]/4' | [a3 c#4 e4]/4~ | [b3 e4 f#4]/2~ [b3 d#4 f#4]/2'", 1, .58), part("e2/4~ | a2/4' | c#3/4~ | b2/4' | g#2/4~ | a2/4' | f#2/4~ | b2/4'", 16, .64),
+    lead("r/2 b4/1~ e5/1~ | f#5/3~ e5/1' | r/1 g#5/1~ b5/2~ | f#5/4' | r/1 b4/.5~ e5/.5~ g#5/2~ | a5/2~ g#5/1~ e5/1' | c#5/1~ e5/1~ a5/2~ | f#5/4'", 7, .62), apart=.026, auto=[("Cutoff", "Rise", "Whole phrase", .3)], balance={1: -.08, 7: .04, 16: .15}, loud=[(0, .13), (6, .5), (11, .8), (15.9, .3), (16, .4), (22, 1), (26, .7), (32, .15)])
+players("Anvil Hymn", "Cinematic", "Dark", "Doom Forge", 66, "c", "phrygian", "i II i-III v-iv",
+    part("[c2 g2 c3]/1.5> [c2 g2 c3]/.5> [c2 g2 c3]/2> | [db2 ab2 db3]/3> r/1 | [c2 g2 c3]/1.5> [c2 g2 c3]/.5> [eb2 bb2 eb3]/2> | [gb2 db3 gb3]/2> [f2 c3 f3]/2>", 5, .9), lead("r/2 g3/1~ ab3/1~ | ab3/2~ f3/2' | r/2 g3/1~ c4/1~ | db4/2~ c4/2'", 1, .82),
+    part("r/4 | r/4 | r/4 | r/4 | eb4/4~ | f4/4' | eb4/2~ g4/2~ | gb4/2~ f4/2'", 16, .8), soft={5: (0, 4), 1: (5, 3), 16: (5, 4)}, balance={1: .1, 5: -.22, 16: -.03}, loud=[(0, .8), (8, .7), (15, 1), (16, .9), (28, 1), (32, 1)])

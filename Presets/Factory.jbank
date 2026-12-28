@@ -18,6 +18,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.25"/>
   </VaskikasPreset>
   <VaskikasPreset name="Lyrical Trumpet" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -91,6 +94,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.95"/>
     <Param id="windBright" value="0.36"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.08"/>
   </VaskikasPreset>
   <VaskikasPreset name="Straight Mute Trumpet" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -111,6 +117,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
     <Param id="windMute" value="1"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.55"/>
   </VaskikasPreset>
   <VaskikasPreset name="Jazz Trumpet" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -134,6 +143,9 @@
     <Param id="windFrills" value="0.5"/>
     <Param id="windVibrato" value="0.65"/>
     <Param id="windAir" value="0.6"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Harmon Blue" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -181,6 +193,9 @@
     <Param id="windStage" value="0.2"/>
     <Param id="windMute" value="2"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bucket Trumpet" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -202,6 +217,9 @@
     <Param id="windStage" value="0.2"/>
     <Param id="windMute" value="5"/>
     <Param id="windVibrato" value="0.55"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Plunger Talk Trumpet" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -258,6 +276,9 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.6"/>
     <Param id="windBright" value="0.6"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pop Trumpet" category="Solo Brass" genre="Pop" character="Acoustic" version="1"
@@ -280,6 +301,9 @@
     <Param id="windBright" value="0.58"/>
     <Param id="windHuman" value="0.4"/>
     <Param id="windVibrato" value="0.35"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.36"/>
   </VaskikasPreset>
   <VaskikasPreset name="Lead Trumpet" category="Solo Brass" genre="Pop" character="Acoustic" version="1"
@@ -304,6 +328,9 @@
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.3"/>
     <Param id="windVibrato" value="0.7"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Falling Trumpet" category="Solo Brass" genre="Pop" character="Acoustic" version="1"
@@ -411,6 +438,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windBright" value="0.42"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.33"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bright Flugelhorn" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -432,6 +462,9 @@
     <Param id="windStage" value="0.2"/>
     <Param id="windBright" value="0.66"/>
     <Param id="windDynamics" value="0.7"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.46"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flugelhorn Scoops" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -454,6 +487,9 @@
     <Param id="windFrill" value="2"/>
     <Param id="windFrills" value="0.45"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.48"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flugelhorn at the Window" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -480,6 +516,9 @@
     <Param id="fxDlTime" value="5"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.67"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Horn" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -499,6 +538,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.5"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.76"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hunting Horn" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -546,6 +588,9 @@
     <Param id="windBright" value="0.36"/>
     <Param id="windDynamics" value="0.4"/>
     <Param id="windSlur" value="0.45"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.63"/>
   </VaskikasPreset>
   <VaskikasPreset name="Stopped Horn" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -566,6 +611,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.3"/>
     <Param id="windMute" value="6"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.5"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Horn" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -586,6 +634,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.5"/>
     <Param id="windMute" value="1"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hero Horn" category="Solo Brass" genre="Cinematic" character="Acoustic" version="1"
@@ -662,6 +713,9 @@
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.6"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.58"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Trombone" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -681,6 +735,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.99"/>
   </VaskikasPreset>
   <VaskikasPreset name="Noble Trombone" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -728,6 +785,9 @@
     <Param id="windStage" value="0.4"/>
     <Param id="windBright" value="0.74"/>
     <Param id="windDynamics" value="0.8"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombone in a Cup" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -748,6 +808,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
     <Param id="windMute" value="2"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Jazz Trombone" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -771,6 +834,9 @@
     <Param id="windFrills" value="0.5"/>
     <Param id="windVibrato" value="0.6"/>
     <Param id="windSlur" value="0.5"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.35"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sliding Trombone" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -826,6 +892,9 @@
     <Param id="mod2Src" value="7"/>
     <Param id="mod2Dst" value="13"/>
     <Param id="mod2Amt" value="0.8"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.74"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dub Trombone" category="Solo Brass" genre="Jazz" character="Acoustic" version="1"
@@ -876,6 +945,9 @@
     <Param id="windStage" value="0.2"/>
     <Param id="windFrill" value="3"/>
     <Param id="windFrills" value="0.6"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bass Trombone" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -895,7 +967,10 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
-    <Param id="outputGain" value="1.34"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-0.66"/>
   </VaskikasPreset>
   <VaskikasPreset name="Menacing Bass Trombone" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
                    description="Low, loud and rattling.">
@@ -916,6 +991,9 @@
     <Param id="windStage" value="0.4"/>
     <Param id="windBright" value="0.76"/>
     <Param id="windDynamics" value="0.85"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.96"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bass Trombone Muted" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -936,6 +1014,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
     <Param id="windMute" value="1"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.21"/>
   </VaskikasPreset>
   <VaskikasPreset name="Baritone Horn" category="Solo Brass" genre="Indie" character="Acoustic" version="1"
@@ -954,6 +1035,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.48"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sunday Baritone" category="Solo Brass" genre="Indie" character="Acoustic" version="1"
@@ -999,6 +1083,9 @@
     <Param id="windBright" value="0.32"/>
     <Param id="windAir" value="0.7"/>
     <Param id="windDynamics" value="0.35"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.72"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Tuba" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -1018,6 +1105,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.05"/>
   </VaskikasPreset>
   <VaskikasPreset name="Marching Tuba" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -1067,6 +1157,9 @@
     <Param id="windDynamics" value="0.35"/>
     <Param id="windVibrato" value="0.4"/>
     <Param id="windSlur" value="0.42"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.65"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tuba Bass" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -1088,6 +1181,9 @@
     <Param id="windStage" value="0.1"/>
     <Param id="windBright" value="0.45"/>
     <Param id="windHuman" value="0.3"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Grumbling Tuba" category="Solo Brass" genre="Orchestral" character="Acoustic" version="1"
@@ -1110,6 +1206,9 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.65"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.48"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Flute" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1155,6 +1254,9 @@
     <Param id="windAir" value="0.58"/>
     <Param id="windBright" value="0.42"/>
     <Param id="windDynamics" value="0.45"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bird Flute" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1177,6 +1279,9 @@
     <Param id="windFrill" value="6"/>
     <Param id="windFrills" value="0.6"/>
     <Param id="windVibrato" value="0.2"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.46"/>
   </VaskikasPreset>
   <VaskikasPreset name="Fluttering Flute" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1198,6 +1303,9 @@
     <Param id="windStage" value="0.4"/>
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.6"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.39"/>
   </VaskikasPreset>
   <VaskikasPreset name="Close Flute" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -1218,6 +1326,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.12"/>
     <Param id="windAir" value="0.57"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.25"/>
   </VaskikasPreset>
   <VaskikasPreset name="Lo-fi Flute" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -1249,6 +1360,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.93"/>
   </VaskikasPreset>
   <VaskikasPreset name="Jazz Flute" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -1271,6 +1385,9 @@
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.6"/>
     <Param id="windAir" value="0.59"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.29"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute" category="Solo Woodwinds" genre="Ambient" character="Acoustic" version="1"
@@ -1290,6 +1407,9 @@
     <Param id="fxRvDecay" value="3.2"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.4"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute at Dusk" category="Solo Woodwinds" genre="Ambient" character="Acoustic" version="1"
@@ -1367,6 +1487,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.1"/>
     <Param id="windAir" value="0.54"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.64"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Piccolo" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1386,6 +1509,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.45"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Whistling Piccolo" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1408,6 +1534,9 @@
     <Param id="windVibrato" value="0.1"/>
     <Param id="windBright" value="0.4"/>
     <Param id="windAir" value="0.35"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.69"/>
   </VaskikasPreset>
   <VaskikasPreset name="March Piccolo" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1453,6 +1582,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.38"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Singing Oboe" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1499,6 +1631,9 @@
     <Param id="windStage" value="0.8"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.25"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Snake Oboe" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1545,6 +1680,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.08"/>
     <Param id="windHuman" value="0.4"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.51"/>
   </VaskikasPreset>
   <VaskikasPreset name="English Horn" category="Solo Woodwinds" genre="Cinematic" character="Acoustic" version="1"
@@ -1564,6 +1702,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.42"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Lonely English Horn" category="Solo Woodwinds" genre="Cinematic" character="Acoustic" version="1"
@@ -1615,6 +1756,9 @@
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.4"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Close English Horn" category="Solo Woodwinds" genre="Cinematic" character="Acoustic" version="1"
@@ -1635,6 +1779,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.1"/>
     <Param id="windBright" value="0.46"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Clarinet" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1654,6 +1801,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.38"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.94"/>
   </VaskikasPreset>
   <VaskikasPreset name="Whispering Clarinet" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1676,6 +1826,9 @@
     <Param id="windDynamics" value="0.3"/>
     <Param id="windBright" value="0.3"/>
     <Param id="windAir" value="0.62"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.87"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dancing Clarinet" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1699,6 +1852,9 @@
     <Param id="windDynamics" value="0.7"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.3"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Swing Clarinet" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -1748,6 +1904,9 @@
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.68"/>
     <Param id="windVibrato" value="0.4"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.01"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gliding Clarinet" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -1768,6 +1927,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windSlur" value="0.95"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.45"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bedroom Clarinet" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -1790,6 +1952,9 @@
     <Param id="windAir" value="0.78"/>
     <Param id="windBright" value="0.38"/>
     <Param id="windDynamics" value="0.35"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bass Clarinet" category="Solo Woodwinds" genre="Cinematic" character="Acoustic" version="1"
@@ -1809,6 +1974,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.47"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bass Clarinet Shadows" category="Solo Woodwinds" genre="Cinematic" character="Acoustic" version="1"
@@ -1881,6 +2049,9 @@
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.72"/>
     <Param id="windDynamics" value="0.8"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.93"/>
   </VaskikasPreset>
   <VaskikasPreset name="Concert Bassoon" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1900,6 +2071,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.36"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.1"/>
   </VaskikasPreset>
   <VaskikasPreset name="Comic Bassoon" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1973,6 +2147,9 @@
     <Param id="windStage" value="0.36"/>
     <Param id="windBright" value="0.32"/>
     <Param id="windDynamics" value="0.4"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.24"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dry Bassoon" category="Solo Woodwinds" genre="Orchestral" character="Acoustic" version="1"
@@ -1992,6 +2169,9 @@
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.08"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.29"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soprano Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2012,6 +2192,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.22"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.95"/>
   </VaskikasPreset>
   <VaskikasPreset name="Smooth Soprano Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2067,6 +2250,9 @@
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.7"/>
     <Param id="windDynamics" value="0.7"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.4"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soprano Sax Far Off" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2087,6 +2273,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.9"/>
     <Param id="windAir" value="0.6"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.9"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2107,6 +2296,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.12"/>
   </VaskikasPreset>
   <VaskikasPreset name="Cool Alto Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2183,6 +2375,9 @@
     <Param id="windBright" value="0.44"/>
     <Param id="windVibrato" value="0.55"/>
     <Param id="windHuman" value="0.4"/>
+    <Param id="bowPhrase" value="1265"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.64"/>
   </VaskikasPreset>
   <VaskikasPreset name="Funk Alto Sax" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -2242,6 +2437,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.59"/>
   </VaskikasPreset>
   <VaskikasPreset name="House Sax" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -2269,6 +2467,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.45"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.09"/>
   </VaskikasPreset>
   <VaskikasPreset name="Screaming Alto Sax" category="Solo Woodwinds" genre="Pop" character="Acoustic" version="1"
@@ -2292,6 +2493,9 @@
     <Param id="windFrills" value="0.8"/>
     <Param id="windBright" value="0.8"/>
     <Param id="windDynamics" value="0.8"/>
+    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.7"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tenor Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2312,6 +2516,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.35"/>
   </VaskikasPreset>
   <VaskikasPreset name="Breathy Tenor Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2364,6 +2571,9 @@
     <Param id="windDynamics" value="0.75"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.4"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.58"/>
   </VaskikasPreset>
   <VaskikasPreset name="Honking Tenor Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2418,6 +2628,9 @@
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.45"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dusty Tenor Loop" category="Solo Woodwinds" genre="Hip-hop" character="Acoustic" version="1"
@@ -2473,6 +2686,9 @@
     <Param id="fxChMix" value="0.3"/>
     <Param id="fxChType" value="0"/>
     <Param id="fxChRate" value="0.2"/>
+    <Param id="bowPhrase" value="1270"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.22"/>
   </VaskikasPreset>
   <VaskikasPreset name="Baritone Sax" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2493,6 +2709,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windVibrato" value="0.45"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.66"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bari Riff" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2540,6 +2759,9 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.6"/>
     <Param id="windBright" value="0.72"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.28"/>
   </VaskikasPreset>
   <VaskikasPreset name="Mellow Bari" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2563,6 +2785,9 @@
     <Param id="windAir" value="0.7"/>
     <Param id="windVibrato" value="0.6"/>
     <Param id="windSlur" value="0.42"/>
+    <Param id="bowPhrase" value="1267"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.01"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bari Bass Line" category="Solo Woodwinds" genre="Jazz" character="Acoustic" version="1"
@@ -2585,6 +2810,9 @@
     <Param id="windHuman" value="0.3"/>
     <Param id="windBright" value="0.52"/>
     <Param id="windEnds" value="0.12"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Section" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2626,6 +2854,9 @@
     <Param id="windStage" value="0.45"/>
     <Param id="windBright" value="0.7"/>
     <Param id="windDynamics" value="0.75"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Trumpet Section" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2645,6 +2876,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windMute" value="1"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.66"/>
   </VaskikasPreset>
   <VaskikasPreset name="Fluttering Trumpets" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2666,6 +2900,9 @@
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.6"/>
     <Param id="windMute" value="1"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.76"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpets Far Away" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2685,6 +2922,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="1"/>
     <Param id="windBright" value="0.4"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.21"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horn Section" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2703,6 +2943,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.55"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns Bells Up" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2770,6 +3013,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.55"/>
     <Param id="windMute" value="6"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soft Horn Chords" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2791,6 +3037,9 @@
     <Param id="windBright" value="0.34"/>
     <Param id="windDynamics" value="0.3"/>
     <Param id="windEnds" value="0.55"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.89"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombone Section" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2809,6 +3058,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.45"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.57"/>
   </VaskikasPreset>
   <VaskikasPreset name="Solemn Trombones" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2876,6 +3128,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.2"/>
     <Param id="windMute" value="5"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.47"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sliding Trombones" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -2896,6 +3151,9 @@
     <Param id="windStage" value="0.2"/>
     <Param id="windFrill" value="3"/>
     <Param id="windFrills" value="0.6"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.12"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Brass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -2939,6 +3197,9 @@
     <Param id="windBright" value="0.7"/>
     <Param id="windDynamics" value="0.85"/>
     <Param id="windPlayers" value="0.8"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.84"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Swells" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -2966,6 +3227,9 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="0.35"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-11.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Quiet Brass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -2986,6 +3250,9 @@
     <Param id="windStage" value="0.5"/>
     <Param id="windBright" value="0.34"/>
     <Param id="windDynamics" value="0.3"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.69"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Staccato" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3062,6 +3329,9 @@
     <Param id="windDynamics" value="0.7"/>
     <Param id="windBright" value="0.7"/>
     <Param id="windEnds" value="0.05"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-6.39"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trembling Brass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3083,6 +3353,9 @@
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.7"/>
     <Param id="windBright" value="0.66"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.02"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Brass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3102,6 +3375,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
     <Param id="windMute" value="2"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.07"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass in the Church" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3121,6 +3397,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.9"/>
     <Param id="windBright" value="0.46"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Band" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3142,6 +3421,9 @@
     <Param id="windVibrato" value="0.8"/>
     <Param id="windBright" value="0.44"/>
     <Param id="windPlayers" value="0.65"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pop Horns" category="Sections" genre="Pop" character="Acoustic" version="1"
@@ -3202,6 +3484,9 @@
     <Param id="windBright" value="0.68"/>
     <Param id="windDynamics" value="0.6"/>
     <Param id="windEnds" value="0"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.68"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soul Horns" category="Sections" genre="Pop" character="Acoustic" version="1"
@@ -3224,6 +3509,9 @@
     <Param id="windBright" value="0.48"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.4"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Falling Horns" category="Sections" genre="Pop" character="Acoustic" version="1"
@@ -3269,6 +3557,9 @@
     <Param id="windFrill" value="5"/>
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.68"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Disco Horns" category="Sections" genre="Pop" character="Acoustic" version="1"
@@ -3324,6 +3615,9 @@
     <Param id="windVibrato" value="0.3"/>
     <Param id="windHuman" value="0.75"/>
     <Param id="windTuning" value="0.2"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.97"/>
   </VaskikasPreset>
   <VaskikasPreset name="Scooping Horns" category="Sections" genre="Pop" character="Acoustic" version="1"
@@ -3344,6 +3638,9 @@
     <Param id="windStage" value="0.15"/>
     <Param id="windFrill" value="2"/>
     <Param id="windFrills" value="0.5"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.45"/>
   </VaskikasPreset>
   <VaskikasPreset name="Big Band Saxes" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3363,6 +3660,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windStage" value="0.25"/>
     <Param id="windVibrato" value="0.6"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.58"/>
   </VaskikasPreset>
   <VaskikasPreset name="Velvet Saxes" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3410,6 +3710,9 @@
     <Param id="windDynamics" value="0.8"/>
     <Param id="windFrill" value="1"/>
     <Param id="windFrills" value="0.4"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sax Riffs" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3455,6 +3758,9 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.5"/>
     <Param id="windBright" value="0.66"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Swelling Saxes" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3480,6 +3786,9 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="0.3"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-5.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sax Quartet" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3525,6 +3834,9 @@
     <Param id="windDynamics" value="0.35"/>
     <Param id="windVibrato" value="0.4"/>
     <Param id="windAir" value="0.6"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="4.07"/>
   </VaskikasPreset>
   <VaskikasPreset name="Minimal Sax Quartet" category="Sections" genre="Jazz" character="Acoustic" version="1"
@@ -3568,6 +3880,9 @@
     <Param id="fxRvDecay" value="4.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.9"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.68"/>
   </VaskikasPreset>
   <VaskikasPreset name="Wind Quintet" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3586,6 +3901,9 @@
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Playful Quintet" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3654,6 +3972,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.08"/>
     <Param id="windHuman" value="0.35"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Orchestral Woodwinds" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3672,6 +3993,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.42"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Chords" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3741,6 +4065,9 @@
     <Param id="windStage" value="0.42"/>
     <Param id="windFrill" value="6"/>
     <Param id="windFrills" value="0.6"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwinds in the Mist" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3761,6 +4088,9 @@
     <Param id="windStage" value="1"/>
     <Param id="windAir" value="0.75"/>
     <Param id="windBright" value="0.34"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.18"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Staccato" category="Sections" genre="Orchestral" character="Acoustic" version="1"
@@ -3796,6 +4126,9 @@
     <Param id="windLane15" value="3"/>
     <Param id="windLane16" value="3"/>
     <Param id="windDynamics" value="0.7"/>
+    <Param id="bowPhrase" value="1283"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.18"/>
   </VaskikasPreset>
   <VaskikasPreset name="Clarinet Choir" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3815,6 +4148,9 @@
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.88"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute Choir" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3835,6 +4171,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
     <Param id="windAir" value="0.54"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Band" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3855,6 +4194,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
     <Param id="windVibrato" value="0.3"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Low Clarinets" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3875,6 +4217,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
     <Param id="windBright" value="0.42"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.18"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bassoon Band" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3894,6 +4239,9 @@
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.26"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flugelhorn Choir" category="Sections" genre="Indie" character="Acoustic" version="1"
@@ -3938,6 +4286,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windStage" value="0.35"/>
     <Param id="windBright" value="0.42"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns and Horizon" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3959,6 +4310,9 @@
     <Param id="windPlayers" value="0.85"/>
     <Param id="windBright" value="0.55"/>
     <Param id="windDynamics" value="0.65"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.41"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombone Sunrise" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -3980,6 +4334,9 @@
     <Param id="windDynamics" value="0.35"/>
     <Param id="windBright" value="0.44"/>
     <Param id="windEnds" value="0.55"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flutes in Glass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4001,6 +4358,9 @@
     <Param id="windPlayers" value="0.6"/>
     <Param id="windVibrato" value="0.2"/>
     <Param id="windBright" value="0.55"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.68"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reed Choir" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4022,6 +4382,9 @@
     <Param id="windPlayers" value="0.65"/>
     <Param id="windVibrato" value="0.35"/>
     <Param id="windBright" value="0.4"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.35"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bari Wall" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4043,6 +4406,9 @@
     <Param id="windPlayers" value="0.7"/>
     <Param id="windBright" value="0.66"/>
     <Param id="windDynamics" value="0.7"/>
+    <Param id="bowPhrase" value="1268"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpets in Cups" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4063,6 +4429,9 @@
     <Param id="windStage" value="0.3"/>
     <Param id="windMute" value="2"/>
     <Param id="windVibrato" value="0.5"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.33"/>
   </VaskikasPreset>
   <VaskikasPreset name="Harmon Trio" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4083,6 +4452,9 @@
     <Param id="windStage" value="0.25"/>
     <Param id="windMute" value="3"/>
     <Param id="windVibrato" value="0.3"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.15"/>
   </VaskikasPreset>
   <VaskikasPreset name="Legato Brass" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4119,6 +4491,9 @@
     <Param id="windLane16" value="6"/>
     <Param id="windBright" value="0.46"/>
     <Param id="windDynamics" value="0.45"/>
+    <Param id="bowPhrase" value="1272"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.26"/>
   </VaskikasPreset>
   <VaskikasPreset name="Double Tongued Trumpets" category="Sections" genre="Cinematic" character="Acoustic" version="1"
@@ -4154,6 +4529,9 @@
     <Param id="windLane15" value="7"/>
     <Param id="windLane16" value="7"/>
     <Param id="windBright" value="0.62"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.07"/>
   </VaskikasPreset>
   <VaskikasPreset name="Principal Chorus" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4188,6 +4566,9 @@
     <Param id="orgStop14" value="0.9"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4222,6 +4603,9 @@
     <Param id="orgStop14" value="1"/>
     <Param id="orgStop15" value="0.8"/>
     <Param id="orgStop16" value="1"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hymn Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4293,6 +4677,9 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soft Flutes" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4327,6 +4714,9 @@
     <Param id="orgStop14" value="0.5"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flutes and Tremulant" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4362,6 +4752,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgTremulant" value="0.5"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gedackt 8" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4396,6 +4789,9 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Little Chamber Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4431,6 +4827,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.69"/>
   </VaskikasPreset>
   <VaskikasPreset name="Voix Celeste" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4466,6 +4865,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSwell" value="0.7"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.42"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gamba and Bourdon" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4500,6 +4902,9 @@
     <Param id="orgStop14" value="0.6"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.23"/>
   </VaskikasPreset>
   <VaskikasPreset name="Solo Trumpet Stop" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4535,6 +4940,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.68"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Stop" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4571,6 +4979,9 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgTremulant" value="0.3"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Tune" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4605,6 +5016,9 @@
     <Param id="orgStop14" value="0.9"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Toccata Organ" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4678,6 +5092,9 @@
     <Param id="orgStop14" value="0.4"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.22"/>
   </VaskikasPreset>
   <VaskikasPreset name="Cornet" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4713,6 +5130,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.31"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bells of the Mixture" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4747,6 +5167,9 @@
     <Param id="orgStop14" value="0"/>
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Deep Pedal" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4782,6 +5205,9 @@
     <Param id="orgStop15" value="1"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="84"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.53"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pedal Reeds" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4817,6 +5243,9 @@
     <Param id="orgStop15" value="0.5"/>
     <Param id="orgStop16" value="1"/>
     <Param id="orgSplit" value="84"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.15"/>
   </VaskikasPreset>
   <VaskikasPreset name="Swell Reeds, Shut" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4852,6 +5281,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSwell" value="0.15"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Meditation" category="Pipe Organ" genre="Church" character="Acoustic" version="1"
@@ -4926,6 +5358,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSwell" value="0.6"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.39"/>
   </VaskikasPreset>
   <VaskikasPreset name="Old Village Organ" category="Pipe Organ" genre="Church" character="Classic" version="1"
@@ -5004,6 +5439,9 @@
     <Param id="orgChiff" value="0.85"/>
     <Param id="orgWind" value="0.5"/>
     <Param id="windBright" value="0.58"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.45"/>
   </VaskikasPreset>
   <VaskikasPreset name="Romantic Organ" category="Pipe Organ" genre="Church" character="Classic" version="1"
@@ -5042,6 +5480,9 @@
     <Param id="orgSpeech" value="0.7"/>
     <Param id="windBright" value="0.42"/>
     <Param id="orgSwell" value="0.8"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.22"/>
   </VaskikasPreset>
   <VaskikasPreset name="French Reeds" category="Pipe Organ" genre="Church" character="Classic" version="1"
@@ -5077,6 +5518,9 @@
     <Param id="orgStop15" value="0"/>
     <Param id="orgStop16" value="1"/>
     <Param id="orgSwell" value="0.9"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.14"/>
   </VaskikasPreset>
   <VaskikasPreset name="Broken Bellows" category="Pipe Organ" genre="Church" character="Classic" version="1"
@@ -5116,6 +5560,9 @@
     <Param id="orgTremulant" value="0.2"/>
     <Param id="orgTremRate" value="2.9"/>
     <Param id="orgAir" value="0.9"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.16"/>
   </VaskikasPreset>
   <VaskikasPreset name="Regal" category="Pipe Organ" genre="Church" character="Classic" version="1"
@@ -5152,6 +5599,9 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
     <Param id="windBright" value="0.62"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.24"/>
   </VaskikasPreset>
   <VaskikasPreset name="Space Organ" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
@@ -5235,6 +5685,9 @@
     <Param id="orgTremRate" value="6.6"/>
     <Param id="orgMistuned" value="1"/>
     <Param id="orgWind" value="0.8"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.69"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Swell" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
@@ -5273,6 +5726,9 @@
     <Param id="windDynamics" value="0"/>
     <Param id="orgSwell" value="0.6"/>
     <Param id="orgChiff" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.08"/>
   </VaskikasPreset>
   <VaskikasPreset name="Icy Organ" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
@@ -5309,6 +5765,9 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="0"/>
     <Param id="orgSwell" value="0.8"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Monolith" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
@@ -5345,6 +5804,9 @@
     <Param id="orgStop16" value="1"/>
     <Param id="orgSplit" value="72"/>
     <Param id="windBright" value="0.55"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ and Its Shadow" category="Pipe Organ" genre="Cinematic" character="Unique" version="1"
@@ -5382,6 +5844,9 @@
     <Param id="granFrom" value="2"/>
     <Param id="granPitch" value="-12"/>
     <Param id="xyX" value="0.7"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Cathedral Machine" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5423,6 +5888,9 @@
     <Param id="orgStop16" value="0"/>
     <Param id="orgWind" value="0.7"/>
     <Param id="orgTremulant" value="0.15"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.42"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Under Water" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5468,6 +5936,9 @@
     <Param id="fxPhMix" value="0.4"/>
     <Param id="fxPhRate" value="0.15"/>
     <Param id="fxPhDepth" value="0.6"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.35"/>
   </VaskikasPreset>
   <VaskikasPreset name="Glass Organ" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5509,6 +5980,9 @@
     <Param id="orgStop16" value="0"/>
     <Param id="resonance" value="0.14"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.86"/>
   </VaskikasPreset>
   <VaskikasPreset name="Church in the Clouds" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5552,6 +6026,9 @@
     <Param id="granFrom" value="2"/>
     <Param id="xyX" value="0.75"/>
     <Param id="orgSplit" value="0"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dark Nave" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5592,6 +6069,9 @@
     <Param id="orgStop15" value="0.8"/>
     <Param id="orgStop16" value="0"/>
     <Param id="orgSplit" value="60"/>
+    <Param id="bowPhrase" value="1276"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.13"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hammering Nave" category="Pipe Organ" genre="Ambient" character="Morphing" version="1"
@@ -5653,6 +6133,9 @@
     <Param id="gateStep14" value="0"/>
     <Param id="gateStep15" value="0.66667"/>
     <Param id="gateStep16" value="1"/>
+    <Param id="bowPhrase" value="1275"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="4.07"/>
   </VaskikasPreset>
   <VaskikasPreset name="Synth Through a Horn" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5679,6 +6162,9 @@
     <Param id="cutoff" value="5200"/>
     <Param id="ampAttack" value="0.03"/>
     <Param id="ampRelease" value="0.4"/>
+    <Param id="bowPhrase" value="1285"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.82"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Start, Glass Body" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5712,6 +6198,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombones Say Ah" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5739,6 +6228,9 @@
     <Param id="cutoff" value="1100"/>
     <Param id="ampAttack" value="0.1"/>
     <Param id="ampRelease" value="0.8"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.08"/>
   </VaskikasPreset>
   <VaskikasPreset name="Clarinet to Saw" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5762,6 +6254,9 @@
     <Param id="mod1Src" value="7"/>
     <Param id="mod1Dst" value="7"/>
     <Param id="mod1Amt" value="1"/>
+    <Param id="bowPhrase" value="1270"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.28"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horn of Glass" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5783,6 +6278,9 @@
     <Param id="windOther" value="29"/>
     <Param id="toneMorph" value="0.75"/>
     <Param id="windVibrato" value="0.4"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.62"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute of Sines" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5809,6 +6307,9 @@
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.77"/>
   </VaskikasPreset>
   <VaskikasPreset name="Electric Trumpet" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5839,6 +6340,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.7"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tenor Machine" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5864,6 +6368,9 @@
     <Param id="cutoff" value="2600"/>
     <Param id="ampAttack" value="0.01"/>
     <Param id="ampRelease" value="0.25"/>
+    <Param id="bowPhrase" value="1270"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.12"/>
   </VaskikasPreset>
   <VaskikasPreset name="Choir of Trumpets" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5885,6 +6392,9 @@
     <Param id="windOther" value="31"/>
     <Param id="toneMorph" value="0.65"/>
     <Param id="windBright" value="0.45"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe and Its Double" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5908,6 +6418,9 @@
     <Param id="cutoff" value="1800"/>
     <Param id="ampAttack" value="0.02"/>
     <Param id="ampRelease" value="0.4"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bassoon Robot" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5931,6 +6444,9 @@
     <Param id="windHuman" value="0"/>
     <Param id="windVibrato" value="0"/>
     <Param id="windEnds" value="0"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="4.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reeds From Nowhere" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -5956,6 +6472,9 @@
     <Param id="windVibrato" value="0.7"/>
     <Param id="granPitch" value="12"/>
     <Param id="granFrom" value="2"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.72"/>
   </VaskikasPreset>
   <VaskikasPreset name="Synth Brass and Horns" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -5987,6 +6506,9 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="0.9"/>
     <Param id="ampRelease" value="0.25"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.67"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns Plus Octave Saw" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6012,6 +6534,9 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="0.8"/>
     <Param id="ampRelease" value="0.15"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Vocoder Horns" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6038,6 +6563,9 @@
     <Param id="fxChMix" value="0.3"/>
     <Param id="fxChType" value="1"/>
     <Param id="fxChRate" value="0.5"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.61"/>
   </VaskikasPreset>
   <VaskikasPreset name="Saxes in a Bell Jar" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6064,6 +6592,9 @@
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
     <Param id="ampRelease" value="0.2"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-6.33"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Laser" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6101,6 +6632,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1271"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute Pluck" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6133,6 +6667,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Trumpet Keys" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6161,6 +6698,9 @@
     <Param id="ampDecay" value="0.9"/>
     <Param id="ampSustain" value="0.3"/>
     <Param id="ampRelease" value="0.4"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sub Tuba" category="Hybrids" genre="Pop" character="Unique" version="1"
@@ -6186,6 +6726,9 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="1"/>
     <Param id="ampRelease" value="0.15"/>
+    <Param id="bowPhrase" value="1282"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-6.67"/>
   </VaskikasPreset>
   <VaskikasPreset name="House Sax Stabs" category="Hybrids" genre="House" character="Unique" version="1"
@@ -6270,6 +6813,9 @@
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
     <Param id="ampRelease" value="0.15"/>
+    <Param id="bowPhrase" value="1270"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Filtered Horn Loop" category="Hybrids" genre="House" character="Unique" version="1"
@@ -6298,6 +6844,9 @@
     <Param id="fxPhMix" value="0.3"/>
     <Param id="fxPhRate" value="0.15"/>
     <Param id="fxPhDepth" value="0.6"/>
+    <Param id="bowPhrase" value="1273"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.64"/>
   </VaskikasPreset>
   <VaskikasPreset name="Acid Clarinet" category="Hybrids" genre="House" character="Unique" version="1"
@@ -6341,6 +6890,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.21"/>
   </VaskikasPreset>
   <VaskikasPreset name="Slow Metamorphosis" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6363,6 +6915,9 @@
     <Param id="toneMorph" value="0.5"/>
     <Param id="toneLfoRate" value="0.05"/>
     <Param id="toneLfoDepth" value="1"/>
+    <Param id="bowPhrase" value="1285"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.54"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bassoon to Trumpet" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6389,6 +6944,9 @@
     <Param id="mod2Src" value="5"/>
     <Param id="mod2Dst" value="7"/>
     <Param id="mod2Amt" value="0.6"/>
+    <Param id="bowPhrase" value="1285"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute to Horn" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6414,6 +6972,9 @@
     <Param id="modEnvA" value="2.5"/>
     <Param id="modEnvD" value="3"/>
     <Param id="modEnvS" value="0.6"/>
+    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.01"/>
   </VaskikasPreset>
   <VaskikasPreset name="Two Reeds in One" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6434,6 +6995,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windOther" value="7"/>
     <Param id="toneMorph" value="0.5"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.15"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sax to Voice" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6457,6 +7021,9 @@
     <Param id="toneLfoRate" value="0.08"/>
     <Param id="toneLfoDepth" value="0.7"/>
     <Param id="windVibrato" value="0.7"/>
+    <Param id="bowPhrase" value="1270"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.78"/>
   </VaskikasPreset>
   <VaskikasPreset name="Breath Becomes Pad" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6484,6 +7051,9 @@
     <Param id="ampAttack" value="1.2"/>
     <Param id="ampRelease" value="3"/>
     <Param id="windAir" value="0.6"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="5.6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pad Becomes Horn" category="Hybrids" genre="Ambient" character="Morphing" version="1"
@@ -6508,6 +7078,9 @@
     <Param id="cutoff" value="1100"/>
     <Param id="ampAttack" value="0.3"/>
     <Param id="ampRelease" value="2"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.87"/>
   </VaskikasPreset>
   <VaskikasPreset name="Breathing Brass Pad" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6573,6 +7146,9 @@
     <Param id="fxRvDecay" value="4.4"/>
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windBright" value="0.38"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.71"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute Fog" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6608,6 +7184,9 @@
     <Param id="granSpread" value="1.2"/>
     <Param id="xyX" value="0.8"/>
     <Param id="windAir" value="0.57"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.66"/>
   </VaskikasPreset>
   <VaskikasPreset name="Clarinet Sea" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6639,6 +7218,9 @@
     <Param id="fxRvDamp" value="0.5"/>
     <Param id="windBright" value="0.4"/>
     <Param id="granPitch" value="-12"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Endless Low Brass" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6672,6 +7254,9 @@
     <Param id="toneMorph" value="0.5"/>
     <Param id="toneLfoRate" value="0.09"/>
     <Param id="toneLfoDepth" value="1"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.32"/>
   </VaskikasPreset>
   <VaskikasPreset name="Saxophone Clouds" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6705,6 +7290,9 @@
     <Param id="windBright" value="0.32"/>
     <Param id="granPitch" value="12"/>
     <Param id="xyX" value="0.7"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Northern Winds" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6739,6 +7327,9 @@
     <Param id="toneLfoRate" value="0.07"/>
     <Param id="toneLfoDepth" value="0.6"/>
     <Param id="windStage" value="0.8"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.47"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute Lake" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6774,6 +7365,9 @@
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.5"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.02"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns Under Ice" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6808,6 +7402,9 @@
     <Param id="fxPhMix" value="0.35"/>
     <Param id="fxPhRate" value="0.06"/>
     <Param id="fxPhDepth" value="0.6"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.71"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Haze" category="Pads" genre="Ambient" character="Unique" version="1"
@@ -6843,6 +7440,9 @@
     <Param id="fxChMix" value="0.3"/>
     <Param id="fxChType" value="0"/>
     <Param id="fxChRate" value="0.5"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.34"/>
   </VaskikasPreset>
   <VaskikasPreset name="Titan Pad" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -6875,6 +7475,9 @@
     <Param id="windBright" value="0.6"/>
     <Param id="hybHorn" value="0.5"/>
     <Param id="hybBrass" value="0.6"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.83"/>
   </VaskikasPreset>
   <VaskikasPreset name="Rising Brass Pad" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -6914,6 +7517,9 @@
     <Param id="mod2Dst" value="1"/>
     <Param id="mod2Amt" value="0.5"/>
     <Param id="windDynamics" value="0.4"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-16.77"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bassoon Abyss" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -6945,6 +7551,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windBright" value="0.4"/>
     <Param id="granPitch" value="-12"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.53"/>
   </VaskikasPreset>
   <VaskikasPreset name="Vowel Brass Pad" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -6978,6 +7587,9 @@
     <Param id="toneMorph" value="0.5"/>
     <Param id="toneLfoRate" value="0.06"/>
     <Param id="toneLfoDepth" value="0.8"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.59"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reeds and Rust" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -7014,6 +7626,9 @@
     <Param id="fxDistType" value="7"/>
     <Param id="fxDistDrive" value="0.3"/>
     <Param id="fxDistTone" value="0.7"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Quintet Halo" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -7046,6 +7661,9 @@
     <Param id="resonance" value="0.14"/>
     <Param id="granPitch" value="12"/>
     <Param id="granFrom" value="2"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.29"/>
   </VaskikasPreset>
   <VaskikasPreset name="Slow Dawn" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -7081,6 +7699,9 @@
     <Param id="windDynamics" value="0.3"/>
     <Param id="hybStart" value="-0.7"/>
     <Param id="hybStartTime" value="2.5"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.06"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tuba Mountains" category="Pads" genre="Cinematic" character="Unique" version="1"
@@ -7110,6 +7731,9 @@
     <Param id="fxRvSize" value="0.88"/>
     <Param id="fxRvDecay" value="3.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Supersaw Pad" category="Pads" genre="Trance" character="Unique" version="1"
@@ -7141,6 +7765,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="synSection" value="1"/>
     <Param id="windBright" value="0.5"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.86"/>
   </VaskikasPreset>
   <VaskikasPreset name="Anthem Horn Pad" category="Pads" genre="Trance" character="Unique" version="1"
@@ -7213,6 +7840,9 @@
     <Param id="toneMorph" value="0.5"/>
     <Param id="toneLfoRate" value="0.1"/>
     <Param id="toneLfoDepth" value="0.6"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.71"/>
   </VaskikasPreset>
   <VaskikasPreset name="Gated Brass Pad" category="Pads" genre="Trance" character="Unique" version="1"
@@ -7264,6 +7894,9 @@
     <Param id="gateStep14" value="0.66667"/>
     <Param id="gateStep15" value="1"/>
     <Param id="gateStep16" value="0.66667"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Mellow Flute Tape" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7300,6 +7933,9 @@
     <Param id="fxDistType" value="4"/>
     <Param id="fxDistDrive" value="0.3"/>
     <Param id="fxDistTone" value="0.7"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Paper Flutes" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7331,6 +7967,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windAir" value="1"/>
     <Param id="windBright" value="0.3"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.75"/>
   </VaskikasPreset>
   <VaskikasPreset name="Velvet Flugelhorns" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7361,6 +8000,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windBright" value="0.4"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.84"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bari Drone" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7391,6 +8033,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windBright" value="0.42"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.53"/>
   </VaskikasPreset>
   <VaskikasPreset name="Baritone Horn Haze" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7424,6 +8069,9 @@
     <Param id="fxChMix" value="0.35"/>
     <Param id="fxChType" value="1"/>
     <Param id="fxChRate" value="0.3"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.73"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soprano Shimmer" category="Pads" genre="Indie" character="Unique" version="1"
@@ -7457,6 +8105,9 @@
     <Param id="granFrom" value="2"/>
     <Param id="xyX" value="0.75"/>
     <Param id="windBright" value="0.4"/>
+    <Param id="bowPhrase" value="1278"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.94"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Saw Lead" category="Leads" genre="Trance" character="Unique" version="1"
@@ -7546,6 +8197,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.88"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reed Laser" category="Leads" genre="Trance" character="Unique" version="1"
@@ -7581,6 +8235,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.83"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soprano Sky Lead" category="Leads" genre="Trance" character="Unique" version="1"
@@ -7614,6 +8271,9 @@
     <Param id="fxDlTime" value="6"/>
     <Param id="fxDlFeed" value="0.45"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.23"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Night Lead" category="Leads" genre="Hip-hop" character="Unique" version="1"
@@ -7648,6 +8308,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.28"/>
   </VaskikasPreset>
   <VaskikasPreset name="Square Flute Lead" category="Leads" genre="Hip-hop" character="Unique" version="1"
@@ -7679,6 +8342,9 @@
     <Param id="windOther" value="26"/>
     <Param id="toneMorph" value="0.5"/>
     <Param id="windAir" value="0.6"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.93"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bone Whistle" category="Leads" genre="Hip-hop" character="Unique" version="1"
@@ -7709,6 +8375,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="28"/>
     <Param id="toneMorph" value="0.85"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.81"/>
   </VaskikasPreset>
   <VaskikasPreset name="West Coast Clarinet" category="Leads" genre="Hip-hop" character="Unique" version="1"
@@ -7739,6 +8408,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="28"/>
     <Param id="toneMorph" value="0.6"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.43"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sax and Saw" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7769,6 +8441,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windFrill" value="2"/>
     <Param id="windFrills" value="0.3"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.39"/>
   </VaskikasPreset>
   <VaskikasPreset name="Growl Lead" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7806,6 +8481,9 @@
     <Param id="fxDistType" value="3"/>
     <Param id="fxDistDrive" value="0.35"/>
     <Param id="fxDistTone" value="0.7"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-5.71"/>
   </VaskikasPreset>
   <VaskikasPreset name="Talking Lead" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7845,6 +8523,9 @@
     <Param id="mod2Src" value="7"/>
     <Param id="mod2Dst" value="13"/>
     <Param id="mod2Amt" value="0.8"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.62"/>
   </VaskikasPreset>
   <VaskikasPreset name="Falling Lead" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7875,6 +8556,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windFrill" value="3"/>
     <Param id="windFrills" value="0.6"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.97"/>
   </VaskikasPreset>
   <VaskikasPreset name="Hollow Clarinet Lead" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7903,6 +8587,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.45"/>
   </VaskikasPreset>
   <VaskikasPreset name="Piccolo Sparks" category="Leads" genre="Pop" character="Unique" version="1"
@@ -7938,6 +8625,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.5"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.88"/>
   </VaskikasPreset>
   <VaskikasPreset name="Breath Organ" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -7975,6 +8665,9 @@
     <Param id="toneMorph" value="1"/>
     <Param id="windAir" value="0.57"/>
     <Param id="windHuman" value="0.2"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.95"/>
   </VaskikasPreset>
   <VaskikasPreset name="Chiff Pluck" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8013,6 +8706,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Clarinet Marimba" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8048,6 +8744,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="28"/>
     <Param id="toneMorph" value="0.5"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Oboe Clavinet" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8082,6 +8781,9 @@
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windEnds" value="0"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Bells" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8117,6 +8819,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windOther" value="29"/>
     <Param id="toneMorph" value="0.7"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bassoon Pluck" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8151,6 +8856,9 @@
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windEnds" value="0"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horn Rhodes" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8188,6 +8896,9 @@
     <Param id="fxChMix" value="0.3"/>
     <Param id="fxChType" value="1"/>
     <Param id="fxChRate" value="0.5"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Harp of Reeds" category="Keys &amp; Plucks" genre="House" character="Unique" version="1"
@@ -8226,6 +8937,9 @@
     <Param id="fxDlTime" value="2"/>
     <Param id="fxDlFeed" value="0.4"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Growling Horn Bass" category="Basses" genre="House" character="Unique" version="1"
@@ -8268,6 +8982,9 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="13"/>
     <Param id="mod1Amt" value="0.9"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-5.83"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tuba and Saw" category="Basses" genre="House" character="Unique" version="1"
@@ -8301,6 +9018,9 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-5.95"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bari Bass" category="Basses" genre="House" character="Unique" version="1"
@@ -8334,6 +9054,9 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.59"/>
   </VaskikasPreset>
   <VaskikasPreset name="Bass Clarinet Sub" category="Basses" genre="House" character="Unique" version="1"
@@ -8367,6 +9090,9 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.17"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reed Rubber Bass" category="Basses" genre="House" character="Unique" version="1"
@@ -8453,6 +9179,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="hybHorn" value="1"/>
     <Param id="hybBrass" value="1"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.68"/>
   </VaskikasPreset>
   <VaskikasPreset name="Parade 808" category="Basses" genre="Hip-hop" character="Unique" version="1"
@@ -8488,6 +9217,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="hybStart" value="0.8"/>
     <Param id="hybStartTime" value="0.25"/>
+    <Param id="bowPhrase" value="1282"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.14"/>
   </VaskikasPreset>
   <VaskikasPreset name="Dirty Bari Bass" category="Basses" genre="Hip-hop" character="Unique" version="1"
@@ -8528,6 +9260,9 @@
     <Param id="fxDistType" value="7"/>
     <Param id="fxDistDrive" value="0.35"/>
     <Param id="fxDistTone" value="0.7"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-7.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Round Horn Bass" category="Basses" genre="Hip-hop" character="Unique" version="1"
@@ -8562,6 +9297,9 @@
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windBright" value="0.36"/>
+    <Param id="bowPhrase" value="1282"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-5.73"/>
   </VaskikasPreset>
   <VaskikasPreset name="Drone Bass Reeds" category="Basses" genre="Hip-hop" character="Unique" version="1"
@@ -8599,6 +9337,9 @@
     <Param id="toneMorph" value="0.4"/>
     <Param id="toneLfoRate" value="0.1"/>
     <Param id="toneLfoDepth" value="0.8"/>
+    <Param id="bowPhrase" value="1282"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.12"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Dust" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8633,6 +9374,9 @@
     <Param id="granPitch" value="12"/>
     <Param id="granSpread" value="1.5"/>
     <Param id="grainSize" value="0.25"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpets in Pieces" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8668,6 +9412,9 @@
     <Param id="granPitch" value="-12"/>
     <Param id="grainSize" value="0.2"/>
     <Param id="granDensity" value="3"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.62"/>
   </VaskikasPreset>
   <VaskikasPreset name="Air Shaft" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8704,6 +9451,9 @@
     <Param id="granFrom" value="2"/>
     <Param id="windOther" value="28"/>
     <Param id="toneMorph" value="0.6"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.97"/>
   </VaskikasPreset>
   <VaskikasPreset name="Growling Deep" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8737,6 +9487,9 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.8"/>
     <Param id="granPitch" value="-24"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-1.49"/>
   </VaskikasPreset>
   <VaskikasPreset name="Reed Swarm" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8771,6 +9524,9 @@
     <Param id="windHuman" value="1"/>
     <Param id="granPitch" value="0"/>
     <Param id="windFrill" value="6"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Frozen Horns" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8805,6 +9561,9 @@
     <Param id="toneMorph" value="0.6"/>
     <Param id="granPitch" value="12"/>
     <Param id="windVibrato" value="0"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.53"/>
   </VaskikasPreset>
   <VaskikasPreset name="Radio Brass" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8843,6 +9602,9 @@
     <Param id="fxEOn" value="1"/>
     <Param id="fxELoCut" value="350"/>
     <Param id="fxEHiCut" value="3200"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.7"/>
   </VaskikasPreset>
   <VaskikasPreset name="Whale Tuba" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8882,6 +9644,9 @@
     <Param id="fxDlTime" value="7"/>
     <Param id="fxDlFeed" value="0.6"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.28"/>
   </VaskikasPreset>
   <VaskikasPreset name="Breathing Forest" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8918,6 +9683,9 @@
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="0.3"/>
     <Param id="granFrom" value="2"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-9.87"/>
   </VaskikasPreset>
   <VaskikasPreset name="Vowel Storm" category="Textures" genre="Cinematic" character="Experimental" version="1"
@@ -8958,6 +9726,9 @@
     <Param id="mod2Src" value="1"/>
     <Param id="mod2Dst" value="4"/>
     <Param id="mod2Amt" value="0.3"/>
+    <Param id="bowPhrase" value="1284"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.41"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tresillo Saxes" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9009,6 +9780,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.58"/>
   </VaskikasPreset>
   <VaskikasPreset name="Chopped Horns" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9060,6 +9834,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.59"/>
   </VaskikasPreset>
   <VaskikasPreset name="Offbeat Brass" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9111,6 +9888,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.77"/>
   </VaskikasPreset>
   <VaskikasPreset name="Pumping Clarinets" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9162,6 +9942,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="4.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trance Trumpets" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9219,6 +10002,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="3.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Triplet Reeds" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9270,6 +10056,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.14"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute Morse" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9327,6 +10116,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.5"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="2.62"/>
   </VaskikasPreset>
   <VaskikasPreset name="Machine Room Brass" category="Rhythmic" genre="House" character="Unique" version="1"
@@ -9385,6 +10177,9 @@
     <Param id="fxDistType" value="3"/>
     <Param id="fxDistDrive" value="0.35"/>
     <Param id="fxDistTone" value="0.7"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.4"/>
   </VaskikasPreset>
   <VaskikasPreset name="Deep Horn Chords" category="Pads" genre="House" character="Unique" version="1"
@@ -9422,6 +10217,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-0.02"/>
   </VaskikasPreset>
   <VaskikasPreset name="Flute Garden" category="Pads" genre="House" character="Unique" version="1"
@@ -9460,6 +10258,9 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Saxes Through a Wall" category="Pads" genre="House" character="Unique" version="1"
@@ -9491,6 +10292,9 @@
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windBright" value="0.3"/>
     <Param id="windStage" value="0.8"/>
+    <Param id="bowPhrase" value="1286"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.04"/>
   </VaskikasPreset>
   <VaskikasPreset name="Braam" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -9562,6 +10366,9 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="1"/>
     <Param id="ampRelease" value="0.4"/>
+    <Param id="bowPhrase" value="1285"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.5"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ With Lungs" category="Hybrids" genre="Cinematic" character="Unique" version="1"
@@ -9584,6 +10391,9 @@
     <Param id="toneMorph" value="0.5"/>
     <Param id="windVibrato" value="0.2"/>
     <Param id="cutoff" value="2400"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.99"/>
   </VaskikasPreset>
   <VaskikasPreset name="Duel Lead" category="Leads" genre="Cinematic" character="Unique" version="1"
@@ -9615,6 +10425,9 @@
     <Param id="windBright" value="0.65"/>
     <Param id="hybBrass" value="0.7"/>
     <Param id="hybHorn" value="0.7"/>
+    <Param id="bowPhrase" value="1279"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Alto Flute Sine" category="Leads" genre="Cinematic" character="Unique" version="1"
@@ -9644,6 +10457,9 @@
     <Param id="fxRvDecay" value="2.6"/>
     <Param id="fxRvDamp" value="0.45"/>
     <Param id="windAir" value="0.59"/>
+    <Param id="bowPhrase" value="1280"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-2.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Toy Reed Organ" category="Keys &amp; Plucks" genre="Indie" character="Unique" version="1"
@@ -9683,6 +10499,9 @@
     <Param id="windTuning" value="0"/>
     <Param id="windAir" value="0.8"/>
     <Param id="orgTremulant" value="0.3"/>
+    <Param id="bowPhrase" value="1274"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="1.6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Soft Brass Keys" category="Keys &amp; Plucks" genre="Indie" character="Unique" version="1"
@@ -9716,6 +10535,9 @@
     <Param id="fxRvSize" value="0.5"/>
     <Param id="fxRvDecay" value="1.7"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1277"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="6"/>
   </VaskikasPreset>
   <VaskikasPreset name="Rolling Reed Bass" category="Basses" genre="Trance" character="Unique" version="1"
@@ -9749,6 +10571,404 @@
     <Param id="fxRvSize" value="0.3"/>
     <Param id="fxRvDecay" value="0.8"/>
     <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowPhrase" value="1281"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="0.91"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Swing Forge" category="Forgeruns" genre="Jazz" character="Acoustic" version="1"
+                   description="Hold one key: a big band swings a blues in it, with a walking bass. Best at 130 to 150 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="44"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.1"/>
+    <Param id="fxRvSize" value="0.35"/>
+    <Param id="fxRvDecay" value="1"/>
+    <Param id="fxRvDamp" value="0.5"/>
+    <Param id="windStage" value="0.2"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.62"/>
+    <Param id="windDynamics" value="0.8"/>
+    <Param id="windPlayers" value="0.65"/>
+    <Param id="bowPhrase" value="1287"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-7.74"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Parade Forge" category="Forgeruns" genre="Folk" character="Acoustic" version="1"
+                   description="Hold one key: a street parade comes around the corner, tuba and all. Best at 90 to 110 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="43"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.15"/>
+    <Param id="fxRvSize" value="0.5"/>
+    <Param id="fxRvDecay" value="1.7"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windStage" value="0.35"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.62"/>
+    <Param id="windDynamics" value="0.85"/>
+    <Param id="windVibrato" value="0.55"/>
+    <Param id="windHuman" value="0.7"/>
+    <Param id="windPlayers" value="0.35"/>
+    <Param id="bowPhrase" value="1288"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-7.4"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Score Forge" category="Forgeruns" genre="Cinematic" character="Acoustic" version="1"
+                   description="Hold one key: low brass drives, the horns and trumpets carry the theme. Best at 110 to 130 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="43"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.26"/>
+    <Param id="fxRvSize" value="0.88"/>
+    <Param id="fxRvDecay" value="3.2"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windStage" value="0.5"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.66"/>
+    <Param id="windDynamics" value="0.9"/>
+    <Param id="windPlayers" value="0.7"/>
+    <Param id="bowPhrase" value="1289"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-3.59"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="March Forge" category="Forgeruns" genre="Orchestral" character="Acoustic" version="1"
+                   description="Hold one key: a military band in white gloves. Best at 110 to 120 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="43"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.22"/>
+    <Param id="fxRvSize" value="0.75"/>
+    <Param id="fxRvDecay" value="2.6"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windStage" value="0.45"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.6"/>
+    <Param id="windDynamics" value="0.8"/>
+    <Param id="windEnds" value="0.15"/>
+    <Param id="windHuman" value="0.45"/>
+    <Param id="bowPhrase" value="1290"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-5.4"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Fugue Forge" category="Forgeruns" genre="Church" character="Acoustic" version="1"
+                   description="Hold one key: three voices enter one after the other and argue. Best at 80 to 100 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="60"/>
+    <Param id="windStage" value="0.6"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.3"/>
+    <Param id="fxRvSize" value="0.92"/>
+    <Param id="fxRvDecay" value="4.4"/>
+    <Param id="fxRvDamp" value="0.5"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="orgStop1" value="0"/>
+    <Param id="orgStop2" value="1"/>
+    <Param id="orgStop3" value="0"/>
+    <Param id="orgStop4" value="0"/>
+    <Param id="orgStop5" value="0"/>
+    <Param id="orgStop6" value="0"/>
+    <Param id="orgStop7" value="0.9"/>
+    <Param id="orgStop8" value="0"/>
+    <Param id="orgStop9" value="0"/>
+    <Param id="orgStop10" value="0.7"/>
+    <Param id="orgStop11" value="0.6"/>
+    <Param id="orgStop12" value="0"/>
+    <Param id="orgStop13" value="0"/>
+    <Param id="orgStop14" value="0.8"/>
+    <Param id="orgStop15" value="0"/>
+    <Param id="orgStop16" value="0.35"/>
+    <Param id="orgChiff" value="0.8"/>
+    <Param id="orgSpeech" value="0.35"/>
+    <Param id="bowPhrase" value="1291"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-3.22"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Clockwork Forge" category="Forgeruns" genre="Orchestral" character="Acoustic" version="1"
+                   description="Hold one key: five players turn inside each other like gears. Best at 116 to 136 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="47"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.15"/>
+    <Param id="fxRvSize" value="0.5"/>
+    <Param id="fxRvDecay" value="1.7"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windStage" value="0.45"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windVibrato" value="0.3"/>
+    <Param id="windHuman" value="0.35"/>
+    <Param id="windEnds" value="0.1"/>
+    <Param id="windBright" value="0.54"/>
+    <Param id="windDynamics" value="0.7"/>
+    <Param id="bowPhrase" value="1292"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="1.83"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="House Forge" category="Forgeruns" genre="House" character="Unique" version="1"
+                   description="Hold one key: bass, stabs and the hook, all of them blown. Best at 120 to 128 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="0.74"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0.15"/>
+    <Param id="saturation" value="1"/>
+    <Param id="windLungs" value="0.3"/>
+    <Param id="hybBreath" value="0.85"/>
+    <Param id="windWho" value="44"/>
+    <Param id="windPlayers" value="0.5"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.07"/>
+    <Param id="fxRvSize" value="0.3"/>
+    <Param id="fxRvDecay" value="0.8"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.7"/>
+    <Param id="windDynamics" value="0.7"/>
+    <Param id="windStage" value="0.12"/>
+    <Param id="hybHorn" value="0.7"/>
+    <Param id="hybBrass" value="0.6"/>
+    <Param id="hybBell" value="10"/>
+    <Param id="sawLevel" value="0.7"/>
+    <Param id="subLevel" value="0.45"/>
+    <Param id="detune" value="7"/>
+    <Param id="cutoff" value="2400"/>
+    <Param id="ampAttack" value="0.005"/>
+    <Param id="ampDecay" value="0.3"/>
+    <Param id="ampSustain" value="0.8"/>
+    <Param id="ampRelease" value="0.12"/>
+    <Param id="fxDistOn" value="1"/>
+    <Param id="fxDistMix" value="0.18"/>
+    <Param id="fxDistType" value="3"/>
+    <Param id="fxDistDrive" value="0.3"/>
+    <Param id="fxDistTone" value="0.7"/>
+    <Param id="fxDlOn" value="1"/>
+    <Param id="fxDlMix" value="0.1"/>
+    <Param id="fxDlTime" value="3"/>
+    <Param id="fxDlFeed" value="0.35"/>
+    <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1293"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-4.24"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Trance Forge" category="Forgeruns" genre="Trance" character="Unique" version="1"
+                   description="Hold one key: the arpeggio, the bass and the anthem. Best at 132 to 142 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="0.5"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0.15"/>
+    <Param id="saturation" value="1"/>
+    <Param id="windLungs" value="0.3"/>
+    <Param id="hybBreath" value="0.4"/>
+    <Param id="windWho" value="40"/>
+    <Param id="windPlayers" value="0.35"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.15"/>
+    <Param id="fxRvSize" value="0.5"/>
+    <Param id="fxRvDecay" value="1.7"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.62"/>
+    <Param id="windDynamics" value="0.7"/>
+    <Param id="hybBrass" value="0.2"/>
+    <Param id="sawLevel" value="1"/>
+    <Param id="subLevel" value="0.4"/>
+    <Param id="detune" value="11"/>
+    <Param id="cutoff" value="3400"/>
+    <Param id="synSection" value="1"/>
+    <Param id="ampAttack" value="0.005"/>
+    <Param id="ampDecay" value="0.3"/>
+    <Param id="ampSustain" value="0.7"/>
+    <Param id="ampRelease" value="0.15"/>
+    <Param id="filterEnvAmt" value="1.6"/>
+    <Param id="fAttack" value="0.005"/>
+    <Param id="fDecay" value="0.16"/>
+    <Param id="fSustain" value="0.35"/>
+    <Param id="fRelease" value="0.15"/>
+    <Param id="fxDlOn" value="1"/>
+    <Param id="fxDlMix" value="0.16"/>
+    <Param id="fxDlTime" value="3"/>
+    <Param id="fxDlFeed" value="0.35"/>
+    <Param id="fxDlTone" value="0.5"/>
+    <Param id="bowPhrase" value="1294"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-0.64"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Dusty Forge" category="Forgeruns" genre="Hip-hop" character="Unique" version="1"
+                   description="Hold one key: four saxes on an old record, ready for a beat. Best at 76 to 90 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="46"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.1"/>
+    <Param id="fxRvSize" value="0.35"/>
+    <Param id="fxRvDecay" value="1"/>
+    <Param id="fxRvDamp" value="0.5"/>
+    <Param id="windStage" value="0.25"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windVibrato" value="0.5"/>
+    <Param id="windBright" value="0.4"/>
+    <Param id="windDynamics" value="0.6"/>
+    <Param id="windHuman" value="0.8"/>
+    <Param id="windAir" value="0.56"/>
+    <Param id="fxDistOn" value="1"/>
+    <Param id="fxDistMix" value="0.22"/>
+    <Param id="fxDistType" value="11"/>
+    <Param id="fxDistDrive" value="0.3"/>
+    <Param id="fxDistTone" value="0.7"/>
+    <Param id="fxEOn" value="1"/>
+    <Param id="fxELoCut" value="70"/>
+    <Param id="fxEHiCut" value="5200"/>
+    <Param id="bowPhrase" value="1295"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="1.22"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Ska Forge" category="Forgeruns" genre="Pop" character="Acoustic" version="1"
+                   description="Hold one key: the offbeats, the walking bass and the tune. Best at 140 to 164 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="1"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="0"/>
+    <Param id="ampAttack" value="0.02"/>
+    <Param id="ampRelease" value="0.3"/>
+    <Param id="windWho" value="44"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.15"/>
+    <Param id="fxRvSize" value="0.5"/>
+    <Param id="fxRvDecay" value="1.7"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="windStage" value="0.2"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.66"/>
+    <Param id="windDynamics" value="0.8"/>
+    <Param id="windVibrato" value="0.3"/>
+    <Param id="windHuman" value="0.75"/>
+    <Param id="windTuning" value="0.25"/>
+    <Param id="bowPhrase" value="1296"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-6.46"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Dawn Forge" category="Forgeruns" genre="Ambient" character="Unique" version="1"
+                   description="Hold one key: it gets light slowly. Best at 50 to 66 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="0.72"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0.6"/>
+    <Param id="saturation" value="1"/>
+    <Param id="windLungs" value="0"/>
+    <Param id="hybBreath" value="0.8"/>
+    <Param id="windWho" value="48"/>
+    <Param id="windPlayers" value="0.5"/>
+    <Param id="windEnds" value="0.7"/>
+    <Param id="sawLevel" value="1"/>
+    <Param id="subLevel" value="0.35"/>
+    <Param id="detune" value="7"/>
+    <Param id="cutoff" value="1300"/>
+    <Param id="filterEnvAmt" value="0.5"/>
+    <Param id="fAttack" value="0.8"/>
+    <Param id="ampAttack" value="0.5"/>
+    <Param id="ampDecay" value="0.6"/>
+    <Param id="ampSustain" value="0.9"/>
+    <Param id="ampRelease" value="1.8"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.3"/>
+    <Param id="fxRvSize" value="0.92"/>
+    <Param id="fxRvDecay" value="4.4"/>
+    <Param id="fxRvDamp" value="0.5"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windDynamics" value="0.7"/>
+    <Param id="windBright" value="0.44"/>
+    <Param id="bowPhrase" value="1297"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-0.91"/>
+  </VaskikasPreset>
+  <VaskikasPreset name="Doom Forge" category="Forgeruns" genre="Cinematic" character="Unique" version="1"
+                   description="Hold one key: hammers, and somebody singing over them. Best at 56 to 76 BPM.">
+    <Param id="windOn" value="1"/>
+    <Param id="xyY" value="0.76"/>
+    <Param id="granMix" value="0"/>
+    <Param id="ensMix" value="0"/>
+    <Param id="saturation" value="1"/>
+    <Param id="windLungs" value="0.3"/>
+    <Param id="hybBreath" value="0.9"/>
+    <Param id="windWho" value="42"/>
+    <Param id="windPlayers" value="0.7"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.3"/>
+    <Param id="fxRvSize" value="0.92"/>
+    <Param id="fxRvDecay" value="4.5"/>
+    <Param id="fxRvDamp" value="0.45"/>
+    <Param id="bowOn" value="1"/>
+    <Param id="windBright" value="0.66"/>
+    <Param id="windDynamics" value="0.9"/>
+    <Param id="hybHorn" value="0.9"/>
+    <Param id="hybBrass" value="0.3"/>
+    <Param id="hybBell" value="15"/>
+    <Param id="sawLevel" value="0.4"/>
+    <Param id="subLevel" value="0.9"/>
+    <Param id="detune" value="5"/>
+    <Param id="cutoff" value="800"/>
+    <Param id="ampAttack" value="0.01"/>
+    <Param id="ampDecay" value="0.8"/>
+    <Param id="ampSustain" value="0.8"/>
+    <Param id="ampRelease" value="0.9"/>
+    <Param id="fxEOn" value="1"/>
+    <Param id="fxELoF" value="120"/>
+    <Param id="fxELoG" value="2.5"/>
+    <Param id="bowPhrase" value="1298"/>
+    <Param id="bowSwell" value="0"/>
+    <Param id="bowLegato" value="1"/>
+    <Param id="outputGain" value="-5.74"/>
   </VaskikasPreset>
 </VaskikasBank>

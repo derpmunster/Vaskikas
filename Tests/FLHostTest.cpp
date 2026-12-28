@@ -425,6 +425,14 @@ int main (int argc, char** argv)
             if (! kept) off (5);
             render (20);
         }
+        {
+            setp ("Forgeruns Hold", 1);
+            on (5, 4800); render (200); off (5); render (100);
+            plug->Dispatcher (FPD_Flush, 0, 0);
+            const size_t flushed = outL.size();
+            render (800);
+            check (energy (outL, flushed + 48000 / 2, outL.size()) < 1e-4, "and so does FL's call to be silent at once");
+        }
         setp ("Forgeruns", 0); setp ("Forgeruns Hold", 0);
         render (1500);
         const size_t after = outL.size();

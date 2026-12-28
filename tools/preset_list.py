@@ -497,3 +497,42 @@ add("Keys & Plucks", "Indie", "Unique", key("clarinet"), [
 add("Basses", "Trance", "Unique", bass("basstrombone"), [
 ("Rolling Reed Bass", dict(windWho=WHO["bassclarinet"], cutoff=900, **env(.005, .16, .3, .06), windEnds=0), "Sixteenths under a kick drum."),
 ])
+
+# ==== Forges: a sound and a phrase made for each other, with the Forgeruns on ====================================================
+def forge(sound, **k): return sound | dict(bowOn=1) | k
+add("Forgeruns", "Jazz", "Acoustic", forge(group("pophorns", **CLUB, windStage=.2)), [
+("Swing Forge", dict(windBright=.62, windDynamics=.8, windPlayers=.65), "Hold one key: a big band swings a blues in it, with a walking bass. Best at 130 to 150 BPM."),
+])
+add("Forgeruns", "Folk", "Acoustic", forge(group("brass", **ROOM, windStage=.35)), [
+("Parade Forge", dict(windBright=.62, windDynamics=.85, windVibrato=.55, windHuman=.7, windPlayers=.35), "Hold one key: a street parade comes around the corner, tuba and all. Best at 90 to 110 BPM."),
+])
+add("Forgeruns", "Cinematic", "Acoustic", forge(group("brass", **room(.26, .88, 3.2), windStage=.5)), [
+("Score Forge", dict(windBright=.66, windDynamics=.9, windPlayers=.7), "Hold one key: low brass drives, the horns and trumpets carry the theme. Best at 110 to 130 BPM."),
+])
+add("Forgeruns", "Orchestral", "Acoustic", forge(group("brass", **HALL, windStage=.45)), [
+("March Forge", dict(windBright=.6, windDynamics=.8, windEnds=.15, windHuman=.45), "Hold one key: a military band in white gloves. Best at 110 to 120 BPM."),
+])
+add("Forgeruns", "Church", "Acoustic", forge(organ(**CHURCH)), [
+("Fugue Forge", stops(principal8=1, octave4=.9, octave2=.7, mixture=.6, subbass=.8, trombone16=.35) | dict(orgChiff=.8, orgSpeech=.35), "Hold one key: three voices enter one after the other and argue. Best at 80 to 100 BPM."),
+])
+add("Forgeruns", "Orchestral", "Acoustic", forge(group("quintet", **ROOM, windStage=.45)), [
+("Clockwork Forge", dict(windVibrato=.3, windHuman=.35, windEnds=.1, windBright=.54, windDynamics=.7), "Hold one key: five players turn inside each other like gears. Best at 116 to 136 BPM."),
+])
+add("Forgeruns", "House", "Unique", forge(both("pophorns", **STUDIO)), [
+("House Forge", dict(xyY=.74, windBright=.7, windDynamics=.7, windStage=.12, hybBreath=.85, hybHorn=.7, hybBrass=.6, hybBell=1 + WHO["barisax"], sawLevel=.7, subLevel=.45, detune=7, cutoff=2400, ensMix=.15, **env(.005, .3, .8, .12), **dirt(.18, 3, .3), **echo(.1)), "Hold one key: bass, stabs and the hook, all of them blown. Best at 120 to 128 BPM."),
+])
+add("Forgeruns", "Trance", "Unique", forge(both("trumpets", **ROOM)), [
+("Trance Forge", dict(xyY=.5, windPlayers=.35, windBright=.62, windDynamics=.7, hybBreath=.4, hybBrass=.2, sawLevel=1, subLevel=.4, detune=11, cutoff=3400, synSection=1, ensMix=.15, **env(.005, .3, .7, .15), **fenv(1.6, .005, .16, .35, .15), **echo(.16, 3, .35)), "Hold one key: the arpeggio, the bass and the anthem. Best at 132 to 142 BPM."),
+])
+add("Forgeruns", "Hip-hop", "Unique", forge(group("saxquartet", **CLUB, windStage=.25)), [
+("Dusty Forge", dict(windVibrato=.5, windBright=.4, windDynamics=.6, windHuman=.8, windAir=.56, **dirt(.22, 11, .3), fxEOn=1, fxELoCut=70, fxEHiCut=5200), "Hold one key: four saxes on an old record, ready for a beat. Best at 76 to 90 BPM."),
+])
+add("Forgeruns", "Pop", "Acoustic", forge(group("pophorns", **ROOM, windStage=.2)), [
+("Ska Forge", dict(windBright=.66, windDynamics=.8, windVibrato=.3, windHuman=.75, windTuning=.25), "Hold one key: the offbeats, the walking bass and the tune. Best at 140 to 164 BPM."),
+])
+add("Forgeruns", "Ambient", "Unique", forge(pad("winds", **CHURCH)), [
+("Dawn Forge", dict(xyY=.72, windPlayers=.5, windDynamics=.7, windBright=.44, cutoff=1300, hybBreath=.8, windLungs=0), "Hold one key: it gets light slowly. Best at 50 to 66 BPM."),
+])
+add("Forgeruns", "Cinematic", "Unique", forge(both("trombones", **room(.3, .92, 4.5))), [
+("Doom Forge", dict(xyY=.76, windBright=.66, windDynamics=.9, windPlayers=.7, hybBreath=.9, hybHorn=.9, hybBrass=.3, hybBell=1 + WHO["basstrombone"], sawLevel=.4, subLevel=.9, detune=5, cutoff=800, ensMix=0, **env(.01, .8, .8, .9), fxEOn=1, fxELoF=120, fxELoG=2.5), "Hold one key: hammers, and somebody singing over them. Best at 56 to 76 BPM."),
+])
