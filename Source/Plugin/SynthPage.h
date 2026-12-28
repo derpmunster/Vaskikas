@@ -4,7 +4,7 @@
 
     The page a sound is made on. It reads from left to right as the sound goes:
 
-      the instrument (Strings, Acoustic, Voices), the pad that mixes it, the eight
+      the instrument (who plays, and how), the pad that mixes it, the eight
       main knobs and the envelopes;
       then what shapes the tone: synth, grains, filter, ensemble, output;
       then what moves it: two LFOs, modulation, touch, trance gate and Bowshots.
@@ -84,6 +84,7 @@ private:
 
     VaskikasProcessor& processor;
     APVTS& state;
+    InstrumentPanel* instrument = nullptr;
     EnvelopeEditor* envelopes = nullptr;
     XYPad* pad = nullptr;
     GateGrid* gateGrid = nullptr;
@@ -92,7 +93,7 @@ private:
     std::array<Knob*, 2> lfoSpeed {};
     std::array<Choice*, 2> lfoDivision {};
     std::array<FineSetting*, dsp::kNumModSlots> modAmount {};
-    Page *second = nullptr, *gate = nullptr, *bowshots = nullptr;      // greyed while they are not heard
+    Page *gate = nullptr, *bowshots = nullptr;      // greyed while they are not heard
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthPage)
 };

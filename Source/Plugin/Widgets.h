@@ -200,7 +200,7 @@ using ParamCombo = WithParameterMenu<juce::ComboBox>;
 
 /** A list that opens, with its name over it. The words are the parameter's own, printed as inWords() has them,
     unless a list of them is given. Without a parameter, getBox().onChange tells what has been chosen. */
-class Choice : public juce::Component
+class Choice : public juce::Component, private juce::ComboBox::Listener
 {
 public:
     Choice (APVTS& state, const juce::String& paramID, const juce::String& name, const juce::StringArray& words = {});
@@ -218,8 +218,9 @@ public:
 
 private:
     const juce::String name;
+    void comboBoxChanged (juce::ComboBox*) override;
     ParamCombo box;
-    std::unique_ptr<APVTS::ComboBoxAttachment> attachment;
+    std::unique_ptr<juce::ParameterAttachment> attachment;
 };
 
 /** A switch: a lamp that is gold when it is on, and its word. Without a parameter, onClick tells of a change. */

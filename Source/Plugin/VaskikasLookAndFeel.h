@@ -57,7 +57,7 @@ namespace Colours
     inline const juce::Colour gold    { 0xffffd400 };   // on, or sounding now
     inline const juce::Colour red     { 0xffed1d24 };   // careful
 
-    /** The note colours of FL Studio's piano roll, first to sixteenth, for the swatches of a legend. FL Studio hands no table
+    /** The note colors of FL Studio's piano roll, first to sixteenth, for the swatches of a legend. FL Studio hands no table
         of them to a plugin, and its user can change them (they are kept with its theme), so these are a likeness of the ones
         it comes with: sixteen pale hues, a sixteenth of the wheel apart, from its green through blue, violet, red and yellow
         back towards green. What counts is the number that is printed beside a swatch. */

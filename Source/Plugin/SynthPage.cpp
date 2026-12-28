@@ -184,7 +184,7 @@ SynthPage::SynthPage (VaskikasProcessor& p) : processor (p), state (p.getState()
     const auto swing = FineSetting::Style::swing;
 
     // ---- The sound: instrument, pad, the main knobs, envelopes -------------------------
-    add<InstrumentPanel> (kWindow, processor);
+    instrument = &add<InstrumentPanel> (kWindow, processor);
     pad = &add<XYPad> ({ 480, 88, 320, 392 }, state);
 
     knob (state, 900, 146, ampAttack, "Attack", "How long a note takes to reach its full volume", main);
@@ -200,18 +200,16 @@ SynthPage::SynthPage (VaskikasProcessor& p) : processor (p), state (p.getState()
     envelopes = &add<EnvelopeEditor> (kWindow, processor);
 
     // ---- What shapes the tone -------------------------------------------------------------
-    section (40, 496, 640, "Synth");
+    section (40, 496, 480, "Synth");
     knob (state,  80, 564, sawLevel,   "Saws",    "The level of the two saw oscillators");
     knob (state, 160, 564, subLevel,   "Sub",     "The level of the oscillator an octave below");
     knob (state, 240, 564, detune,     "Detune",  "How far the oscillators stand apart in pitch: the width of the sound");
     knob (state, 320, 564, synSection, "Section", "How many oscillators share a note: one, a pair, or four that never quite agree");
     knob (state, 400, 564, synBreath,  "Breath",  "Air in the wave, and a start that is a little flat, bright and rough before it settles");
     knob (state, 480, 564, synVibrato, "Vibrato", "The vibrato of the synth. Each note starts it a moment late, at a speed and depth of its own");
-    second = &add<Page> (kWindow);
-    second->choice (state, 536, 532, 144, windOther, "Second tone", "A second instrument, whose tone Tone morph goes over to");
-    second->choice (state, 536, 584, 144, windFrill, "Ornament", "What every note gets, whatever its color. By feel: now and then, where a player would");
 
-    section (720, 496, 320, "Grains");
+    section (560, 496, 480, "Grains");
+    choice (state, 560, 542, 144, granFrom, "Cut from", "What the grains are cut from: the whole sound, only the synth, or only the players");
     knob (state, 760, 564, grainSize, "Size", "How long a grain is");
     knob (state, 840, 564, granPitch, "Pitch", "How many semitones the grains are tuned up or down");
     knob (state, 920, 564, granDensity, "Density", "How many grains sound at the same time");
@@ -323,7 +321,7 @@ void SynthPage::timerCallback()
     if (! isShowing() && getParentComponent() != nullptr) return;
 
     const auto on = [this] (const char* id) { return state.getRawParameterValue (id)->load() > 0.5f; };
-    second->setDimmed (! on (ParamIDs::windOn));
+    instrument->tick();
     grey (*toneMorph, ! on (ParamIDs::windOn));
     gate->setDimmed (! on (ParamIDs::gateOn));
     bowshots->setDimmed (! on (ParamIDs::bowOn));

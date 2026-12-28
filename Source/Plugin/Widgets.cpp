@@ -455,11 +455,22 @@ void FineSetting::paint (juce::Graphics& g)
 Choice::Choice (APVTS& state, const juce::String& paramID, const juce::String& printedName, const juce::StringArray& words) : name (printedName)
 {
     if (auto* p = dynamic_cast<juce::AudioParameterChoice*> (state.getParameter (paramID)))
+    {
+        // (a list that has places left for more, "-", shows a line there instead)
+        bool gap = false;
         for (int i = 0; i < p->choices.size(); ++i)
+        {
+            if (p->choices[i] == "-") { gap = true; continue; }
+            if (gap) box.addSeparator();
+            gap = false;
             box.addItem (i < words.size() ? words[i] : inWords (p->choices[i]), i + 1);
+        }
+    }
     box.setTitle (name.isNotEmpty() ? name : state.getParameter (paramID)->getName (64));
     addAndMakeVisible (box);
-    attachment = std::make_unique<APVTS::ComboBoxAttachment> (state, paramID, box);
+    attachment = std::make_unique<juce::ParameterAttachment> (*state.getParameter (paramID), [this] (float v) { box.setSelectedId (juce::roundToInt (v) + 1, juce::sendNotificationSync); });
+    box.addListener (this);
+    attachment->sendInitialUpdate();
     box.setMenuParameter (state.getParameter (paramID));
 }
 
@@ -468,6 +479,11 @@ Choice::Choice (const juce::String& printedName, const juce::StringArray& words)
     box.addItemList (words, 1);
     box.setTitle (name);
     addAndMakeVisible (box);
+}
+
+void Choice::comboBoxChanged (juce::ComboBox*)
+{
+    if (attachment != nullptr && box.getSelectedId() > 0) attachment->setValueAsCompleteGesture ((float) (box.getSelectedId() - 1));      // (does nothing when it has that value already)
 }
 
 void Choice::setBare()
