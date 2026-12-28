@@ -585,13 +585,57 @@ int main (int argc, char** argv)
         const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); std::vector<float> L, R;
         const auto level = [&] (const EngineParameters& p) { e->reset(); e->setParameters (p, true); L.clear(); R.clear(); int k = 1; for (int n : { 48, 55, 60, 64, 67 }) e->noteOn (k++, n, 0.75f); render (*e, 1.6, L, R); return 20.0 * std::log10 (rms (L, 0.6, 1.6) + 1e-9); };
         EngineParameters synth; synth.fx = {}; synth.layers.xyX = 0.0f; synth.ensemble.mix = 0.0f; const double machine = level (synth); double lo = 99.0, hi = -99.0; std::string which;
-        for (int c = 0; c < kWindFirstGroup + kWindGroups; ++c) { if (c == kWindInstruments) c = kWindFirstGroup; const double d = level (windsOnly (c)) - machine; if (d < lo || d > hi) which += std::string (windChoiceName (c)) + " "; lo = std::min (lo, d); hi = std::max (hi, d); }
+        for (int c = 0; c <= kWindOrgan; ++c) { if (c == kWindInstruments) c = kWindFirstGroup; if (c == kWindFirstGroup + kWindGroups) c = kWindOrgan; const double d = level (windsOnly (c)) - machine; if (d < lo || d > hi) which += std::string (windChoiceName (c)) + " "; lo = std::min (lo, d); hi = std::max (hi, d); }
         check (lo > -6.0 && hi < 5.0, "a chord of players against the synth: " + std::to_string (lo) + " to " + std::to_string (hi) + " dB (" + which + ")");
         e->reset(); e->setParameters (windsOnly (idHorn), true); L.clear(); R.clear(); NoteExpression green, blue; green.colour = 0; blue.colour = 1; e->noteOn (1, 57, 0.7f, green); e->noteOn (2, 64, 0.0001f, blue); e->setNotePitchBend (2, 1.0f); e->setNoteVolume (2, 0.0f); render (*e, 1.0, L, R);
         const double stays = std::remainder (centsBetween (estimateFrequency (L, 24000, 48000), 220.0), 1200.0);
         check (std::abs (stays) < 10.0, "a bend of one note leaves the other alone (" + std::to_string (stays) + " cents)");
         e->noteOff (1); e->noteOff (2); render (*e, 1.0, L, R); e->setBreath (0.2f); L.clear(); R.clear(); e->noteOn (3, 69, 0.7f); render (*e, 0.6, L, R); e->setBreath (1.0f); render (*e, 0.6, L, R);
         check (rms (L, 0.9, 1.2) > 6.0 * rms (L, 0.3, 0.6), "the breath controller blows: " + std::to_string (20.0 * std::log10 (rms (L, 0.9, 1.2) / rms (L, 0.3, 0.6))) + " dB");
+    }
+
+    if (section ("10c", "Pipe organ: stops, wind and swell box"))
+    {
+        const auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); std::vector<float> L, R;
+        const auto organ = [&] (std::initializer_list<std::pair<int, float>> stops) { auto p = windsOnly (kWindOrgan); p.winds.organ.stops.fill (0.0f); for (auto [s, v] : stops) p.winds.organ.stops[(size_t) s] = v; p.winds.organ.mistuned = 0.0f; p.winds.organ.wind = 0.0f; return p; };
+        const auto play = [&] (const EngineParameters& p, std::initializer_list<int> keys, double seconds, float velocity = 0.7f) { e->reset(); e->setParameters (p, true); L.clear(); R.clear(); int k = 1; for (int n : keys) e->noteOn (k++, n, velocity); render (*e, seconds, L, R); };
+        const auto dB = [&] (double from, double to) { return 20.0 * std::log10 (rms (L, from, to) + 1e-9); };
+        int stop = 0; bool sounds = true, stops = true; std::string bad;
+        for (; stop < kOrganStops; ++stop)
+        {
+            const auto& s = organStops()[stop]; const int key = s.pedal ? 36 : 60;
+            play (organ ({ { stop, 1.0f } }), { key }, 1.0); const bool heard = dB (0.6, 0.9) > -60.0;
+            if (std::strcmp (s.id, "Mixture") != 0 && std::strcmp (s.id, "Celeste8") != 0)
+            {
+                const double hz = 440.0 * std::exp2 ((key - 69) / 12.0) * 8.0 / s.foot, found = estimateFrequency (L, 24000, 48000); double off = 1200.0;
+                for (int k = 1; k < 14; k += 2) off = std::min (off, std::abs (std::remainder (centsBetween (found, k * hz), 1200.0)));   // (the strongest overtone need not be the first)
+                if (std::abs (off) > 12.0) { sounds = false; bad += std::string (s.name) + " " + std::to_string (off) + " "; }
+            }
+            if (! heard) { sounds = false; bad += std::string (s.name) + " silent "; }
+            e->noteOff (1); render (*e, 1.6, L, R); stops = stops && dB (2.3, 2.5) < -90.0 && e->getWinds().getOrgan().countPipes() == 0;
+        }
+        check (sounds, "every stop sounds at its own pitch " + bad); check (stops, "and is silent after the key");
+        const auto one = organ ({ { 1, 1.0f } });
+        play (one, { 60 }, 1.0, 0.1f); const double soft = dB (0.5, 0.9); play (one, { 60 }, 1.0, 1.0f); check (std::abs (dB (0.5, 0.9) - soft) < 0.2, "a hard key is no louder than a soft one");
+        play (organ ({ { 13, 1.0f } }), { 60 }, 0.5); check (dB (0.1, 0.4) < -90.0, "the pedal's pipes stay out of the hands");
+        play (one, { 60 }, 0.6); auto more = one; more.winds.organ.stops[6] = 1.0f; e->setParameters (more); render (*e, 0.6, L, R); check (e->getWinds().getOrgan().countPipes() == 2, "a stop drawn while a key is down joins in");
+        e->setParameters (one); render (*e, 0.6, L, R); check (e->getWinds().getOrgan().countPipes() == 1, "and leaves when it is pushed in");
+        const auto over = [&] (double hz) { double c = 0.0, d = 0.0; for (size_t i = 24000; i < 48000; ++i) { const double w = 0.5 - 0.5 * std::cos (6.283185307 * (double) (i - 24000) / 24000.0), a = 6.283185307 * hz * (double) i / kSampleRate; c += w * L[i] * std::cos (a); d += w * L[i] * std::sin (a); } return std::sqrt (c * c + d * d) + 1.0e-9; };
+        auto box = organ ({ { 11, 1.0f } }); play (box, { 60 }, 1.1); const double f = 261.63, low = over (f), high = over (6 * f);
+        box.winds.organ.swell = 0.0f; play (box, { 60 }, 1.1); const double lowShut = 20.0 * std::log10 (low / over (f)), highShut = 20.0 * std::log10 (high / over (6 * f));
+        check (lowShut > 3.0 && highShut > lowShut + 6.0, "the swell box takes " + std::to_string (lowShut) + " dB of the lowest tone and " + std::to_string (highShut) + " dB of the sixth");
+        auto old = organ ({ { 1, 1.0f }, { 0, 1.0f }, { 11, 1.0f }, { 13, 1.0f } }); old.winds.organ.wind = 1.0f; play (old, { 36, 43, 48, 52, 55, 60, 64 }, 0.4); float least = 1.0f; for (int i = 0; i < 40; ++i) { render (*e, 0.02, L, R); least = std::min (least, e->getWinds().getOrgan().getPressure()); }
+        check (least < 0.95f && least > 0.75f, "old bellows sag under a full chord, to " + std::to_string (least));
+        auto shake = organ ({ { 2, 1.0f } }); shake.winds.organ.tremulant = 1.0f; play (shake, { 69 }, 3.0); double hi = -99.0, lo = 99.0; for (double t = 1.5; t < 2.8; t += 0.02) { const double d = dB (t, t + 0.02); hi = std::max (hi, d); lo = std::min (lo, d); }
+        check (hi - lo > 1.0 && hi - lo < 8.0, "the tremulant moves the level by " + std::to_string (hi - lo) + " dB");
+        auto full = organ ({}); full.winds.organ.stops.fill (1.0f); full.winds.organ.wind = 0.35f; e->reset(); e->setParameters (full, true); L.clear(); R.clear(); for (int i = 0; i < 10; ++i) e->noteOn (1 + i, 36 + 5 * i, 1.0f); render (*e, 2.0, L, R); double top = 0.0; bool finite = true; for (float v : L) { top = std::max (top, (double) std::abs (v)); finite = finite && std::isfinite (v); }
+        check (finite && top < 1.0, "ten keys on the full organ peak at " + std::to_string (top));
+        for (int i = 0; i < 60; ++i) e->noteOn (100 + i, 30 + i, 0.7f);
+        render (*e, 0.5, L, R);
+        for (int i = 0; i < 60; ++i) e->noteOff (100 + i);
+        for (int i = 0; i < 10; ++i) e->noteOff (1 + i);
+        render (*e, 2.0, L, R);
+        check (e->getWinds().getOrgan().countPipes() == 0, "more keys than there is room for leave no pipe hanging");
     }
 
     //==========================================================================

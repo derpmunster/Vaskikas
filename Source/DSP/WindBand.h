@@ -32,6 +32,7 @@
 #include <memory>
 #include <vector>
 #include "PerNoteVoice.h"
+#include "PipeOrgan.h"
 #include "StagePlaces.h"
 #include "WindInstruments.h"
 
@@ -72,11 +73,12 @@ inline const WindGroup* windGroups() noexcept
     return all;
 }
 /** One list for the panel: the soloists, then room for more of them, then the groups. */
-inline constexpr int kWindFirstGroup = 40, kWindChoices = 96;
+inline constexpr int kWindFirstGroup = 40, kWindOrgan = 60, kWindChoices = 96;
 inline const char* windChoiceName (int choice) noexcept
 {
     if (choice >= 0 && choice < kWindInstruments) return windInstruments()[choice].name;
     if (choice >= kWindFirstGroup && choice < kWindFirstGroup + kWindGroups) return windGroups()[choice - kWindFirstGroup].name;
+    if (choice == kWindOrgan) return "Pipe Organ";
     return "-";
 }
 
@@ -100,6 +102,7 @@ struct WindParams
     float stage = 0.3f;                  // 0 close and dry .. 1 far back in the hall
     float blow = 0.0f, tune = 0.0f;      // dB and semitones that everybody gets (the mod matrix; Master tune)
     float ends = 0.3f;                   // how long a note rings out
+    OrganParams organ;                   // the pipe organ's own
 };
 
 /** A join of two notes as this instrument makes it. */
@@ -133,6 +136,7 @@ public:
         rng.setSeed (0x7A5Cu);
         size_t ring = 1; while (ring < (size_t) (0.16f * sr) + 64) ring *= 2;
         for (auto& p : places) p.prepare (ring);
+        organ.prepare (sampleRate);
         mask = ring - 1; duller = 1.0f - std::exp (-6.2831853f * 4200.0f / sr); wetNow = -1.0f; stoodFor = -1;
         reset();
     }
@@ -142,15 +146,22 @@ public:
         for (auto& p : places) p.clear();
         have = 0; clock = 0.0; for (auto& c : colors) c = {};
         for (auto& l : *lines) l.age = 0;
+        organ.reset();
         tail = 0;
     }
-    void setParameters (const WindParams& p) noexcept { want = p; }
+    void setParameters (const WindParams& p) noexcept
+    {
+        want = p; OrganParams o = p.organ; o.bright = p.bright; o.stage = p.stage; o.tune = p.tune; o.blow = p.blow;
+        if (breathUsed) o.swell *= breath;                                                  // (the foot on the swell pedal)
+        o.tremulant = std::min (1.0f, o.tremulant + wheel); organ.setParameters (o);
+    }
     void setBreath (float v) noexcept { breath = clampf (v, 0.0f, 1.0f); breathUsed = true; }
     void setModWheel (float v) noexcept { wheel = clampf (v, 0.0f, 1.0f); }
 
     //==============================================================================
     void noteOn (NoteKey key, int note, float velocity, const NoteExpression& e) noexcept
     {
+        if (want.choice == kWindOrgan) { organ.noteOn (key, note, e); return; }
         const int color = clampi (e.colour, 0, 15); auto& c = colors[(size_t) color];
         const int lane = clampi (want.lanes[(size_t) color], 0, (int) WindLane::count - 1);
         if (Line* again = find (key)) { again->drop (key); if (again->count == 0) letGo (*again); }          // (the same key again: its old note ends)
@@ -177,7 +188,7 @@ public:
 
     void noteOff (NoteKey key) noexcept
     {
-        Line* l = find (key); if (l == nullptr) return;
+        organ.noteOff (key); Line* l = find (key); if (l == nullptr) return;
         const bool top = l->count > 0 && l->keys[l->count - 1].key == key; l->drop (key);
         if (l->count > 0)
         {
@@ -187,9 +198,9 @@ public:
         }
         letGo (*l);
     }
-    void allNotesOff() noexcept { for (auto& l : *lines) if (l.active && l.held) { l.count = 0; letGo (l); } }
+    void allNotesOff() noexcept { organ.allNotesOff(); for (auto& l : *lines) if (l.active && l.held) { l.count = 0; letGo (l); } }
 
-    template <typename Fn> void forKey (NoteKey key, Fn&& fn) noexcept { if (Line* l = find (key)) if (l->keys[l->count - 1].key == key) fn (l->expression); }
+    template <typename Fn> void forKey (NoteKey key, Fn&& fn) noexcept { organ.forKey (key, fn); if (Line* l = find (key)) if (l->keys[l->count - 1].key == key) fn (l->expression); }
 
     /** What the mod matrix does to a note: semitones, its loudness (-1 .. 1) and octaves of cutoff, which are brightness here. */
     void modulate (NoteKey key, float semis, float volume, float octaves) noexcept
@@ -197,9 +208,10 @@ public:
         if (Line* l = find (key)) { l->modBend = semis; l->modDb = std::abs (volume) < 1.0e-6f ? 0.0f : 20.0f * std::log10 (clampf (1.0f + volume, 0.001f, 2.0f)); l->modBright = 4.0f * octaves; }
     }
     /** The players of this key still sound, held or not. */
-    bool isKeyAlive (NoteKey key) const noexcept { for (const auto& l : *lines) if (l.active && l.last == key) return true; return false; }
+    bool isKeyAlive (NoteKey key) const noexcept { if (organ.isKeyAlive (key)) return true; for (const auto& l : *lines) if (l.active && l.last == key) return true; return false; }
 
-    bool isActive() const noexcept { return tail > 0 || anyone(); }
+    bool isActive() const noexcept { return tail > 0 || anyone() || organ.isActive(); }
+    const PipeOrgan& getOrgan() const noexcept { return organ; }
     int  countPlayers() const noexcept { int n = 0; for (const auto& l : *lines) if (l.active) for (const auto& d : l.desks) if (d.live) ++n; return n; }
     /** How hard the players of this key blow now, in dB against a middle loudness (-100: nobody). */
     float breathOf (NoteKey key) const noexcept
@@ -211,6 +223,7 @@ public:
     /** Adds n samples. */
     void render (float* outL, float* outR, int n) noexcept
     {
+        if (organ.isActive()) organ.render (outL, outR, n);
         int done = 0;
         while (done < n)
         {
@@ -477,7 +490,7 @@ private:
 
     static constexpr float kGain = 1.0f;
     std::unique_ptr<std::array<Line, kLines>> lines; std::array<Color, 16> colors; std::array<float, 12> seen {}; std::array<StagePlace, kPlaces> places;
-    WindParams want; Random rng; float sr = 48000.0f, dt = 0.001f, duller = 0.3f, wetNow = -1.0f, breath = 0.75f, wheel = 0.0f, muted = 1.0f; bool breathUsed = false;
+    PipeOrgan organ; WindParams want; Random rng; float sr = 48000.0f, dt = 0.001f, duller = 0.3f, wetNow = -1.0f, breath = 0.75f, wheel = 0.0f, muted = 1.0f; bool breathUsed = false;
     int block = 32, have = 0, tail = 0, stoodFor = -1; size_t mask = 0, at = 0; uint64_t ages = 0; double clock = 0.0;
     float left[64] {}, right[64] {};
 };

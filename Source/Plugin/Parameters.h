@@ -84,6 +84,17 @@ namespace ParamIDs
     inline constexpr auto windStage    = "windStage";
     inline constexpr auto windEnds     = "windEnds";
     inline constexpr auto windEnsemble = "windEnsemble";
+    // Pipe organ (stop n: "orgStop1" ...)
+    inline juce::String orgStop (int i) { return "orgStop" + juce::String (i + 1); }
+    inline constexpr auto orgSplit     = "orgSplit";
+    inline constexpr auto orgSwell     = "orgSwell";
+    inline constexpr auto orgTremulant = "orgTremulant";
+    inline constexpr auto orgTremRate  = "orgTremRate";
+    inline constexpr auto orgWind      = "orgWind";
+    inline constexpr auto orgChiff     = "orgChiff";
+    inline constexpr auto orgMistuned  = "orgMistuned";
+    inline constexpr auto orgAir       = "orgAir";
+    inline constexpr auto orgSpeech    = "orgSpeech";
     // XY pad
     inline constexpr auto xyX          = "xyX";
     inline constexpr auto xyY          = "xyY";
@@ -180,9 +191,11 @@ private:
                        *windOn, *windWho, *windOther, *toneMorph, *toneLfoRate, *toneLfoDepth, *toneEnvSrc, *toneEnvAmt,
                        *windFrill, *windFrills, *windMute, *windMuteOpen, *windVibrato, *windVibDelay, *windDynamics, *windBright, *windAir,
                        *windSlur, *windOverlap, *windLungs, *windHuman, *windTuning, *windPlayers, *windStage, *windEnds, *windEnsemble,
+                       *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
                        *synSection, *synBreath, *synVibrato;
     std::array<std::atomic<float>*, 16> windLane {};
+    std::array<std::atomic<float>*, dsp::kOrganStops> orgStop {};
     std::array<std::array<std::atomic<float>*, 3>, 3> envCurve {};
     std::array<std::atomic<float>*, 2> lfoShape {}, lfoRate {}, lfoSync {}, lfoDiv {};
     std::array<std::atomic<float>*, dsp::kNumModSlots> modSrc {}, modDst {}, modAmt {};

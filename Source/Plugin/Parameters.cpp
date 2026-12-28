@@ -229,6 +229,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         addFloat (windStage,    "Stage",           Range (0.0f, 1.0f), 0.3f, named ({ { 0.02f, "Dry" }, { 0.35f, "Close" }, { 0.7f, "In the hall" }, { 1.0f, "Far" } }));
         addFloat (windEnds,     "Note Ends",       Range (0.0f, 1.0f), 0.3f, named ({ { 0.1f, "Cut" }, { 0.45f, "As played" }, { 0.7f, "Soft" }, { 1.0f, "Long" } }));
         p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { windEnsemble, 1 }, "Players In Ensemble", false));
+
+        const dsp::OrganParams organ;
+        for (int i = 0; i < dsp::kOrganStops; ++i)
+            addFloat (orgStop (i), dsp::organStops()[i].name, Range (0.0f, 1.0f), organ.stops[(size_t) i], named ({ { 0.005f, "In" }, { 0.35f, "Soft" }, { 0.75f, "Half" }, { 1.0f, "Drawn" } }));
+        p.push_back (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { orgSplit, 1 }, "Pedal Below", 0, 84, organ.split));
+        addFloat (orgSwell,     "Swell Box",       Range (0.0f, 1.0f), organ.swell,     percent());
+        addFloat (orgTremulant, "Tremulant",       Range (0.0f, 1.0f), organ.tremulant, percent());
+        addFloat (orgTremRate,  "Tremulant Rate",  Range (2.5f, 8.0f), organ.tremRate,  withLabel ("Hz", 1));
+        addFloat (orgWind,      "Organ Wind",      Range (0.0f, 1.0f), organ.wind,      named ({ { 0.05f, "Steady" }, { 0.6f, "Living" }, { 1.0f, "Old bellows" } }));
+        addFloat (orgChiff,     "Pipe Starts",     Range (0.0f, 1.0f), organ.chiff,     named ({ { 0.2f, "Smooth" }, { 0.65f, "As built" }, { 1.0f, "Clear" } }));
+        addFloat (orgMistuned,  "Pipe Tuning",     Range (0.0f, 1.0f), organ.mistuned,  named ({ { 0.05f, "Exact" }, { 0.6f, "Tuned" }, { 1.0f, "Old church" } }));
+        addFloat (orgAir,       "Pipe Air",        Range (0.0f, 1.0f), organ.air,       percent());
+        addFloat (orgSpeech,    "Pipe Speech",     Range (0.0f, 1.0f), organ.speech,    named ({ { 0.25f, "Prompt" }, { 0.65f, "As built" }, { 1.0f, "Slow" } }));
     }
 
     // ---- XY pad -------------------------------------------------------------------
@@ -431,6 +444,16 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     windHuman = get (s, ParamIDs::windHuman);       windTuning = get (s, ParamIDs::windTuning);
     windPlayers = get (s, ParamIDs::windPlayers);   windStage = get (s, ParamIDs::windStage);
     windEnds = get (s, ParamIDs::windEnds);         windEnsemble = get (s, ParamIDs::windEnsemble);
+    for (int i = 0; i < dsp::kOrganStops; ++i) orgStop[(size_t) i] = get (s, ParamIDs::orgStop (i));
+    orgSplit = get (s, ParamIDs::orgSplit);
+    orgSwell = get (s, ParamIDs::orgSwell);
+    orgTremulant = get (s, ParamIDs::orgTremulant);
+    orgTremRate = get (s, ParamIDs::orgTremRate);
+    orgWind = get (s, ParamIDs::orgWind);
+    orgChiff = get (s, ParamIDs::orgChiff);
+    orgMistuned = get (s, ParamIDs::orgMistuned);
+    orgAir = get (s, ParamIDs::orgAir);
+    orgSpeech = get (s, ParamIDs::orgSpeech);
     xyX = get (s, ParamIDs::xyX);               xyY = get (s, ParamIDs::xyY);
     modEnvA = get (s, ParamIDs::modEnvA);       modEnvD = get (s, ParamIDs::modEnvD);
     modEnvS = get (s, ParamIDs::modEnvS);       modEnvR = get (s, ParamIDs::modEnvR);
@@ -565,6 +588,16 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     w.players    = windPlayers->load();
     w.stage      = windStage->load();
     w.ends       = windEnds->load();
+    for (size_t i = 0; i < (size_t) dsp::kOrganStops; ++i) w.organ.stops[i] = orgStop[i]->load();
+    w.organ.split     = choice (orgSplit);
+    w.organ.swell     = orgSwell->load();
+    w.organ.tremulant = orgTremulant->load();
+    w.organ.tremRate  = orgTremRate->load();
+    w.organ.wind      = orgWind->load();
+    w.organ.chiff     = orgChiff->load();
+    w.organ.mistuned  = orgMistuned->load();
+    w.organ.air       = orgAir->load();
+    w.organ.speech    = orgSpeech->load();
 
     for (size_t i = 0; i < 2; ++i)
     {

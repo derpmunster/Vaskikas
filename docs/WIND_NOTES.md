@@ -59,3 +59,16 @@ hybrids, where a synth is blown through a horn.
 - Habits: these players hardly use vibrato, but for the flute (13 to 17 cents, 2 dB, 5 a second, growing from 0.3 to 1 s); trumpet about 5 cents, alto sax 5 to 10.
   A slur dips by 3 to 6 dB (treble 7 to 25) for 15 to 30 ms. A note's end falls from 3 to 20 dB down in 60 to 120 ms.
 - Trap: the engine's grains are on by default (15 %, an octave down). A preset of soloists has to set granMix to 0.
+
+## The pipe organ (28 Dec 2026)
+
+`PipeOrgan.h`: sixteen stops from a table (`organStops()`), a pipe for every key and rank, drawn from up to 24 overtones. The overtones were measured on single pipes
+of two recorded organs (`tools/bench/players/organ_measure.py`): Heers church (Zenodo 22707773) and a Silbermann positive (22151507). Figures only, no sound of them is in here.
+
+- Overtones 1 to 6 of single pipes, ours against the recorded ones: within 1 to 6 dB (middle of three to eleven neighboring pipes; in the church recordings the room alone moves a single pipe by as much).
+- Starts of flue pipes: overtones come 10 to 50 ms before the tone and are 3 to 10 dB over their held level at first. String pipes and reeds speak nearly at once.
+- Neighboring pipes differ a lot (recorded, room included: 4 to 7 dB for each overtone). Ours differ by up to 4 dB, always the same for the same pipe.
+- A level must begin and end without a corner: one follower alone gave clicks up to 12 kHz at the start of each pipe. Two in a row cured it.
+- The swell box takes 8 dB of a middle C and 19 dB of its sixth overtone. Striking a key harder changes nothing.
+- Load: four keys on two stops 1.8 % of a core, ten keys on all sixteen 16 %.
+- Not measured, set by common knowledge: wind sag, tremulant depth, the swell box, 32 foot.
