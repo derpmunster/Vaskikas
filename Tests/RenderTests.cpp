@@ -1384,7 +1384,8 @@ int main (int argc, char** argv)
             const double peakDb = 20 * std::log10 (std::max (1e-9f, peak)), rmsDb = 20 * std::log10 (std::max (1e-9, level));
             std::printf ("  %-28s %8.1f %8.1f %8.1f %9.0f %6.2f\n", name.c_str(), peakDb, rmsDb, 20 * std::log10 (std::max (1e-9, tailRms)), bright, corr);
             writeWav (outDir + "/presets/" + name + ".wav", L, R);
-            const double least = p.engineA.ampAttack > 2.0f ? -40.0 : -30.0;   // (a swell longer than its chord is still on its way up when the chord ends)
+            // (a swell longer than its chord is still on its way up when the chord ends, and players with all of their range between soft and loud leave room for the loudest)
+            const double least = p.engineA.ampAttack > 2.0f ? -40.0 : p.winds.on && p.winds.dynamics > 0.95f ? -34.0 : -30.0;
             check (finite && peak <= dbToGain (-0.1f) + 1e-6f && rmsDb > least && rmsDb < -9.0,
                    name + ": clean and in level (peak " + std::to_string ((int) std::lround (peakDb)) + " dB, rms " + std::to_string ((int) std::lround (rmsDb)) + " dB)");
         }

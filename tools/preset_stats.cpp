@@ -9,6 +9,10 @@
 
       g++ -std=c++20 -O2 tools/preset_stats.cpp -o /tmp/preset_stats -lpthread
       /tmp/preset_stats Presets/Factory.jbank /tmp/stats.csv
+      /tmp/preset_stats <bank> <out.csv> <tempos.txt>      each preset plays its own Forgerun instead
+
+    The tempos are lines of "phrase tempo key". Columns then: name, peak dB before the
+    limiter, loudness dB (the loudest 0.2 s).
 
     Columns: name, peak dB, loudness dB (the loudest 0.2 s of a held C minor
     chord; violins alone an octave higher, basses alone an octave lower), low %
@@ -20,15 +24,45 @@
 #include "../Tests/PresetStats.h"
 #include <atomic>
 #include <cstdio>
+#include <fstream>
+#include <map>
 #include <thread>
 
 namespace presets = vaskikas::presets;
+
+/** What a preset does with its own phrase from one held key, with the output so low that the limiter has nothing to do. */
+static presets::Stats measurePhrase (const presets::BankPreset& preset, const std::map<int, std::pair<double, int>>& tempos)
+{
+    constexpr double kLower = 24.0; constexpr int kBlock = 256;
+    auto p = presets::parametersFrom (preset.text); p.bowshots.on = 1; p.master.outputGainDb -= (float) kLower;
+    presets::Stats s; const auto song = tempos.find (p.bowshots.phrase); if (song == tempos.end()) return s;
+    const auto [bpm, key] = song->second;
+    auto engine = std::make_unique<vaskikas::dsp::VaskikasEngine>(); engine->prepare (presets::kStatsRate); engine->setParameters (p, true);
+    engine->setTransport (bpm, 0.0, true); engine->noteOn (1, key, 0.78f);
+    const long long total = (long long) (vaskikas::dsp::kBowPhrases[p.bowshots.phrase].bars * 240.0 / bpm * presets::kStatsRate);
+    float l[kBlock], r[kBlock], peak = 0.0f; double sum = 0.0, best = 0.0, beat = 0.0; long long counted = 0;
+    for (long long done = 0; done < total; done += kBlock)
+    {
+        engine->setTransport (bpm, beat, true); engine->render (l, r, kBlock); beat += kBlock / presets::kStatsRate * bpm / 60.0;
+        for (int i = 0; i < kBlock; ++i)
+        {
+            s.finite = s.finite && std::isfinite (l[i]) && std::isfinite (r[i]); peak = std::max (peak, std::max (std::abs (l[i]), std::abs (r[i])));
+            sum += 0.5 * ((double) l[i] * l[i] + (double) r[i] * r[i]);
+            if (++counted == (long long) (0.2 * presets::kStatsRate)) { best = std::max (best, sum / (double) counted); sum = 0.0; counted = 0; }
+        }
+    }
+    s.peakDb = kLower + 20.0 * std::log10 (std::max (1.0e-9f, peak)); s.loudDb = kLower + 10.0 * std::log10 (std::max (1.0e-18, best));
+    return s;
+}
 
 int main (int argc, char** argv)
 {
     if (argc < 3) { std::printf ("usage: preset_stats <bank.jbank> <out.csv>\n"); return 2; }
     const auto bank = presets::readBank (argv[1]);
     if (bank.empty()) { std::printf ("no presets in %s\n", argv[1]); return 1; }
+
+    std::map<int, std::pair<double, int>> tempos;
+    if (argc > 3) { std::ifstream in (argv[3]); int phrase, key; double bpm; while (in >> phrase >> bpm >> key) tempos[phrase] = { bpm, key }; }
 
     std::vector<presets::Stats> stats (bank.size());
     std::atomic<size_t> next { 0 };
@@ -38,7 +72,7 @@ int main (int argc, char** argv)
         pool.emplace_back ([&]
         {
             for (size_t i = next++; i < bank.size(); i = next++)
-                stats[i] = presets::measure (bank[i]);
+                stats[i] = argc > 3 ? measurePhrase (bank[i], tempos) : presets::measure (bank[i]);
         });
     for (auto& t : pool) t.join();
 

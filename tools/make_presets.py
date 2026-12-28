@@ -62,8 +62,31 @@ def phrases():
         if p["name"] in written: p["values"] |= dict(bowPhrase=written.pop(p["name"]), bowSwell=0, bowLegato=1)
     assert not written, f"phrases for sounds that are not there: {written}"
 
+# ---- What was approved by ear, carried over to the rest ------------------------------------------------------------------------
+# The key presets of the listening rounds (all 25 approved, 28 Dec 2026). Nothing may change them; the rest is based on them.
+KEY = set("""Lyrical Trumpet; Flugelhorn Ballad; Hero Horn; Noble Trombone; Marching Tuba; Concert Flute; Singing Oboe; Swing Clarinet; Comic Bassoon; Cool Alto Sax; Breathy Tenor Sax;
+Horn Choir; Full Brass; Pop Horns; Sax Quartet; Pastoral Quintet; Hymn Organ; Toccata Organ; Meditation; Breathing Brass Pad; Anthem Horn Pad; House Sax Stabs; Trumpet Saw Lead; Brass Rubber Bass; Braam""".replace("\n", " ").split("; "))
+# How much an instrument rings: from the tuba, flugelhorn, bassoon, alto and tenor sax that were approved with it, and their nearest relatives.
+RING = dict(tuba=.65, baritone=.5, basstrombone=.4, flugel=.3, barisax=.65, tenorsax=.6, altosax=.4, sopranosax=.25, bassoon=.35, bassclarinet=.35, saxes=.4)
+
+# (deep notes at full strength would be 15 dB over the rest of these: less of the range between soft and hard)
+HELD = {"Trombones of Doom", "Menacing Bass Trombone", "Growling Bari", "Rolling Reed Bass", "Honking Tenor Sax", "Barking Bass Clarinet"}
+
+def carried():
+    named = {n: w for w, n in WHO.items()}
+    for p in BANK:
+        v = p["values"]
+        if p["name"] in KEY or p["category"] == "Forgeruns" or not v.get("windOn") or v["windWho"] == WHO["organ"]: continue
+        who = named[v["windWho"]]
+        # A loud note must get to the level at which the tone opens up. What is soft on purpose stays soft.
+        if v.get("windDynamics", .6) >= .5 and p["name"] not in HELD: v["windDynamics"] = max(v.get("windDynamics", 0), 1.0 if (RING.get(who, 0) >= .6 and v.get("windPlayers", 0) == 0 and v.get("xyY", 1) == 1) or p["category"] == "Basses" else .8)
+        # Large instruments ring. Close to a microphone in a dry room, less of it is heard.
+        if who in RING and "windChamber" not in v: v["windChamber"] = round(RING[who] * (.6 if v.get("windStage", .3) <= .12 and p["category"] != "Basses" else 1), 2)
+        # The players of a bass go on for a moment after the key, without their lows: it stays tight, and nobody is cut off.
+        if p["category"] == "Basses" and v.get("windEnds", 0) > 0: v |= dict(windEnds=max(.6, v["windEnds"]), windEndsThin=1)
+
 # ---- Writing -------------------------------------------------------------------------------------------------------------------
-TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
+TARGET = -19.0                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
 # (their phrases go up to the loudest a player can: room for that, dB)
 ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Brass Rubber Bass": -1, "Horn Choir": 1,
@@ -93,6 +116,17 @@ def checked():
     assert not wrong, "\n".join(wrong)
     print(len(ranges), "ranges checked")
 
+PEAK, QUIET, LIFT = 3.0, -27.0, 4.0               # dB (the limiter may hold back the tips of the very loudest notes)
+def with_its_phrase(trims):
+    """Every preset plays its own Forgerun: the limiter may only touch the tip of it, and none may be much quieter than the rest."""
+    sys.path.insert(0, str(ROOT / "tools")); import bowshots_parts, re
+    rows = re.findall(r'^    \{ "([^"]*)", "[^"]*", \d', (ROOT / "Source/DSP/BowshotsLibraryData.h").read_text(), re.M)
+    pathlib.Path("/tmp/tempos.txt").write_text("".join(f"{rows.index(p['name'])} {p['bpm']} {60 + bowshots_parts.ROOT[p['key']] % 12}\n" for p in bowshots_parts.PHRASES))
+    subprocess.run(["/tmp/preset_stats", str(ROOT / "Presets/Factory.jbank"), "/tmp/phrases.csv", "/tmp/tempos.txt"], check=True)
+    for name, peak, loud, *_ in [l.split("\t") for l in open("/tmp/phrases.csv").read().splitlines()][1:]:
+        change = min(LIFT, max(0.0, QUIET - float(loud))); change = min(change, PEAK - float(peak))
+        if change < 0 or change > 0: trims[name] = round(max(-24.0, min(6.0, trims[name] + change)), 2)
+
 def measured():
     subprocess.run(["g++", "-std=c++20", "-O2", str(ROOT / "tools/preset_stats.cpp"), "-o", "/tmp/preset_stats", "-lpthread"], check=True)
     subprocess.run(["/tmp/preset_stats", str(ROOT / "Presets/Factory.jbank"), "/tmp/stats.csv"], check=True)
@@ -102,15 +136,16 @@ def measured():
 if __name__ == "__main__":
     names = [p["name"] for p in BANK]; twice = {n for n in names if names.count(n) > 1}
     assert not twice, f"two presets with one name: {twice}"
-    phrases(); checked()
+    carried(); phrases(); checked()
     trims = json.loads(TRIMS.read_text()) if TRIMS.exists() else {}
     if "--keep" not in sys.argv:
         organs = {p["name"] for p in BANK if p["category"] == "Pipe Organ"}
-        for turn in range(4):
+        for turn in range(2 if len(trims) == len(BANK) else 4):
             write(trims); got = measured()
             for n, s in got.items():
                 want = TARGET + (ORGAN if n in organs else 0) + ROOM.get(n, 0) - s["loud"]; want = min(want, -2.0 - s["peak"])          # (and nothing runs into the limiter)
                 trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + (1.0 if turn == 0 else .8) * want)), 2)
+        write(trims); with_its_phrase(trims)
         trims = {n: trims[n] for n in names}; TRIMS.write_text(json.dumps(trims, indent=0) + "\n")
     write(trims)
     kinds = {}
