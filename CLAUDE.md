@@ -3,15 +3,16 @@
 Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads: native FL Studio plugin, VST3, Audio Unit and standalone app for Windows and Mac. JUCE 8.0.10, CMake, C++20. 100% synthesis, no samples. No DRM, activation, network access or telemetry, ever. It began as a copy of Jousimies (`docs/ORIGIN.md`): the two share no files, and a fix to code that both have is carried over by hand.
 
 ## Where things are
-- `Source/DSP/` the engine, plain C++20 with no JUCE, so any wrapper can use it. Every note is addressed by its own `NoteKey`; there is no global pitch-bend path (a hard requirement). `EngineA.h` is the synth, `Formant.h` its vowel layer, `PerNoteVoice.h` one note, `VaskikasEngine.h` all of it.
+- `Source/DSP/` the engine, plain C++20 with no JUCE, so any wrapper can use it. Every note is addressed by its own `NoteKey`; there is no global pitch-bend path (a hard requirement). `EngineA.h` is the synth, `PerNoteVoice.h` one note, `VaskikasEngine.h` all of it.
+- The players: `WindInstruments.h` (nineteen instruments and mutes), `WindFits.h` and `WindTones.h` (figures of their sound), `WindDrawn.h` (the tone), `WindPlayer.h` (one player), `WindBand.h` (who takes which note, note colors, sections). `PipeOrgan.h` and `OrganTones.h` the organ, `Hybrid.h` players and synth as one. Notes and figures: `docs/WIND_NOTES.md`.
 - `Source/DSP/StagePlaces.h` the places of players on a stage, `Four.h` four numbers at once: for the sections of players.
 - `Source/Plugin/` the JUCE processor, parameters, presets and the four-page window (Synth / FX / Bowshots / Presets). `VaskikasLookAndFeel.h` is the sheet of rules it is drawn by, `Widgets` the controls every page is made of, `KeyboardView` the keyboard under the pages, then one file per page. Every place is given in units of the 1840 x 880 design.
 - `Source/FL/Vaskikas_FL.cpp` the native FL Studio wrapper (Image-Line FL SDK): FL voices -> engine NoteKeys, FL's FinalLevels -> per-note bend, pan, volume, Mod X (brightness), Mod Y (pressure).
 - `Source/Standalone/StandaloneApp.cpp` the standalone app; `Source/Plugin/ControllerMap` links the knobs of a MIDI controller to controls there. Notes: `docs/V11_KEYBOARD_NOTES.md`.
 - `Source/DSP/FxSuite.h`, `Bowshots*.h` contain code from TapparSAW (MIT, notice in LICENSE.txt). `tools/port_fx.py` regenerates FxSuite.h: never edit it by hand, additions go in `FxExtras.h`.
 - `Tests/RenderTests.cpp` headless DSP tests (`VaskikasRenderTests <dir> 12 16` runs only those sections, so several can run at once); `Tests/FLHostTest.cpp` a stand-in FL host with a ten-minute soak at its end (`VASKIKAS_SOAK_MINUTES=1` shortens it); `Tests/MidiTest.cpp` plays MIDI into the processor and gives it what can go wrong there.
-- `Tests/TestPresets.jbank` the presets the tests measure on. Leave it alone, so voicing never moves a test. `Presets/Factory.jbank` holds a handful of synth sounds until the real bank is made.
-- `tools/make_bowshots.py` writes `Source/DSP/BowshotsLibraryData.h`. Phrases are stored by number: once a build is out, only append.
+- `Tests/TestPresets.jbank` the presets the tests measure on. Leave it alone, so voicing never moves a test. `Presets/Factory.jbank` is written by `tools/make_presets.py` from the lines in `tools/preset_list.py`: never edit it by hand.
+- `tools/make_bowshots.py` writes `Source/DSP/BowshotsLibraryData.h`; the phrases in parts for the players are in `tools/bowshots_parts.py`. Phrases are stored by number: once a build is out, only append.
 - `tools/bench/` measures the engine without a host and takes pictures of the window; its README lists the traps. Measure load only with denormal numbers off (`Tests/DenormalsOff.h`), as the plugin runs.
 - `installer/` the Windows installer (Inno Setup) and `installer/mac/` the Mac one, each with a test that runs on GitHub's machines.
 

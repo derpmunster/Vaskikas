@@ -257,7 +257,7 @@ BowshotsPage::BowshotsPage (VaskikasProcessor& p) : processor (p), state (p.getS
     filter (1, 202, "All moods",  dsp::kBowMoodNames,  dsp::kBowMoods,  "Beautiful, dark, transcendent, groovy or melancholic");
     filter (2, 364, "All roles",  dsp::kBowRoleNames,  dsp::kBowRoles,
             "Swell: long chords that bloom. Progression: chords with a rhythm. Sequence: chords taken apart, note by note. Line: one note at a time, a melody or a bass. "
-            "Players: parts for sounds that read their notes, such as Intelligent Strings. Singers: parts for choirs with words by note color");
+            "Players: parts for the players, every note with its color, its length and its swell");
     static const char* const automated[] = { "With automation", "Without" };
     filter (3, 526, "Automation or not", automated, 2, "Automation: the few phrases that move something of the sound while they play, such as the cutoff or the pan. The list says so behind their chords");
     list = &add<PhraseList> ({ 40, 200, 640, 616 }, state);

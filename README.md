@@ -5,8 +5,15 @@ hybrids and pads. No samples, no DRM, no activation, no telemetry. It works offl
 
 > *Vaski* is an old Finnish word for copper and brass.
 
-Status: **0.1.0, in the making**. There is nothing to download yet. The synth side, the effects, the trance
-gate and the phrase page work; the players are being built.
+Status: **0.1.0, in the making**. Everything below works; there is nothing to download yet.
+
+- **Nineteen instruments**, piccolo to tuba, and nine sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;
+  the color of a note says how it is played.
+- **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.
+- **Hybrids**: the synth breathes with the player, is blown through a horn, or takes over where the tongue leaves off.
+- **340 presets**, and **1,265 phrases** on the Bowshots page, 65 of them in parts for the players.
+- Per-note pitch, pressure, slide, pan and volume in FL Studio and in every MPE host.
+- FL Studio's own plugin format, VST3, Audio Unit and a standalone app, for Windows and macOS.
 
 Vaskikas grew out of [Jousimies](https://github.com/derpmunster/Jousimies), an instrument for strings and
 choirs ([docs/ORIGIN.md](docs/ORIGIN.md)). The two can be installed side by side.
@@ -21,6 +28,6 @@ cmake --build build
 JUCE 8.0.10 is fetched by CMake, or taken from `-DJUCE_DIR=...`. The FL Studio SDK headers are fetched too and
 are not part of this repository. [CLAUDE.md](CLAUDE.md) says where everything is.
 
-## Licence
+## License
 
 Freeware. See [LICENSE.txt](LICENSE.txt), which lists the third-party code.

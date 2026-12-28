@@ -26,7 +26,7 @@ pan, volume, release and Mod X / Mod Y from the piano roll.
      Windows asks for permission because it is under Program Files.
   3. Start FL Studio. Open Options > Manage plugins and press "Find installed
      plugins" (Start scan). Vaskikas appears under Generators.
-     Tick its star to add it to your plugin database / favourites.
+     Tick its star to add it to your plugin database / favorites.
   4. Add it to the Channel rack like any other instrument.
 
   In the piano roll:
@@ -70,7 +70,7 @@ pan, volume, release and Mod X / Mod Y from the piano roll.
 PRESETS, PACKS AND YOUR OWN SOUNDS
 ----------------------------------
   The Presets page lists the factory presets by category, genre and
-  character. Click one to load it; the star marks a favourite; the arrows
+  character. Click one to load it; the star marks a favorite; the arrows
   beside the name of the preset walk the list as it is filtered.
 
   Your own files live in  Documents\Vaskikas :
@@ -92,4 +92,4 @@ WHAT IS NEW
 
 Removing Vaskikas: delete the files you copied. Nothing else is installed.
 (What the installer put in goes away under Settings > Apps in Windows.)
-See LICENSE.txt for the licence.
+See LICENSE.txt for the license.

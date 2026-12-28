@@ -20,7 +20,7 @@
         without a song it starts at its first note.
       - Speed (half / normal / double), Swing, Loose (human timing), Octave.
       - Hold keeps the chord after you let go; a new chord replaces it.
-      - Flair varies every pass a little - Fills, Variations, Re-bows and
+      - Flair varies every pass a little - Fills, Variations, Repeats and
         Breaths on the bars you choose - from a seed, so the same song plays
         the same way every time.
       - On: a key you hold plays the phrase in that key's chord, and letting go
@@ -92,7 +92,7 @@ inline const int8_t kBowSteps[kBowScales][7] = { {0, 2, 3, 5, 7, 8, 10}, {0, 2, 
                                                 {0, 2, 4, 5, 7, 9, 10}, {0, 2, 4, 6, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 11}, {0, 2, 3, 5, 7, 9, 11} };
 inline const char* const kBowKeyNames[13] = { "Held key", "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
 inline const char* const kBowSpeedNames[3] = { "Half", "Normal", "Double" };
-inline const char* const kFlairParts[4] = { "Fills", "Variations", "Re-bows", "Breaths" };
+inline const char* const kFlairParts[4] = { "Fills", "Variations", "Repeats", "Breaths" };
 inline const char* const kFlairPositions[3] = { "Start", "Middle", "End" };
 
 inline bool bowMinor (int scale) { return kBowSteps[std::clamp (scale, 0, kBowScales - 1)][2] == 3; }
@@ -143,7 +143,7 @@ struct BowSettings
     int32_t loose = 0;     // a little human timing and loudness
     int32_t hold = 0;      // keeps the chord after you let go
     int32_t flair = 0, seed = 1;
-    Part part[4] = { {4, 8, 2, 50}, {2, 16, 0, 50}, {1, 16, 0, 25}, {0, 4, 2, 100} };   // Fills, Variations, Re-bows, Breaths
+    Part part[4] = { {4, 8, 2, 50}, {2, 16, 0, 50}, {1, 16, 0, 25}, {0, 4, 2, 100} };   // Fills, Variations, Repeats, Breaths
     // Bowshots' own (do not change the notes, only how they sound):
     float swell = 0.6f;    // 0 = notes start at full level, 1 = slow bloom from silence
     float length = 1.0f;   // note length scale (0.25 .. 1.25)

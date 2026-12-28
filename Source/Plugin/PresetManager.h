@@ -4,7 +4,7 @@
 
     A preset is a small, human-readable XML document:
 
-      <VaskikasPreset name="Solina Strings 77" category="Strings" genre="Pop"
+      <VaskikasPreset name="Concert Horn" category="Solo Brass" genre="Orchestral"
                        character="Classic" description="..." version="1">
         <Param id="ampAttack" value="0.09"/>
         ...

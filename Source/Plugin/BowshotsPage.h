@@ -10,7 +10,7 @@
         key. Save as MIDI, and a field that drags the phrase into the host as MIDI
       - under them the pass that plays now, as a piano roll with a playhead
       - key and feel: key, scale, speed, octave, swing, swell, length, loose
-      - Flair: Fills, Variations, Re-bows and Breaths on the bars you choose, from a
+      - Flair: Fills, Variations, Repeats and Breaths on the bars you choose, from a
         seed (a new seed plays the variations a new way)
   ==============================================================================
 */

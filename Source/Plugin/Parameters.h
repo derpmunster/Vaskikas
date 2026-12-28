@@ -142,7 +142,7 @@ namespace ParamIDs
     inline constexpr auto bowLoose     = "bowLoose";
     inline constexpr auto bowFlair     = "bowFlair";
     inline constexpr auto bowSeed      = "bowSeed";
-    // Flair parts n = 1..4 (Fills, Variations, Re-bows, Breaths): "bowF1Every", "bowF1Len", "bowF1Pos", "bowF1Amt"
+    // Flair parts n = 1..4 (Fills, Variations, Repeats, Breaths): "bowF1Every", "bowF1Len", "bowF1Pos", "bowF1Amt"
     inline juce::String bowFlairEvery (int i) { return "bowF" + juce::String (i + 1) + "Every"; }
     inline juce::String bowFlairLen   (int i) { return "bowF" + juce::String (i + 1) + "Len"; }
     inline juce::String bowFlairPos   (int i) { return "bowF" + juce::String (i + 1) + "Pos"; }

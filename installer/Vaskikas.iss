@@ -58,8 +58,8 @@ FinishedHeadingLabel=Vaskikas is installed
 FinishedLabel=In FL Studio, open Options > Manage plugins and click Find installed plugins. Vaskikas is then among the generators.%n%nOther music programs find it when they look for new VST3 plugins.%n%nThe standalone app is in the Start menu.
 FinishedLabelNoIcons=In FL Studio, open Options > Manage plugins and click Find installed plugins. Vaskikas is then among the generators.%n%nOther music programs find it when they look for new VST3 plugins.
 ClickFinish=Click Finish to close this window.
-ConfirmUninstall=Remove %1 from this computer?%n%nYour own presets, packs and favourites stay in Documents\Vaskikas.
-UninstalledAll=%1 is removed. Your own presets, packs and favourites are still in Documents\Vaskikas.
+ConfirmUninstall=Remove %1 from this computer?%n%nYour own presets, packs and favorites stay in Documents\Vaskikas.
+UninstalledAll=%1 is removed. Your own presets, packs and favorites are still in Documents\Vaskikas.
 
 [Types]
 Name: "all"; Description: "Everything"
@@ -258,7 +258,7 @@ var
 begin
   for I := 0 to {#Slots} do if FLChosen(I) then Result := Result + 'For FL Studio' + NewLine + Space + FLFolder(IntToStr(I)) + NewLine + NewLine;
   if WizardIsComponentSelected('vst3') then Result := Result + 'For other music programs' + NewLine + Space + ExpandConstant('{commoncf64}\VST3\Vaskikas.vst3') + NewLine + NewLine;
-  if WizardIsComponentSelected('app') then Result := Result + 'The standalone app, the user''s guide and the licence' else Result := Result + 'The user''s guide and the licence';
+  if WizardIsComponentSelected('app') then Result := Result + 'The standalone app, the user''s guide and the license' else Result := Result + 'The user''s guide and the license';
   Result := Result + NewLine + Space + ExpandConstant('{app}');
 end;
 
