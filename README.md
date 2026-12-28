@@ -11,7 +11,7 @@ Status: **0.1.0, in the making**. Everything below works; there is nothing to do
   the color of a note says how it is played.
 - **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.
 - **Hybrids**: the synth breathes with the player, is blown through a horn, or takes over where the tongue leaves off.
-- **355 presets**, and **1,306 phrases** on the Forgeruns page, 106 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
+- **355 presets**, and **1,308 phrases** on the Forgeruns page, 108 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
 - **Three looks**: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
 - Per-note pitch, pressure, slide, pan and volume in FL Studio and in every MPE host.
 - FL Studio's own plugin format, VST3, Audio Unit and a standalone app, for Windows and macOS.

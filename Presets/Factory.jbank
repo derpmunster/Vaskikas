@@ -1377,7 +1377,7 @@
     <Param id="windStage" value="0.12"/>
     <Param id="windAir" value="0.57"/>
     <Param id="windDynamics" value="0.8"/>
-    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowPhrase" value="1304"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.69"/>
@@ -1412,7 +1412,7 @@
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
     <Param id="windDynamics" value="0.8"/>
-    <Param id="bowPhrase" value="1269"/>
+    <Param id="bowPhrase" value="1306"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.88"/>
@@ -1438,7 +1438,7 @@
     <Param id="windFrills" value="0.6"/>
     <Param id="windAir" value="0.59"/>
     <Param id="windDynamics" value="0.8"/>
-    <Param id="bowPhrase" value="1266"/>
+    <Param id="bowPhrase" value="1307"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-3.46"/>
@@ -11423,7 +11423,7 @@
     <Param id="windBright" value="0.64"/>
     <Param id="windDynamics" value="0.8"/>
     <Param id="windStage" value="0.2"/>
-    <Param id="windHuman" value="0.7"/>
+    <Param id="windHuman" value="0.4"/>
     <Param id="windTuning" value="0.25"/>
     <Param id="windChamber" value="0.5"/>
     <Param id="hybHorn" value="0.8"/>
@@ -11445,7 +11445,7 @@
     <Param id="bowPhrase" value="1300"/>
     <Param id="bowSwell" value="0"/>
     <Param id="bowLegato" value="1"/>
-    <Param id="outputGain" value="-9.79"/>
+    <Param id="outputGain" value="-5.63"/>
   </VaskikasPreset>
   <VaskikasPreset name="Liquid Forge" category="Forgeruns" genre="Drum &amp; Bass" character="Unique" version="1"
                    description="Hold one key: soft reeds, a flute in the rain and a deep bass. Best at 168 to 176 BPM.">
