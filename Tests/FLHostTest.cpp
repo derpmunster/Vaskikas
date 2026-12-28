@@ -408,6 +408,31 @@ int main (int argc, char** argv)
         render (300);
         check (kills == k0 + 2, "with Hold the released key still goes back to FL");
         check (energy (outL, held, outL.size()) > 1e-2, "with Hold the phrase plays on after the key");
+        // Stop in FL stops the phrase as well, a kept chord and a key that is still down alike, and it does not go on by itself
+        for (const bool kept : { true, false })
+        {
+            setp ("Forgeruns Hold", kept ? 1.0f : 0.0f);
+            plug->Dispatcher (FPD_SetPlaying, 0, 1);
+            const size_t song = outL.size();
+            on (5, 4800); render (200); if (kept) off (5);
+            render (200);
+            const bool plays = energy (outL, song, outL.size()) > 1e-2;
+            plug->Dispatcher (FPD_SetPlaying, 0, 0);
+            render (800);
+            const size_t stopped = outL.size();
+            render (600);
+            check (plays && energy (outL, stopped, outL.size()) < 1e-4, kept ? "Stop in FL stops a phrase that Hold keeps, and it stays stopped" : "Stop in FL stops a phrase whose key is still down, and it stays stopped");
+            if (! kept) off (5);
+            render (20);
+        }
+        {
+            setp ("Forgeruns Hold", 1);
+            on (5, 4800); render (200); off (5); render (100);
+            plug->Dispatcher (FPD_Flush, 0, 0);
+            const size_t flushed = outL.size();
+            render (800);
+            check (energy (outL, flushed + 48000 / 2, outL.size()) < 1e-4, "and so does FL's call to be silent at once");
+        }
         setp ("Forgeruns", 0); setp ("Forgeruns Hold", 0);
         render (1500);
         const size_t after = outL.size();

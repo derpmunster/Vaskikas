@@ -136,6 +136,7 @@ InstrumentPanel::InstrumentPanel (VaskikasProcessor& p) : state (p.getState())
     for (int i = 0; i < 5; ++i) place (*leaf[blend], 80 + 80 * i, 256, together[i]);
     leaf[blend]->lamp (state, 40, 344, windEnsemble, "Players through the ensemble effect", "On: the slow shimmer of the ensemble effect is on the players too, not only on the synth");
     leaf[blend]->fine (state, { 40, 384, 192, FineSetting::rowHeight }, windEndsThin, "Ends without lows", "A note that rings out (Ends, on the Tone tab) loses its low end first, so that a bass stays clear while it rings", FineSetting::Style::row);
+    leaf[blend]->fine (state, { 248, 384, 192, FineSetting::rowHeight }, windChamber, "Instrument ring", "The air in the tube and the bell, and the floor beside the player: large instruments have a lot of it", FineSetting::Style::row);
 
     // ---- The organ ---------------------------------------------------------------------------
     for (int i = 0; i < dsp::kOrganStops; ++i)

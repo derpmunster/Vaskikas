@@ -822,6 +822,25 @@ int main (int argc, char** argv)
             check (bowNotesNow (e) == expectedAt (p.bowshots, 0, -1, 5.0) && std::abs (e.getBowshotsPosition() - 5.1f) < 0.05f,
                    "with the song at beat 5, a key joins the chord under way (bar 2) at once, in time");
         }
+        for (int way = 0; way < 3; ++way)
+        {   // f2) Stop in the host stops the phrase, however it was started, and it stays stopped (asked for on 28 Dec 2026)
+            auto p = bowPreset(); p.bowshots.hold = way == 1;
+            const char* how[] { "a held key", "a chord kept by Hold", "Play" };
+            const auto eHeld = std::make_unique<VaskikasEngine>();
+            VaskikasEngine& e = *eHeld; e.prepare (kSampleRate); e.setParameters (p, true); e.setTransport (120.0, 5.0, true);
+            std::vector<float> L, R;
+            if (way == 2) e.setBowshotsDeck (BowshotsPlayer::kDeckPlay); else e.noteOn (1, 48, 0.9f);
+            render (e, 0.05, L, R); if (way == 1) e.noteOff (1);
+            render (e, 0.05, L, R); const bool before = ! bowNotesNow (e).empty();
+            e.setTransport (120.0, 5.2, false);
+            render (e, 0.05, L, R); bool silent = bowNotesNow (e).empty();
+            for (int i = 0; i < 40; ++i) { render (e, 0.1, L, R); silent &= bowNotesNow (e).empty() && e.getBowshotsPosition() < 0.0f; }
+            e.setTransport (120.0, 0.0, true); render (e, 0.1, L, R); silent &= bowNotesNow (e).empty();
+            check (before && silent, std::string ("Stop in the host ends a phrase started by ") + how[way] + ", and it does not go on by itself");
+            e.noteOff (1); e.setTransport (120.0, 0.0, false); e.noteOn (2, 50, 0.9f); render (e, 0.1, L, R);
+            const bool again = ! bowNotesNow (e).empty(); e.stopBowshotsWithSong(); render (e, 0.1, L, R);
+            check (again && bowNotesNow (e).empty(), "a new key plays again, and Stop with the song at rest ends that too");
+        }
         {   // g) Play / Stop try the phrase out with no key, Bowshots on
             const auto p = bowPreset();
             const auto eHeld = std::make_unique<VaskikasEngine>();
@@ -936,9 +955,9 @@ int main (int argc, char** argv)
                     for (int k = 0; k < n && ok; ++k)
                     {
                         ok = pass[k].at >= 0.0f && pass[k].at < beats + 0.5 && pass[k].len > 0.0f && pass[k].vel > 0.0f && pass[k].vel <= 1.0f;
-                        for (int rootPc : { 9, 8 })   // the lowest and the highest key a phrase can be played in
+                        for (int rootPc = 0; rootPc < 12; ++rootPc)
                         {
-                            const int note = bowRootNote (info.role, rootPc) + bowSemis (pass[k].deg, info.scale, pass[k].alt);
+                            const int note = bowOnPiano (bowRootNote (info.role, rootPc) + bowSemis (pass[k].deg, info.scale, pass[k].alt));
                             lowest = std::min (lowest, note); highest = std::max (highest, note);
                         }
                         // a line is one note at a time (a legato overlap of a tick or two is fine)

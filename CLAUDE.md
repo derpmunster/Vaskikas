@@ -5,7 +5,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 ## Where things are
 - `Source/DSP/` the engine, plain C++20 with no JUCE, so any wrapper can use it. Every note is addressed by its own `NoteKey`; there is no global pitch-bend path (a hard requirement). `EngineA.h` is the synth, `PerNoteVoice.h` one note, `VaskikasEngine.h` all of it.
 - The players: `WindInstruments.h` (nineteen instruments and mutes), `WindFits.h` and `WindTones.h` (figures of their sound), `WindDrawn.h` (the tone), `WindPlayer.h` (one player), `WindBand.h` (who takes which note, note colors, sections). `PipeOrgan.h` and `OrganTones.h` the organ, `Hybrid.h` players and synth as one. Notes and figures: `docs/WIND_NOTES.md`.
-- `Source/DSP/StagePlaces.h` the places of players on a stage, `Four.h` four numbers at once: for the sections of players.
+- `Source/DSP/StagePlaces.h` the places of players on a stage, `Four.h` four numbers at once: for the sections of players. `Chamber.h` the ring of a large instrument (`windChamber`).
 - `Source/Plugin/` the JUCE processor, parameters, presets and the four-page window (Synth / FX / Forgeruns / Presets). `VaskikasLookAndFeel.h` is the sheet of rules it is drawn by, `Widgets` the controls every page is made of, `KeyboardView` the keyboard under the pages, then one file per page. Every place is given in units of the 1840 x 880 design.
 - `Source/FL/Vaskikas_FL.cpp` the native FL Studio wrapper (Image-Line FL SDK): FL voices -> engine NoteKeys, FL's FinalLevels -> per-note bend, pan, volume, Mod X (brightness), Mod Y (pressure).
 - `Source/Standalone/StandaloneApp.cpp` the standalone app; `Source/Plugin/ControllerMap` links the knobs of a MIDI controller to controls there. Notes: `docs/V11_KEYBOARD_NOTES.md`.

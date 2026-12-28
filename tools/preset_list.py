@@ -23,7 +23,7 @@ add("Solo Brass", "Pop", "Acoustic", solo("trumpet", **STUDIO, windStage=.12), [
 ("Soft Bedroom Trumpet", dict(windBright=.3, windAir=.8, windDynamics=.35, windVibrato=.4, **room(.2, .6, 2.4), **echo(.1)), "Hardly blown, all air, very near."),
 ])
 add("Solo Brass", "Jazz", "Acoustic", solo("flugel", **CLUB, windStage=.2), [
-("Flugelhorn Ballad", dict(windDynamics=0.8, windVibrato=.6, windSlur=.45, windAir=0.5, **room(.2, .6, 2.2)), "Warm and slow. The sound of a last dance."),
+("Flugelhorn Ballad", dict(windDynamics=0.8, windVibrato=.85, windVibDelay=.25, windHuman=.8, windFrill=FRILL["feel"], windFrills=.3, windChamber=.3, windSlur=.45, windAir=0.5, **room(.2, .6, 2.2)), "Warm and slow. The sound of a last dance."),
 ("Warm Flugelhorn", dict(windBright=.42), "Round in the middle register, close."),
 ("Bright Flugelhorn", dict(windBright=.66, windDynamics=.7), "Pushed until it nearly is a trumpet."),
 ("Flugelhorn Scoops", dict(windFrill=FRILL["scoop"], windFrills=.45, windVibrato=.6), "Slides up into every tongued note."),
@@ -66,7 +66,7 @@ add("Solo Brass", "Indie", "Acoustic", solo("baritone", **ROOM), [
 ])
 add("Solo Brass", "Orchestral", "Acoustic", solo("tuba", **HALL, windStage=.35), [
 ("Concert Tuba", {}, "Round and big. Plays above the staff too."),
-("Marching Tuba", dict(windEnds=.05, windDynamics=0.8, windBright=.55, **CLUB), "Short steps under a band."),
+("Marching Tuba", dict(windEnds=.05, windDynamics=1, windBright=.72, windChamber=.75, **CLUB), "Short steps under a band."),
 ("Tuba Lullaby", dict(windBright=.35, windDynamics=.35, windVibrato=.4, windSlur=.42), "A soft low song."),
 ("Tuba Bass", dict(windStage=.1, windBright=.45, windHuman=.3, **STUDIO), "A bass line for a dry mix."),
 ("Grumbling Tuba", dict(windFrill=FRILL["growl"], windFrills=.5, windBright=.65), "In a bad mood."),
@@ -127,7 +127,7 @@ add("Solo Woodwinds", "Cinematic", "Acoustic", solo("bassclarinet", **HALL, wind
 ])
 add("Solo Woodwinds", "Orchestral", "Acoustic", solo("bassoon", **HALL, windStage=.36), [
 ("Concert Bassoon", {}, "The bass of the woodwinds, with a tenor's heart."),
-("Comic Bassoon", dict(windEnds=0, windDynamics=0.8, windBright=.56), "Dry little steps."),
+("Comic Bassoon", dict(windEnds=0, windDynamics=0.8, windBright=.56, windChamber=.35), "Dry little steps."),
 ("High Bassoon", dict(windVibrato=.7, windBright=.44, windAir=.62, windSlur=.42), "For the strained, beautiful top of its range."),
 ("Dark Bassoon", dict(windBright=.32, windDynamics=.4), "Under everything else."),
 ("Dry Bassoon", dict(windStage=.08, **STUDIO), "Close, for a mix."),
@@ -140,7 +140,7 @@ add("Solo Woodwinds", "Jazz", "Acoustic", solo("sopranosax", **CLUB, windStage=.
 ])
 add("Solo Woodwinds", "Jazz", "Acoustic", solo("altosax", **CLUB, windStage=.2), [
 ("Alto Sax", dict(windVibrato=.6), "The plain, close sound."),
-("Cool Alto Sax", dict(windDynamics=0.8, windVibrato=.35, windBright=.4, windAir=0.5), "Dry as a good joke."),
+("Cool Alto Sax", dict(windDynamics=1, windVibrato=.35, windBright=.52, windAir=0.5, windChamber=.4), "Dry as a good joke."),
 ("Bebop Alto Sax", dict(windBright=.64, windDynamics=.7, windFrill=FRILL["feel"], windFrills=.4, windVibrato=.4), "Quick and sharp."),
 ("Classical Alto Sax", dict(windBright=.44, windVibrato=.55, windHuman=.4, windStage=.4, **HALL), "Clean and even."),
 ])
@@ -152,7 +152,7 @@ add("Solo Woodwinds", "Pop", "Acoustic", solo("altosax", **STUDIO, windStage=.12
 ])
 add("Solo Woodwinds", "Jazz", "Acoustic", solo("tenorsax", **CLUB, windStage=.2), [
 ("Tenor Sax", dict(windVibrato=.6), "The voice of the club."),
-("Breathy Tenor Sax", dict(windDynamics=0.8, windAir=0.68, windBright=.34, windVibrato=.8, windVibDelay=.5, windSlur=.45), "More breath than note: the ballad sound."),
+("Breathy Tenor Sax", dict(windDynamics=0.8, windAir=0.68, windBright=.34, windVibrato=.8, windVibDelay=.5, windSlur=.45, windChamber=.65), "More breath than note: the ballad sound."),
 ("Hard Tenor Sax", dict(windBright=.68, windDynamics=.75, windFrill=FRILL["feel"], windFrills=.4), "Big and direct."),
 ("Honking Tenor Sax", dict(windFrill=FRILL["growl"], windFrills=.7, windBright=.72, windEnds=.05), "Rock and roll."),
 ("Late Tenor Sax", dict(windAir=.75, windBright=.4, windFrill=FRILL["scoop"], windFrills=.35, **room(.22, .7, 2.6), **echo(.14, 6)), "Chairs are on the tables already."),
@@ -399,7 +399,7 @@ add("Pads", "Indie", "Unique", pad("flute", **HALL), [
 # ==== Leads =====================================================================================================================
 def lead(who, **k): return both(who) | dict(windPlayers=0, sawLevel=1, subLevel=.2, detune=5, cutoff=4200, **env(.005, .3, .9, .2), ensMix=.1, hybBreath=.9, windVibrato=.6, windSlur=.5) | ROOM | k
 add("Leads", "Trance", "Unique", lead("trumpet"), [
-("Trumpet Saw Lead", dict(xyY=.75, windBright=.68, windDynamics=.8, windFrill=FRILL["growl"], windFrills=.2, windVibrato=.55, hybBreath=1, hybHorn=.75, hybBrass=.8, hybBell=1 + WHO["trumpet"], detune=8, sawLevel=.8, subLevel=.1, cutoff=5200, synSection=1, **dirt(.16, 3, .28), **echo(.16, 3, .3)), "A trumpet in front, and a supersaw that breathes, swells and bends with it."),
+("Trumpet Saw Lead", dict(xyY=.62, windBright=.68, windDynamics=.8, windFrill=FRILL["growl"], windFrills=.2, windVibrato=.55, hybBreath=.3, hybHorn=.15, hybBrass=.2, hybBell=1 + WHO["trumpet"], detune=12, sawLevel=1, subLevel=.25, cutoff=3800, synSection=1, **env(.005, .35, .72, .16), **fenv(2.2, .005, .16, .35, .15), **dirt(.12, 3, .25), **echo(.16, 3, .3)), "A trumpet in front, and a punchy supersaw right behind it."),
 ("Glide Horn Lead", dict(windWho=WHO["horn"], windSlur=.95, hybHorn=.8, hybBrass=.8, **echo(.18, 3)), "Overlap the notes and both of them glide."),
 ("Reed Laser", dict(windWho=WHO["oboe"], windOther=OTHER["pulse"], toneMorph=.7, xyY=.8, **echo(.2, 3)), "Sharp, thin, with a real vibrato."),
 ("Soprano Sky Lead", dict(windWho=WHO["sopranosax"], xyY=.6, detune=9, cutoff=6000, **room(.24, .8, 3), **echo(.2, 6, .45)), "High and open."),
@@ -439,7 +439,7 @@ add("Basses", "House", "Unique", bass("tuba"), [
 ("Tuba and Saw", {}, "The tuba gives the weight, the saw the line."),
 ("Bari Bass", dict(windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
 ("Bass Clarinet Sub", dict(windWho=WHO["bassclarinet"], sawLevel=0, subLevel=1, cutoff=500, xyY=.6), "Wood on top, sine below."),
-("Reed Rubber Bass", dict(windWho=WHO["barisax"], xyY=.72, windOther=OTHER["basstrombone"], toneMorph=.45, windBright=.72, windDynamics=.7, windFrill=FRILL["growl"], windFrills=.25, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=900, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A baritone sax and a bass trombone in one throat. Overlap the notes and it bounces between them."),
+("Brass Rubber Bass", dict(windWho=WHO["tuba"], xyY=.72, windOther=OTHER["horn"], toneMorph=.5, windChamber=.6, windBright=1, windDynamics=1, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=1400, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A tuba and a French horn in one bell. Overlap the notes and it bounces between them."),
 ("Brass Edge Bass", dict(windWho=WHO["basstrombone"], hybHorn=1, hybBrass=1, xyY=.3, cutoff=5000), "Play it hard: the horn tears the wave."),
 ])
 add("Basses", "Hip-hop", "Unique", bass("tuba"), [
@@ -482,7 +482,7 @@ add("Pads", "House", "Unique", pad("pophorns", **HALL), [
 ("Saxes Through a Wall", dict(windWho=WHO["saxes"], xyY=.75, cutoff=500, windBright=.3, windStage=.8), "The party is next door."),
 ])
 add("Hybrids", "Cinematic", "Unique", both("trombones", **HALL), [
-("Braam", dict(windWho=WHO["brass"], xyY=.58, windBright=.34, windPlayers=1, windDynamics=.9, windHuman=.75, windStage=.6, windEnds=.6, hybBreath=.9, hybHorn=1, hybBrass=.35, hybBell=1 + WHO["basstrombone"], sawLevel=1, subLevel=1, detune=7, drift=1, ensMix=0, cutoff=700, **fenv(1.8, .03, 1, .2, 1), **env(.01, 1.2, .7, 1.6), fxEOn=1, fxELoF=130, fxELoG=2.5, fxE2F=2400, fxE2G=-2.5, fxE2Q=.7, **room(.34, .95, 5)), "Every low brass player there is, at full strength, and the ground under them. One low key is enough."),
+("Braam", dict(windWho=WHO["brass"], xyY=.8, windBright=.47, windPlayers=1, windDynamics=.9, windHuman=.75, windStage=.6, windEnds=.6, hybBreath=.9, hybHorn=1, hybBrass=.2, hybBell=1 + WHO["basstrombone"], sawLevel=.35, subLevel=1, detune=5, drift=.6, ensMix=0, cutoff=700, windChamber=.5, **env(.01, 1.2, .7, 1.6), fxEOn=1, fxELoF=130, fxELoG=6, fxE2F=2400, fxE2G=-1.5, fxE2Q=.7, **room(.4, 1, 6)), "Every low brass player there is, at full strength, and the ground under them. One low key is enough."),
 ("Two Horns, One Real", dict(windWho=WHO["horn"], windPlayers=0, xyY=.5, hybHorn=1, hybBreath=1, hybBrass=.7, sawLevel=1, cutoff=4200, **env(.03, .3, 1, .4), ensMix=.1), "A player on one side, a machine through the same horn on the other."),
 ("Organ With Lungs", dict(windWho=WHO["winds"], xyY=.75, windOther=OTHER["bars"], toneMorph=.5, windVibrato=.2, cutoff=2400), "Woodwinds that lean toward an electric organ."),
 ])
@@ -496,4 +496,43 @@ add("Keys & Plucks", "Indie", "Unique", key("clarinet"), [
 ])
 add("Basses", "Trance", "Unique", bass("basstrombone"), [
 ("Rolling Reed Bass", dict(windWho=WHO["bassclarinet"], cutoff=900, **env(.005, .16, .3, .06), windEnds=0), "Sixteenths under a kick drum."),
+])
+
+# ==== Forges: a sound and a phrase made for each other, with the Forgeruns on ====================================================
+def forge(sound, **k): return sound | dict(bowOn=1) | k
+add("Forgeruns", "Jazz", "Acoustic", forge(group("pophorns", **CLUB, windStage=.2)), [
+("Swing Forge", dict(windBright=.62, windDynamics=.8, windPlayers=.65), "Hold one key: a big band swings a blues in it, with a walking bass. Best at 130 to 150 BPM."),
+])
+add("Forgeruns", "Folk", "Acoustic", forge(group("brass", **ROOM, windStage=.35)), [
+("Parade Forge", dict(windBright=.62, windDynamics=.85, windVibrato=.55, windHuman=.7, windPlayers=.35), "Hold one key: a street parade comes around the corner, tuba and all. Best at 90 to 110 BPM."),
+])
+add("Forgeruns", "Cinematic", "Acoustic", forge(group("brass", **room(.26, .88, 3.2), windStage=.5)), [
+("Score Forge", dict(windBright=.66, windDynamics=.9, windPlayers=.7), "Hold one key: low brass drives, the horns and trumpets carry the theme. Best at 110 to 130 BPM."),
+])
+add("Forgeruns", "Orchestral", "Acoustic", forge(group("brass", **HALL, windStage=.45)), [
+("March Forge", dict(windBright=.6, windDynamics=.8, windEnds=.15, windHuman=.45), "Hold one key: a military band in white gloves. Best at 110 to 120 BPM."),
+])
+add("Forgeruns", "Church", "Acoustic", forge(organ(**CHURCH)), [
+("Fugue Forge", stops(principal8=1, octave4=.9, octave2=.7, mixture=.6, subbass=.8, trombone16=.35) | dict(orgChiff=.8, orgSpeech=.35), "Hold one key: three voices enter one after the other and argue. Best at 80 to 100 BPM."),
+])
+add("Forgeruns", "Orchestral", "Acoustic", forge(group("quintet", **ROOM, windStage=.45)), [
+("Clockwork Forge", dict(windVibrato=.3, windHuman=.35, windEnds=.1, windBright=.54, windDynamics=.7), "Hold one key: five players turn inside each other like gears. Best at 116 to 136 BPM."),
+])
+add("Forgeruns", "House", "Unique", forge(both("pophorns", **STUDIO)), [
+("House Forge", dict(xyY=.74, windBright=.7, windDynamics=.7, windStage=.12, hybBreath=.85, hybHorn=.7, hybBrass=.6, hybBell=1 + WHO["barisax"], sawLevel=.7, subLevel=.45, detune=7, cutoff=2400, ensMix=.15, **env(.005, .3, .8, .12), **dirt(.18, 3, .3), **echo(.1)), "Hold one key: bass, stabs and the hook, all of them blown. Best at 120 to 128 BPM."),
+])
+add("Forgeruns", "Trance", "Unique", forge(both("trumpets", **ROOM)), [
+("Trance Forge", dict(xyY=.5, windPlayers=.35, windBright=.62, windDynamics=.7, hybBreath=.4, hybBrass=.2, sawLevel=1, subLevel=.4, detune=11, cutoff=3400, synSection=1, ensMix=.15, **env(.005, .3, .7, .15), **fenv(1.6, .005, .16, .35, .15), **echo(.16, 3, .35)), "Hold one key: the arpeggio, the bass and the anthem. Best at 132 to 142 BPM."),
+])
+add("Forgeruns", "Hip-hop", "Unique", forge(group("saxquartet", **CLUB, windStage=.25)), [
+("Dusty Forge", dict(windVibrato=.5, windBright=.4, windDynamics=.6, windHuman=.8, windAir=.56, **dirt(.22, 11, .3), fxEOn=1, fxELoCut=70, fxEHiCut=5200), "Hold one key: four saxes on an old record, ready for a beat. Best at 76 to 90 BPM."),
+])
+add("Forgeruns", "Pop", "Acoustic", forge(group("pophorns", **ROOM, windStage=.2)), [
+("Ska Forge", dict(windBright=.66, windDynamics=.8, windVibrato=.3, windHuman=.75, windTuning=.25), "Hold one key: the offbeats, the walking bass and the tune. Best at 140 to 164 BPM."),
+])
+add("Forgeruns", "Ambient", "Unique", forge(pad("winds", **CHURCH)), [
+("Dawn Forge", dict(xyY=.72, windPlayers=.5, windDynamics=.7, windBright=.44, cutoff=1300, hybBreath=.8, windLungs=0), "Hold one key: it gets light slowly. Best at 50 to 66 BPM."),
+])
+add("Forgeruns", "Cinematic", "Unique", forge(both("trombones", **room(.3, .92, 4.5))), [
+("Doom Forge", dict(xyY=.76, windBright=.66, windDynamics=.9, windPlayers=.7, hybBreath=.9, hybHorn=.9, hybBrass=.3, hybBell=1 + WHO["basstrombone"], sawLevel=.4, subLevel=.9, detune=5, cutoff=800, ensMix=0, **env(.01, .8, .8, .9), fxEOn=1, fxELoF=120, fxELoG=2.5), "Hold one key: hammers, and somebody singing over them. Best at 56 to 76 BPM."),
 ])

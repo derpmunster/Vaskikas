@@ -52,11 +52,12 @@ def solo(who, **k): return ALONE | dict(windWho=WHO[who], windPlayers=0) | k
 exec((ROOT / "tools/preset_list.py").read_text())
 
 def phrases():
-    """Every sound that has a phrase of its own (tools/bowshots_parts.py) finds it on the Bowshots page. Bowshots itself stays off."""
+    """Every sound finds the phrase that is written for it (tools/bowshots_parts.py) on the Bowshots page, its own or one it shares.
+    Bowshots itself stays off, but for the Forges at the end of the list, which are made for it."""
     import re
     sys.path.insert(0, str(ROOT / "tools")); import bowshots_parts
     rows = re.findall(r'^    \{ "([^"]*)", "[^"]*", \d', (ROOT / "Source/DSP/BowshotsLibraryData.h").read_text(), re.M)
-    written = {p["sound"]: rows.index(p["name"]) for p in reversed(bowshots_parts.PHRASES)}
+    written = {n: rows.index(p["name"]) for p in reversed(bowshots_parts.PHRASES) for n in [p["sound"], *p.get("also", [])]}
     for p in BANK:
         if p["name"] in written: p["values"] |= dict(bowPhrase=written.pop(p["name"]), bowSwell=0, bowLegato=1)
     assert not written, f"phrases for sounds that are not there: {written}"
@@ -65,7 +66,8 @@ def phrases():
 TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
 # (their phrases go up to the loudest a player can: room for that, dB)
-ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Reed Rubber Bass": -1, "Horn Choir": 1}
+ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Brass Rubber Bass": -1, "Horn Choir": 1,
+        "Swing Forge": -6, "Ska Forge": -5, "March Forge": -4, "Parade Forge": -3, "Doom Forge": -3, "Trance Forge": -1, "Dawn Forge": -1, "Score Forge": -1, "Bass Trombone": -2}
 
 def write(trims):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- Vaskikas factory presets. Freeware - free to use, free to share. Written by tools/make_presets.py. -->', '<VaskikasBank name="Factory" version="1">']
