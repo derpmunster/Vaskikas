@@ -6,6 +6,7 @@
 #   cents  the pitch against equal temperament at 440 Hz
 #   noise  bands x times: what is left when the overtones are taken away, amplitude
 #   band   bands x times: everything together, quicker (the starts and the joins are read here)
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import numpy as np
 
 HOP, WIDE, MOST = 0.005, 0.030, 32                               # seconds between looks, the least window, the most overtones

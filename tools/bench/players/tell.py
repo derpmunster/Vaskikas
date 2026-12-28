@@ -5,6 +5,7 @@
 #   motion   how the notes begin, move and end (a straight line through the figures of every note)
 #   forest   the same figures, judged by many small trees (sees what only shows in combination)
 #   tone     dB between the average overtones of both on the same keys, the microphone's own color (a smooth curve) taken out
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import sys, warnings
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))

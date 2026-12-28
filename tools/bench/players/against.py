@@ -1,6 +1,7 @@
 # Our player against a recorded one: plays the notes of their pieces, as loud as they did, measures both the same way.
 #   python3 -I tools/bench/players/against.py clarinet drawn [-v] [--aside] [--other]
 # --aside: the pieces that no value is chosen on. --other: against another recorded player of the instrument.
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import os, subprocess, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

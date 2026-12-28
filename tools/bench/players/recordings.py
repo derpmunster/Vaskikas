@@ -1,6 +1,7 @@
 # The recorded players: ChoraleBricks (zenodo 20849469) and URMP (zenodo 5034983), one entry for every track.
 # They live outside of the repository, in the folder that VASKIKAS_REF names. Nothing of them is kept here.
 #   python3 -I tools/bench/players/recordings.py           measures all of them (a few minutes) into $VASKIKAS_REF/measured/
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import csv, glob, os, pickle, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

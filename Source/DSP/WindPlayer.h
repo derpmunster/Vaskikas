@@ -28,6 +28,7 @@ struct WindHabits
     float slowDb = 0.5f, fastDb = 0.12f;             // nor is the breath
     float vibRate = 5.2f, vibCents = 0.0f, vibDb = 0.0f, vibFrom = 0.25f, vibGrow = 0.5f;      // vibrato: how much of each, after how long
     float fall = 0.030f;                             // how fast the sound goes when the breath stops
+    float lead = 0.040f, early = 0.055f;             // how long before the beat a player begins to get ready, and how much sooner than written a note is let go
 };
 
 /** What the instrument is told. */

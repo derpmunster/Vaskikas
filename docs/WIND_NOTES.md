@@ -30,3 +30,22 @@ Nearly every note of a chorale is tongued: the sound falls by 22 dB (half of the
 before the note. It is back within 20 ms on a clarinet, all overtones at once. On a trumpet the lowest are back after
 20 ms and the ones above the eighth are 6 dB late there and take 200 ms. On a flute the first takes 30 ms, the
 fourth to eighth 60 to 80 ms.
+
+## The trial of three: a drawn wave or a blown tube (28 December 2026)
+
+Clarinet, trumpet and flute were built both ways, told what to do by the same `WindPlayer`, and set by the same program
+(`fit.py`) to the notes of the same players. The tubes got everything they needed to compete: every key tuned, and a filter
+that gives each overtone the strength of the recorded one.
+
+| | apart, drawn | apart, tube | tone, drawn | tone, tube |
+|---|---|---|---|---|
+| Clarinet | 0.61 | 0.77 (four pieces) | 4.5 dB | about 6 dB |
+| Trumpet | 0.69 | 2.02 | 2.3 dB | 6.6 dB |
+| Flute | 0.56 | 0.92 | 2.2 dB | 3.9 dB |
+
+(Two recorded players: apart 0.56 to 1.25, tone 3.3 to 7.7 dB.) A drawn soloist costs 0.17 % of a core, a tube more than twice
+that without a section. **All three families are drawn.** Why the outcome is the other way round from the strings: a wind
+note stays locked to its overtones, and nearly every note is tongued, so there is little for a tube to work out between two
+notes. What the tubes did badly: the flute needs 80 ms to speak at any pressure that sounds right, and the lips burst into
+noise at the tongue. Two attempts were made at both, not three. The tubes stay in the code (`WindTubes.h`) for the
+hybrids, where a synth is blown through a horn.

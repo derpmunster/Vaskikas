@@ -50,6 +50,7 @@ public:
         phase = 0.0f;
     }
 
+    bool overtones = true;      // (without them: the breath alone)
     void become (const windtone::Tone& t, const WindLife& l) noexcept { tone = &t; life = l; }
 
     /** Adds one control block. gain: of the whole, 1 is a middle loudness at an amplitude of 0.1. */
@@ -71,7 +72,7 @@ public:
             const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
             const float own = b.lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
                             + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
-            next[k] = whole * std::exp (0.115129f * (base + slope * x + own - late * high));
+            next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + own - late * high));
         }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
         alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];

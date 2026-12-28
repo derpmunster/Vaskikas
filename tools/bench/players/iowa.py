@@ -1,6 +1,7 @@
 # The single notes of the University of Iowa (theremin.music.uiowa.edu, free for any use): finds the notes in its chromatic
 # runs and measures them like the others. player is "iowa", piece says how loud and whether with vibrato.
 #   python3 -I tools/bench/players/iowa.py                     writes $VASKIKAS_REF/measured/iowa__*.pkl
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import glob, os, pickle, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

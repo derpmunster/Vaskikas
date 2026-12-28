@@ -23,7 +23,7 @@ int main (int argc, char** argv)
         { "lowSlow", &w.life.lowSlow }, { "highSlow", &w.life.highSlow }, { "lowFast", &w.life.lowFast }, { "highFast", &w.life.highFast }, { "lateDb", &w.life.lateDb }, { "lateTime", &w.life.lateTime }, { "follow", &w.life.follow }, { "noiseStart", &w.life.noiseStart },
         { "noise0", w.life.noise }, { "noise1", w.life.noise + 1 }, { "noise2", w.life.noise + 2 }, { "noise3", w.life.noise + 3 }, { "noise4", w.life.noise + 4 }, { "noise5", w.life.noise + 5 }, { "noise6", w.life.noise + 6 }, { "noise7", w.life.noise + 7 },
         { "rise", &w.habits.rise }, { "settle", &w.habits.settle }, { "under", &w.habits.under }, { "scoopMean", &w.habits.scoopMean }, { "scoopSpread", &w.habits.scoopSpread }, { "scoopTime", &w.habits.scoopTime }, { "trendCents", &w.habits.trendCents }, { "trendDb", &w.habits.trendDb },
-        { "slowCents", &w.habits.slowCents }, { "fastCents", &w.habits.fastCents }, { "slowDb", &w.habits.slowDb }, { "fastDb", &w.habits.fastDb }, { "vibRate", &w.habits.vibRate }, { "vibCents", &w.habits.vibCents }, { "vibDb", &w.habits.vibDb }, { "vibFrom", &w.habits.vibFrom }, { "vibGrow", &w.habits.vibGrow }, { "fall", &w.habits.fall } };
+        { "slowCents", &w.habits.slowCents }, { "fastCents", &w.habits.fastCents }, { "slowDb", &w.habits.slowDb }, { "fastDb", &w.habits.fastDb }, { "vibRate", &w.habits.vibRate }, { "vibCents", &w.habits.vibCents }, { "vibDb", &w.habits.vibDb }, { "vibFrom", &w.habits.vibFrom }, { "vibGrow", &w.habits.vibGrow }, { "fall", &w.habits.fall }, { "lead", &w.habits.lead }, { "early", &w.habits.early } };
     for (int i = 5; i < argc; ++i)
     {
         const char* eq = std::strchr (argv[i], '='); bool known = false; if (eq == nullptr) return 1;

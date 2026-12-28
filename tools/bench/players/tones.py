@@ -1,6 +1,7 @@
 # The tone of every instrument, from the recordings: for every key, how strong each overtone is at a middle loudness and
 # how much stronger it gets, against the whole, when the note is 10 dB louder. Writes Source/DSP/WindTones.h.
 #   python3 -I tools/bench/players/tones.py [--show]
+import os; os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")      # (before numpy: the work is shared out by tracks)
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))

@@ -33,17 +33,22 @@ public:
     /** cents and gain that make a key of this tube play in tune and as loud as asked, and one that says how loud it came out: for the tuner. */
     float tune = 0.0f, trim = 1.0f;
     // What can be set, with names for the trial.
-    float zeta = 0.38f, loss = 0.93f, bright = 2600.0f, steep = 0.0f, lipDamp = 0.12f, lipAt = 0.96f, jetRatio = 0.42f, jetNoise = 0.10f, low = 0.42f, range = 0.45f, boreRatio = 0.6667f, lipGain = 30.0f;
+    float zeta = 0.38f, loss = 0.93f, bright = 2600.0f, steep = 0.0f, lipDamp = 0.12f, lipAt = 0.96f, jetRatio = 0.42f, jetNoise = 0.10f, low = 0.42f, range = 0.45f, boreRatio = 0.6667f, lipGain = 30.0f, kick = 0.35f, push = 0.0f;
 
     void render (const Blow& b, float* out, float gain) noexcept
     {
         const float hz = midiNoteToHz (b.midi + 0.01f * tune);
         // From how loud it should be to the pressure in the mouth. Under its threshold a tube does not speak: the way down there is a fade.
         const float x = clampf (b.level, -40.0f, 14.0f), strong = clampf (0.5f + x / 26.0f, 0.0f, 1.4f);
-        const float air = b.level < -36.0f || b.tongue > 0.0f ? 0.0f : low + range * strong;
+        const float air = b.level < -46.0f || b.tongue > 0.0f ? 0.0f : low + range * strong;
         const float fade = gain * trim * dbToGain (std::min (0.0f, b.level + 6.0f) * (b.level < -14.0f ? 1.0f : 0.0f));
         const float per = 1.0f / (float) (size * over);
-        const float dAir = (air - airNow) * per, dHz = (hz - (hzNow > 0 ? hzNow : hz)) * per, dFade = (fade - fadeNow) * per; if (hzNow <= 0) hzNow = hz;
+        if (b.fresh)                                                       // the tongue lets go with a push: a wave of the right length is in the tube already
+        {
+            const float round = kind == TubeKind::reed ? 0.5f * sr / hz : kind == TubeKind::lips ? sr / hz * (float) partial : sr / hz * boreRatio; const int n = std::min ((int) round, (int) line.size() - 8);
+            for (int i = 0; i < n; ++i) { const float w = 6.2831853f * hz * (float) i / sr; line[(size_t) ((at - 1 - i) & (int) (line.size() - 1))] += kick * std::sin (w); }
+        }
+        const float dAir = (air * (1.0f + (b.since < 0.02f ? push : 0.0f)) - airNow) * per, dHz = (hz - (hzNow > 0 ? hzNow : hz)) * per, dFade = (fade - fadeNow) * per; if (hzNow <= 0) hzNow = hz;
         // The bell gives back what is low and lets out what is high.
         const float g = 1.0f - std::exp (-6.2831853f * bright / sr);
         float acc = 0.0f; int phaseOut = 0;

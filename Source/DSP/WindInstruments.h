@@ -8,7 +8,9 @@
 */
 #pragma once
 
+#include <cstdio>
 #include <cstring>
+#include <string>
 #include <map>
 #include <algorithm>
 #include "WindDrawn.h"
@@ -45,7 +47,9 @@ inline int windInstrument (const char* name) noexcept
     (cents, gain, and a filter that gives every overtone the strength of the recorded one). For the trial, slow. */
 inline TubeSettings settle (TubeKind kind, const windtone::Tone& tone, int key, double sampleRate, void (*set) (WindTube&))
 {
-    TubeSettings s; const int block = 32, n = (int) sampleRate / 2; std::vector<float> o ((size_t) n + 4096); const float hz = midiNoteToHz ((float) key);
+    TubeSettings s; const std::string kept = std::string ("/tmp/tube_") + std::to_string ((int) kind) + "_" + std::to_string (key) + ".bin";      // (the trial only)
+    if (FILE* f = std::fopen (kept.c_str(), "rb")) { s.shape.resize (511); const bool ok = std::fread (&s.tune, 4, 1, f) == 1 && std::fread (s.shape.data(), 4, 511, f) == 511; std::fclose (f); if (ok) return s; }
+    const int block = 32, n = (int) sampleRate / 2; std::vector<float> o ((size_t) n + 4096); const float hz = midiNoteToHz ((float) key);
     for (int round = 0; round < 4; ++round)
     {
         WindTube t; t.prepare (sampleRate, block, 5); t.become (kind); set (t); t.tune = s.tune; std::fill (o.begin(), o.end(), 0.0f);
@@ -78,6 +82,7 @@ inline TubeSettings settle (TubeKind kind, const windtone::Tone& tone, int key, 
             s.shape[(size_t) i] = (float) (y * (0.5 + 0.5 * std::cos (3.14159265 * m / (taps / 2 + 1))));
         }
     }
+    if (FILE* f = std::fopen (kept.c_str(), "wb")) { std::fwrite (&s.tune, 4, 1, f); std::fwrite (s.shape.data(), 4, 511, f); std::fclose (f); }
     return s;
 }
 
@@ -101,15 +106,15 @@ public:
     void (*set) (WindTube&) = [] (WindTube&) {}; void (*tubeSet) (WindTube&) = nullptr;
     void end() noexcept { player.end(); }
     /** How long before the beat a note has to be asked for, so that it is heard on it; and how much sooner than written it is let go. */
-    float leadTime() const noexcept { return 0.040f; }
-    float earlyTime() const noexcept { return 0.055f; }
+    float leadTime() const noexcept { return windInstruments()[which].habits.lead; }
+    float earlyTime() const noexcept { return windInstruments()[which].habits.early; }
     void render (float* out, float gain) noexcept
     {
         const Blow b = player.next();
         if (useTube)
         {
             if (b.fresh || shape == nullptr) { if (settings.empty()) return; shape = &settings[next]; tube.tune = shape->tune; if (tubeSet) tubeSet (tube); }
-            std::memmove (dry, dry + block, sizeof (float) * 511); std::fill (dry + 511, dry + 511 + block, 0.0f); tube.render (b, dry + 511, gain);
+            std::memmove (dry, dry + block, sizeof (float) * 511); std::fill (dry + 511, dry + 511 + block, 0.0f); tube.render (b, dry + 511, gain); drawn.overtones = false; drawn.render (b, out, gain);
             for (int i = 0; i < block; ++i) { float y = 0; for (int k = 0; k < 511; ++k) y += dry[i + 1 + k] * shape->shape[(size_t) k]; out[i] += y; }
         }
         else drawn.render (b, out, gain);
