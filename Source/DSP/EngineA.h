@@ -2,11 +2,11 @@
   ==============================================================================
     Vaskikas - EngineA.h
 
-    ENGINE A: virtual analog subtractive string body (one voice of DSP).
+    ENGINE A: virtual analog subtractive synth (one voice of DSP).
 
       2x PolyBLEP saw, detuned +/- N cents (Section: from one player to four)
       1x PolyBLEP sub square, -1 octave
-      Bow: rosin noise in step with the string, a harder and brighter start
+      Breath: noise in step with the wave, a harder and brighter start
       Per-voice analog drift (independent random walks, see AnalogDrift.h)
       24 dB/oct ladder lowpass with its own ADSR
       Analog-style amp ADSR
@@ -45,9 +45,9 @@ struct EngineAParams
     float ampCurveA = 0.0f, ampCurveD = 0.0f, ampCurveR = 0.0f;      // -1..1, see Envelope.h
     float filtCurveA = 0.0f, filtCurveD = 0.0f, filtCurveR = 0.0f;
 
-    // The Strings panel
+    // Section and Breath
     float section            = 0.5f;    // 0 = one player (one saw), 0.5 = two (as up to 0.3.9), 1 = four, spread wider
-    float bow                = 0.0f;    // 0..1: rosin noise, and a harder, brighter start of every note
+    float breath             = 0.0f;    // 0..1: noise in step with the wave, and a harder, brighter start of every note
 };
 
 /** Per-voice, per-control-block modulation computed by PerNoteVoice. */
@@ -142,7 +142,7 @@ public:
             saw4.setPhase (rng.nextUnipolar());
             sub .setPhase (rng.nextUnipolar());
             filter.reset();
-            bodyPrimed = choirPrimed = false;
+            bodyPrimed = vowelPrimed = false;
             driftCommon.randomiseStart();
             driftSaw1.randomiseStart();
             driftSaw2.randomiseStart();
@@ -174,7 +174,7 @@ public:
     }
 
     void kill() noexcept         { ampEnv.kill(); }
-    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = choirPrimed = false; choirZ1 = choirZ2 = 0.0f; noise = 0.0f; }
+    void hardReset() noexcept    { ampEnv.reset(); filtEnv.reset(); filter.reset(); bodyPrimed = vowelPrimed = false; vowelZ1 = vowelZ2 = 0.0f; noise = 0.0f; }
     float getFilterEnvLevel() const noexcept { return filtEnv.getLevel(); }
     const AdsrEnvelope& getAmpEnv() const noexcept    { return ampEnv; }
     const AdsrEnvelope& getFilterEnv() const noexcept { return filtEnv; }
@@ -190,16 +190,16 @@ public:
     float getDebugFrequency() const noexcept { return debugFreq; }
 
     /** Adds n (<= kControlBlock) samples of this voice into outL / outR (the
-        filtered string body). If choirL / choirR are not null, the unfiltered
+        filtered synth). If vowelL / vowelR are not null, the unfiltered
         oscillator mix (same envelope and pan) is also added there: that is the
-        bright source the formant choir needs. */
+        bright source the formant vowel needs. */
     void render (const EngineAParams& p, const VoiceModulation& m, float* outL, float* outR,
-                 float* choirL, float* choirR, int n) noexcept
+                 float* vowelL, float* vowelR, int n) noexcept
     {
         ampEnv.setParameters  (p.ampAttack,  p.ampDecay,  p.ampSustain,  p.ampRelease,  p.ampCurveA,  p.ampCurveD,  p.ampCurveR);
         filtEnv.setParameters (p.filtAttack, p.filtDecay, p.filtSustain, p.filtRelease, p.filtCurveA, p.filtCurveD, p.filtCurveR);
 
-        // ---- The Strings panel: Section and Bow -----------------------------------
+        // ---- Section and Breath ---------------------------------------------------
         // Section: below the middle the second player fades out and moves into tune (one
         // instrument); above it two more join, a little further out of tune and a little softer.
         const float section = clampf (p.section, 0.0f, 1.0f);
@@ -207,13 +207,13 @@ public:
         const float outerAmount = clampf (section * 2.0f - 1.0f, 0.0f, 1.0f);
         const float secondGain  = pairAmount, outerGain = 0.8f * outerAmount * (2.0f - outerAmount);
         const float sawNorm     = std::sqrt (2.0f / (1.0f + secondGain * secondGain + 2.0f * outerGain * outerGain));
-        // Bow: the start of a bowed note is a little flat, bright and noisy before it settles.
-        const float bow       = clampf (p.bow, 0.0f, 1.0f);
+        // Breath: the start of a blown note is a little flat, bright and noisy before it settles.
+        const float breath    = clampf (p.breath, 0.0f, 1.0f);
         const float dtBlock   = (float) n / sr;
         const float onset     = std::exp (-noteTime / 0.07f);
-        const float bowScoop  = -22.0f * bow * std::exp (-noteTime / 0.045f);          // cents
-        const float bowBright = 1.3f * bow * onset;                                     // octaves
-        const float noiseTarget = bow * bow * (0.10f + 0.5f * onset);
+        const float breathScoop  = -22.0f * breath * std::exp (-noteTime / 0.045f);          // cents
+        const float breathBright = 1.3f * breath * onset;                                     // octaves
+        const float noiseTarget = breath * breath * (0.10f + 0.5f * onset);
         noteTime += dtBlock;
 
         // ---- Pitch (control rate) -------------------------------------------------
@@ -226,13 +226,13 @@ public:
         const float d1 = driftSaw1.next(), d2 = driftSaw2.next(), ds = driftSub.next();
         const float d3 = driftSaw3.next(), d4 = driftSaw4.next();
         const float detune = p.detuneCents * (0.25f + 0.75f * pairAmount) * (1.0f + 0.35f * outerAmount);
-        const float cents1 = -detune + bowScoop + driftCents * (0.75f * dc + 0.25f * d1);
-        const float cents2 =  detune + bowScoop + driftCents * (0.75f * dc + 0.25f * d2);
-        const float cents3 = -detune * 2.35f + bowScoop + driftCents * (0.55f * dc + 0.45f * d3);
-        const float cents4 =  detune * 2.10f + bowScoop + driftCents * (0.55f * dc + 0.45f * d4);
-        const float centsS =                   bowScoop + driftCents * (0.75f * dc + 0.25f * ds);
+        const float cents1 = -detune + breathScoop + driftCents * (0.75f * dc + 0.25f * d1);
+        const float cents2 =  detune + breathScoop + driftCents * (0.75f * dc + 0.25f * d2);
+        const float cents3 = -detune * 2.35f + breathScoop + driftCents * (0.55f * dc + 0.45f * d3);
+        const float cents4 =  detune * 2.10f + breathScoop + driftCents * (0.55f * dc + 0.45f * d4);
+        const float centsS =                   breathScoop + driftCents * (0.75f * dc + 0.25f * ds);
         // The same walks move each voice's filter (up to +/- 0.4 octave) and level (+/- 1.5 dB)
-        // a little: no two notes of a chord sit still together, which is the life in old strings.
+        // a little: no two notes of a chord sit still together, which is the life in old machines.
         const float cutoffWander = drift * drift * 0.4f * ds;
         const float levelWander  = 1.0f + drift * drift * 0.17f * d1;
 
@@ -257,7 +257,7 @@ public:
         const float octaves = p.keyTrack * (m.pitchNote - 60.0f) / 12.0f
                             + fenv * p.filterEnvOctaves
                             + velocity * p.velocityToCutoff * p.velocitySens
-                            + m.cutoffOctaves + bowBright
+                            + m.cutoffOctaves + breathBright
                             + cutoffTolerance + cutoffWander;
 
         // A wide sweet spot for the Cutoff knob:
@@ -275,15 +275,15 @@ public:
         if (! bodyPrimed) { body = bodyTarget; bodyPrimed = true; }
         const float bodyStep = (bodyTarget - body) / (float) n;
 
-        // The choir's source follows the same filter, a good octave above it, so the Cutoff knob
-        // and the filter envelope shape the choir as they shape the strings.
-        if (choirL != nullptr)
+        // The vowel's source follows the same filter, a good octave above it, so the Cutoff knob
+        // and the filter envelope shape the vowels as they shape the synth.
+        if (vowelL != nullptr)
         {
             const float g = std::tan (kPi * std::min (sr * 0.45f, fc * 2.5f) / sr);
-            if (! choirPrimed) { choirG = g; choirPrimed = true; choirZ1 = choirZ2 = 0.0f; }
-            choirGStep = (g - choirG) / (float) n;
+            if (! vowelPrimed) { vowelG = g; vowelPrimed = true; vowelZ1 = vowelZ2 = 0.0f; }
+            vowelGStep = (g - vowelG) / (float) n;
         }
-        else choirPrimed = false;
+        else vowelPrimed = false;
 
         // ---- Audio rate -----------------------------------------------------------
         const float sawGain = p.sawLevel;
@@ -302,7 +302,7 @@ public:
             saws *= sawNorm;
             if (noisy)
             {
-                // Rosin: noise that comes and goes with the string's own movement (it sticks, then slips)
+                // Noise that comes and goes with the wave itself, as air does through a reed
                 noiseSeed = noiseSeed * 1664525u + 1013904223u;
                 noise += noiseStep;
                 saws += (float) (int32_t) noiseSeed * (1.0f / 2147483648.0f) * (0.5f + 0.5f * first) * noise * 2.0f;
@@ -315,24 +315,24 @@ public:
             outL[i] += y * m.gainL;
             outR[i] += y * m.gainR;
 
-            if (choirL != nullptr)
+            if (vowelL != nullptr)
             {
                 // saws only (the sub muddies the vowels), through a 12 dB lowpass that follows the filter
-                choirG += choirGStep;
-                const float a1 = 1.0f / (1.0f + choirG * (choirG + 1.4142f)), a2 = choirG * a1, a3 = choirG * a2;
-                const float v3 = saws - choirZ2, v1 = a1 * choirZ1 + a2 * v3, v2 = choirZ2 + a2 * choirZ1 + a3 * v3;
-                choirZ1 = 2.0f * v1 - choirZ1;
-                choirZ2 = 2.0f * v2 - choirZ2;
+                vowelG += vowelGStep;
+                const float a1 = 1.0f / (1.0f + vowelG * (vowelG + 1.4142f)), a2 = vowelG * a1, a3 = vowelG * a2;
+                const float v3 = saws - vowelZ2, v1 = a1 * vowelZ1 + a2 * v3, v2 = vowelZ2 + a2 * vowelZ1 + a3 * v3;
+                vowelZ1 = 2.0f * v1 - vowelZ1;
+                vowelZ2 = 2.0f * v2 - vowelZ2;
                 const float c = v2 * 0.5f * env * levelWander;
-                choirL[i] += c * m.gainL;
-                choirR[i] += c * m.gainR;
+                vowelL[i] += c * m.gainL;
+                vowelR[i] += c * m.gainR;
             }
         }
     }
 
     /** The note's envelopes and clock without its sound, for a note that another engine plays
-        alone (the Acoustic engine with Machine at nothing): the players still follow the AMP and
-        FILTER envelopes. When the string machine comes back in, it starts clean. */
+        alone (an acoustic instrument with nothing of the synth under it): the players still follow the AMP and
+        FILTER envelopes. When the synth comes back in, it starts clean. */
     void idle (const EngineAParams& p, int n) noexcept
     {
         ampEnv.setParameters  (p.ampAttack,  p.ampDecay,  p.ampSustain,  p.ampRelease,  p.ampCurveA,  p.ampCurveD,  p.ampCurveR);
@@ -344,7 +344,7 @@ public:
             ampEnv.process();
         }
         filter.reset();
-        bodyPrimed = choirPrimed = false;
+        bodyPrimed = vowelPrimed = false;
         noise = 0.0f;
     }
 
@@ -354,8 +354,8 @@ private:
     float cutoffTolerance = 0.0f;
     float debugFreq = 0.0f;
     float body = 1.0f;                       // level lift for dark settings (and the drift's level walk)
-    bool  bodyPrimed = false, choirPrimed = false;
-    float choirG = 0.1f, choirGStep = 0.0f, choirZ1 = 0.0f, choirZ2 = 0.0f;   // the choir source's lowpass
+    bool  bodyPrimed = false, vowelPrimed = false;
+    float vowelG = 0.1f, vowelGStep = 0.0f, vowelZ1 = 0.0f, vowelZ2 = 0.0f;   // the vowel source's lowpass
 
     float noteTime = 0.0f, noise = 0.0f;
     uint32_t noiseSeed = 1u;

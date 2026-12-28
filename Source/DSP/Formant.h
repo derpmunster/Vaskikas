@@ -2,7 +2,7 @@
   ==============================================================================
     Vaskikas - Formant.h
 
-    ENGINE C (part 2): formant choir filter.
+    ENGINE C (part 2): formant vowel filter.
 
     A bank of five resonant bandpass filters per singer section, tuned to the
     formants of ten sung vowels (A E I O U, the Finnish AE OE Y, ER and a hum,

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tries the Mac installer out on a build machine: for one user, over an older version, and for everybody.
-#   installer/mac/test.sh 1.0.0          (beside Vaskikas-1.0.0-Mac and its installer)
+#   installer/mac/test.sh 0.1.0          (beside Vaskikas-0.1.0-Mac and its installer)
 # This is for a machine that is thrown away afterwards, not for your own.
 set -uo pipefail
 version="$1"; package="$PWD/Vaskikas-$version-Mac"; installer="$package-Installer.pkg"
@@ -8,11 +8,12 @@ if [ -z "${GITHUB_ACTIONS:-}" ]; then echo "Only for a build machine on GitHub."
 failed=0
 check() { local what="$1"; shift; if "$@"; then echo "  [PASS] $what"; else echo "  [FAIL] $what"; failed=$((failed + 1)); fi; }
 same()  { diff -r "$1" "$2" > /dev/null; }
+guided() { [ ! -f "$package/Vaskikas Users Guide.pdf" ] || same "$1/Applications/Vaskikas/Vaskikas Users Guide.pdf" "$package/Vaskikas Users Guide.pdf"; }
 gone()  { [ ! -e "$1" ]; }
 everything() {     # root: all of it is there as it is in the package
   same "$1/Library/Audio/Plug-Ins/VST3/Vaskikas.vst3" "$package/VST3/Vaskikas.vst3" && same "$1/Library/Audio/Plug-Ins/Components/Vaskikas.component" "$package/AU/Vaskikas.component" \
     && same "$1/Applications/Vaskikas/Vaskikas.app" "$package/Standalone/Vaskikas.app" && same "$1/Applications/Vaskikas/LICENSE.txt" "$package/LICENSE.txt" \
-    && same "$1/Applications/Vaskikas/Vaskikas Users Guide.pdf" "$package/Vaskikas Users Guide.pdf"
+    && guided "$1"
 }
 unmarked() { ! xattr -r "$@" 2> /dev/null | grep -q com.apple.quarantine; }
 signed()   { local b; for b in "$@"; do codesign --verify --deep --strict "$b" || return 1; done; }
@@ -53,7 +54,8 @@ cat > choices.plist <<'PLIST'
 PLIST
 check "the installer says that all went well" sudo installer -pkg "$installer" -target / -applyChoiceChangesXML choices.plist
 check "the VST3 plugin is where every program looks for it" same "/Library/Audio/Plug-Ins/VST3/Vaskikas.vst3" "$package/VST3/Vaskikas.vst3"
-check "the guide is in Applications" same "/Applications/Vaskikas/Vaskikas Users Guide.pdf" "$package/Vaskikas Users Guide.pdf"
+check "the licence is in Applications" same "/Applications/Vaskikas/LICENSE.txt" "$package/LICENSE.txt"
+check "and the guide, where the package has one" guided ""
 check "there is no Audio Unit" gone "/Library/Audio/Plug-Ins/Components/Vaskikas.component"
 check "there is no app" gone "/Applications/Vaskikas/Vaskikas.app"
 check "it did not come back to the one user" gone "${mine[0]}"

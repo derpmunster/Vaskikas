@@ -1,5 +1,5 @@
 # ==============================================================================
-#  Vaskikas - freeware analog strings / pads / choir synthesizer
+#  Vaskikas - freeware brass, woodwinds and pipe organ, with a synth side
 #  One codebase -> VST3 (Win + macOS Universal), Standalone (Windows),
 #  AU (macOS, for FL Studio Mac / Logic), headless test-bench.
 #
@@ -57,7 +57,7 @@ if (VASKIKAS_BUILD_PLUGIN)
         set (VASKIKAS_FORMATS VST3 Standalone)   # Linux: development / testing only
     endif()
 
-    # The Sagittarius sign (tools/make_brand.py); macOS wants it on a tile with air around it
+    # The sign (tools/make_brand.py); macOS wants it on a tile with air around it
     set (VASKIKAS_ICONS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Brand")
     if (APPLE)
         set (VASKIKAS_ICON "${VASKIKAS_ICONS}/icon-mac.png")
@@ -103,8 +103,6 @@ if (VASKIKAS_BUILD_PLUGIN)
         Source/Plugin/Widgets.cpp
         Source/Plugin/SynthPage.cpp
         Source/Plugin/InstrumentPanel.cpp
-        Source/Plugin/AcousticView.cpp
-        Source/Plugin/ChantView.cpp
         Source/Plugin/EnvelopeEditor.cpp
         Source/Plugin/FxPage.cpp
         Source/Plugin/BowshotsPage.cpp

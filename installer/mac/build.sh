@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Makes the Mac installer, on a Mac:
-#   installer/mac/build.sh 1.0.0
+#   installer/mac/build.sh 0.1.0
 # It takes the folder Vaskikas-<version>-Mac that the build puts together (.github/workflows/build.yml) and packs it into
 # Vaskikas-<version>-Mac-Installer.pkg. Four parts to choose from: the VST3 plugin, the Audio Unit, the app, and the guide
 # that always comes along. It goes to the places every Mac music program looks in, of everybody or of one user.
@@ -17,7 +17,8 @@ mkdir -p "$work/vst3" "$work/au" "$work/app/Vaskikas" "$work/guide/Vaskikas" "$w
 ditto "$package/VST3/Vaskikas.vst3" "$work/vst3/Vaskikas.vst3"
 ditto "$package/AU/Vaskikas.component" "$work/au/Vaskikas.component"
 ditto "$package/Standalone/Vaskikas.app" "$work/app/Vaskikas/Vaskikas.app"
-cp "$package/Vaskikas Users Guide.pdf" "$package/LICENSE.txt" "$work/guide/Vaskikas/"
+cp "$package/LICENSE.txt" "$work/guide/Vaskikas/"
+if [ -f "$package/Vaskikas Users Guide.pdf" ]; then cp "$package/Vaskikas Users Guide.pdf" "$work/guide/Vaskikas/"; fi
 
 part() {     # name, where it goes, whether there is a plugin or an app in it
   local more=()

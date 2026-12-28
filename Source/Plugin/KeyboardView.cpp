@@ -77,13 +77,6 @@ void KeyboardView::mouseDrag (const juce::MouseEvent& e)
 
 void KeyboardView::mouseUp (const juce::MouseEvent& e)          { moveFinger (e.source.getIndex(), -1, 0.0f); }
 
-juce::String KeyboardView::getTooltip()
-{
-    const int note = noteAt (getMouseXYRelative().toFloat());
-    const auto word = processor.getWordFor (dsp::WordsBy::lowKeys, note - dsp::ChantVerse::kLowKeys);
-    return note < 0 || word.isEmpty() ? juce::String() : processor.getNoteName (note) + " calls for the word " + word;
-}
-
 void KeyboardView::setLetters (int firstNote)
 {
     if (firstNote == lettersFrom) return;

@@ -11,26 +11,12 @@ REPO  = Path(__file__).resolve().parents[2]
 BANK  = str(REPO / "Presets" / "Factory.jbank")
 BENCH = os.environ.get("VASKIKAS_BENCH", str(REPO / "build" / "bench"))
 if not os.path.exists(BENCH): raise SystemExit(f"{BENCH} is not there: build it first (see the top of tools/bench/benchlib.py)")
-BASE  = "Noble Strings"                      # any factory preset: DRY and ACOUSTIC set everything that matters
-INSTRUMENTS = {0: "orchestra", 1: "violins", 2: "violas", 3: "cellos", 4: "basses"}
-ARTICULATIONS = ["sustain", "staccato", "spiccato", "marcato", "pizzicato", "snap pizzicato", "tremolo", "harmonics", "col legno"]
+BASE  = "Analog Night Pad"                   # any factory preset
 
-# Everything after the string layer switched off, and nothing modulated.
+# Everything after the instrument switched off, and nothing modulated.
 DRY = dict(fxDlOn=0, fxChOn=0, fxPhOn=0, fxDistOn=0, fxRvOn=0, fxRvMix=0, fxEOn=0, fxCompOn=0, gateOn=0, granMix=0,
-           choirOn=0, choirEngine=0, xyY=0, xyX=.3, saturation=0, outputGain=0, drift=0)
+           vowelOn=0, xyY=0, xyX=.3, saturation=0, outputGain=0, drift=0)
 for i in range(1, 9): DRY.update({f"mod{i}Src": 0, f"mod{i}Dst": 0, f"mod{i}Amt": 0})
-
-# The Acoustic engine with every control in the middle, a plain envelope and the filter out of the way.
-ACOUSTIC = dict(DRY, stringEngine=1, acPlayers=4, acBow=.55, acPosition=.5, acVibrato=.5, acHuman=.5, acSize=0, acMute=0, acRosin=.5, acMachine=0,
-                acArticulation=0, acFrill=0, acFrillAmount=.5, acInstrument=0, acQuality=1, acMovement=.5, acTexture=.5, acStrings=0, acViolin=0, acSolo=0, acLength=.5, acKnock=.5, acSection=0, acStage=0,
-                cutoff=16000, filterEnvAmt=0, keyTrack=0, velSens=.4, spread=.3, vibratoRate=5, ampAttack=.08, ampDecay=.3, ampSustain=.9, ampRelease=.3,
-                ampCurveA=0, ampCurveD=0, ampCurveR=0, atCutoff=0, atVibrato=0, timbreCutoff=0)
-
-# The choir of the Voices engine, close and dry, everything in the middle. CHANTS: the names of its short chants, in order.
-CHOIR = dict(DRY, choirEngine=1, choirOn=1, xyY=1, voiceModel=1, voiceQuality=2, voiceSingers=4, voiceSection=0, voiceStage=0, voiceNose=0, voiceBreath=.2, voiceHuman=.5, voiceSize=0, voiceEffort=.55, voiceMouth=.5,
-             voiceVibVar=.5, voiceGender=0, voiceConsonant=0, voiceChant=0, choirAir=0, choirTone=16000, choirVibrato=0, vowelLfoDepth=0, vowelEnvSrc=0, stringEngine=0, cutoff=16000, filterEnvAmt=0, keyTrack=0, velSens=.4,
-             spread=.6, vibratoRate=5, ampAttack=.005, ampDecay=.3, ampSustain=1, ampRelease=.12, ampCurveA=0, ampCurveD=0, ampCurveR=0, atCutoff=0, atVibrato=0, timbreCutoff=0)
-CHANTS = [(m[1], m[2]) for m in re.finditer(r'\{ "(\w+)", "([\w-]+)", \d, "[\w ]+" \}', (REPO / "Source" / "DSP" / "Chants.h").read_text(encoding="utf-8"))]      # (name, sounds)
 
 def play(notes, seconds, over=None, preset=BASE, sr=48000, moves=None, press=None, bow=False, bpm=120, bench=None, bank=None):
     """Plays (start, length, note, velocity) rows and returns the sound, one row per sample, left and right.
@@ -59,14 +45,6 @@ def presets_of(category, part="", bank=None):
         if html.unescape(m.group(2)) == category and part.lower() in name.lower():
             out.append((name, lambda i, fallback=0.0, text=text: float((re.search(rf'id="{i}" value="([^"]*)"', text) or [0, fallback])[1])))
     return out
-
-def acoustic_presets(part="", bank=None):
-    """The Acoustic Strings presets whose name contains `part`."""
-    return presets_of("Acoustic Strings", part, bank)
-
-def octave(value):
-    """How many semitones up a preset wants to be played: violins alone an octave higher, basses alone an octave lower."""
-    return {1: 12, 4: -12}.get(int(value("acInstrument")), 0)
 
 def db(x):   return 20 * np.log10(np.maximum(1e-12, x))
 def rms(x):  return float(np.sqrt(np.mean(np.square(x))))

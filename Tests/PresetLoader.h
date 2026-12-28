@@ -106,9 +106,7 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     a.velocitySens = value ("velSens", a.velocitySens);
     a.ampCurveA = value ("ampCurveA", 0.0f);   a.ampCurveD = value ("ampCurveD", 0.0f);   a.ampCurveR = value ("ampCurveR", 0.0f);
     a.filtCurveA = value ("fCurveA", 0.0f);    a.filtCurveD = value ("fCurveD", 0.0f);    a.filtCurveR = value ("fCurveR", 0.0f);
-    a.section = value ("strSection", a.section);          a.bow = value ("strBow", a.bow);
-    p.strings.body = value ("strBody", p.strings.body);   p.strings.size = value ("strSize", p.strings.size);
-    p.strings.brightness = value ("strBright", p.strings.brightness);
+    a.section = value ("synSection", a.section);          a.breath = value ("synBreath", a.breath);
     p.ensemble.mix = value ("ensMix", p.ensemble.mix);   p.ensemble.rateHz = value ("ensRate", p.ensemble.rateHz);
     p.ensemble.depthMs = value ("ensDepth", p.ensemble.depthMs);
     auto& e = p.expression;
@@ -117,8 +115,8 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     e.timbreToCutoffOct = value ("timbreCutoff", e.timbreToCutoffOct);
     e.vibratoRateHz = value ("vibratoRate", e.vibratoRateHz);
     e.voiceSpread = value ("spread", e.voiceSpread);
-    e.choirVibratoCents = value ("choirVibrato", e.choirVibratoCents);
-    e.stringVibratoCents = value ("strVibrato", 0.0f) * 40.0f;
+    e.vowelVibratoCents = value ("vowelVibrato", e.vowelVibratoCents);
+    e.synthVibratoCents = value ("synVibrato", 0.0f) * 40.0f;
     p.master.driveDb = value ("saturation", p.master.driveDb);
     p.master.outputGainDb = value ("outputGain", p.master.outputGainDb);
 
@@ -126,58 +124,13 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     L.granularMix = value ("granMix", L.granularMix);         L.grainSeconds = value ("grainSize", L.grainSeconds);
     L.granularPitch = value ("granPitch", L.granularPitch);   L.granularDensity = value ("granDensity", L.granularDensity);
     L.granularSpread = value ("granSpread", L.granularSpread);
-    L.choirOn = value ("choirOn", 0) > 0.5f;
+    L.vowelOn = value ("vowelOn", 0) > 0.5f;
     L.vowelA = (Vowel) std::clamp (ivalue ("vowelA", (int) L.vowelA), 0, kNumVowels - 1);
     L.vowelB = (Vowel) std::clamp (ivalue ("vowelB", (int) L.vowelB), 0, kNumVowels - 1);
     L.vowelEnvSource = std::clamp (ivalue ("vowelEnvSrc", 0), 0, 3);   L.vowelEnvAmount = value ("vowelEnvAmt", 0.5f);
     L.vowelMorph = value ("vowelMorph", L.vowelMorph);       L.vowelLfoRateHz = value ("vowelLfoRate", L.vowelLfoRateHz);
-    L.vowelLfoDepth = value ("vowelLfoDepth", L.vowelLfoDepth); L.choirAir = value ("choirAir", L.choirAir);
-    L.choirToneHz = value ("choirTone", L.choirToneHz);       L.xyX = value ("xyX", L.xyX);  L.xyY = value ("xyY", L.xyY);
-    L.choirEngine = std::clamp (ivalue ("choirEngine", 0), 0, 1);   L.voiceSingers = std::clamp (ivalue ("voiceSingers", L.voiceSingers), 1, 6);
-    L.voiceBreath = value ("voiceBreath", L.voiceBreath);     L.voiceHuman = value ("voiceHuman", L.voiceHuman);
-    L.voiceSize = value ("voiceSize", L.voiceSize);           L.voiceEffort = value ("voiceEffort", L.voiceEffort);
-    L.voiceConsonant = std::clamp (ivalue ("voiceConsonant", 0), 0, kNumConsonants - 1);   L.voiceConsonantStrength = value ("voiceConStrength", L.voiceConsonantStrength);
-    L.voiceMouth = value ("voiceMouth", L.voiceMouth);
-    L.voiceVibVariation = value ("voiceVibVar", L.voiceVibVariation);
-    L.voiceQuality = (int) value ("voiceQuality", (float) L.voiceQuality);
-    L.voiceGender = std::clamp (ivalue ("voiceGender", 0), 0, (int) VoiceGender::count - 1);
-    L.stringEngine = std::clamp (ivalue ("stringEngine", 0), 0, 1);   L.acPlayers = std::clamp (ivalue ("acPlayers", L.acPlayers), 1, 6);
-    L.acBow = value ("acBow", L.acBow);                   L.acPosition = value ("acPosition", L.acPosition);
-    L.acVibrato = value ("acVibrato", L.acVibrato);       L.acHuman = value ("acHuman", L.acHuman);
-    L.acSize = value ("acSize", L.acSize);                L.acMute = value ("acMute", L.acMute);
-    L.acRosin = value ("acRosin", L.acRosin);             L.acMachine = value ("acMachine", L.acMachine);
-    L.acArticulation = std::clamp (ivalue ("acArticulation", 0), 0, (int) AcousticArticulation::count - 1);
-    L.acFrill = std::clamp (ivalue ("acFrill", 0), 0, (int) AcousticFrill::count - 1);   L.acFrillAmount = value ("acFrillAmount", L.acFrillAmount);
-    L.acInstrument = std::clamp (ivalue ("acInstrument", 0), 0, (int) AcousticInstrument::count - 1);
-    L.acQuality = std::clamp (ivalue ("acQuality", L.acQuality), 0, 2);
-    L.acMovement = value ("acMovement", L.acMovement);    L.acTexture = value ("acTexture", L.acTexture);
-    L.acStrings = std::clamp (ivalue ("acStrings", 0), 0, (int) AcousticStringSet::count - 1);
-    L.acViolin = std::clamp (ivalue ("acViolin", 0), 0, (int) AcousticViolin::count - 1);
-    L.acLowStrings = std::clamp (ivalue ("acLowStrings", 0), 0, (int) AcousticLowStrings::count - 1);
-    L.acSolo = value ("acSolo", L.acSolo);
-    L.acLegato = ivalue ("acLegato", 0) != 0;
-    L.acSoftStarts = value ("acSoftStarts", 0.0f);
-    L.acIntelligent = ivalue ("acIntelligent", 0) != 0;
-    for (int i = 0; i < ReadingParams::kColours; ++i) L.acLanes[i] = std::clamp (ivalue ("acLane" + std::to_string (i + 1), L.acLanes[i]), 0, (int) StrokeLane::count - 1);
-    L.acStrokeSense = value ("acStrokeSense", L.acStrokeSense);   L.acGlide = value ("acGlide", L.acGlide);
-    L.acVibratoDelay = value ("acVibratoDelay", L.acVibratoDelay);   L.acIntonation = value ("acIntonation", L.acIntonation);
-    L.acAutoShort = std::clamp (ivalue ("acAutoShort", L.acAutoShort), 0, (int) ShortPlays::count - 1);   L.acAutoLengths = value ("acAutoLengths", L.acAutoLengths);
-    L.acAutoTremolo = ivalue ("acAutoTremolo", 1) != 0;   L.acPlainAt = value ("acPlainAt", L.acPlainAt);
-    L.acBody = value ("acBody", L.acBody);   L.acTremoloDepth = value ("acTremoloDepth", L.acTremoloDepth);   L.acAlive = value ("acAlive", L.acAlive);   L.acFallAfter = value ("acFallAfter", L.acFallAfter);   L.acFrillSpeed = value ("acFrillSpeed", L.acFrillSpeed);
-    L.acLength = value ("acLength", L.acLength);   L.acKnock = value ("acKnock", L.acKnock);
-    L.acSection = std::clamp (ivalue ("acSection", L.acSection), 0, SectionPlayers::kMost);   L.acStage = value ("acStage", L.acStage);
-    L.voiceSection = std::clamp (ivalue ("voiceSection", L.voiceSection), 0, ChoirNote::kMaxBehind);   L.voiceStage = value ("voiceStage", L.voiceStage);
-    L.voiceNose = value ("voiceNose", L.voiceNose);   L.voiceModel = std::clamp (ivalue ("voiceModel", L.voiceModel), 0, 1);
-    L.voiceChant = std::clamp (ivalue ("voiceChant", L.voiceChant), 0, kNumChants);   L.voiceChantPace = std::clamp (ivalue ("voiceChantPace", L.voiceChantPace), 0, kNumChantPaces - 1);
-    L.voiceRobot = value ("voiceRobot", 0.0f) > 0.5f;   L.voiceType = std::clamp (ivalue ("voiceType", L.voiceType), 0, kNumVoiceTypes - 1);   L.voiceRegister = std::clamp (ivalue ("voiceRegister", L.voiceRegister), 0, kNumChantRegisters - 1);
-    for (int i = 0; i + 1 < ChantVerse::kMost; ++i) L.voiceVerse[i] = std::clamp (ivalue ("voiceChant" + std::to_string (i + 2), L.voiceVerse[i]), 0, kNumChants);
-    L.voiceWordsBy = std::clamp (ivalue ("voiceWordsBy", L.voiceWordsBy), 0, kNumWordsBy - 1);
-    L.voiceChantLength = value ("voiceChantLength", L.voiceChantLength);              L.voiceChantKeys = std::clamp (ivalue ("voiceChantKeys", L.voiceChantKeys), 0, 1);
-    // (not parameters: with these the test bench leaves out parts of the bow, plays the open strings
-    // that ring along weaker, and makes the four strings differ more or less)
-    L.acParts = ivalue ("acParts", L.acParts);
-    L.acRinging = value ("acRinging", L.acRinging);
-    L.acStringColours = value ("acStringColours", L.acStringColours);
+    L.vowelLfoDepth = value ("vowelLfoDepth", L.vowelLfoDepth); L.vowelAir = value ("vowelAir", L.vowelAir);
+    L.vowelToneHz = value ("vowelTone", L.vowelToneHz);       L.xyX = value ("xyX", L.xyX);  L.xyY = value ("xyY", L.xyY);
 
     for (int i = 0; i < 2; ++i)
     {

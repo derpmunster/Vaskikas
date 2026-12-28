@@ -1,11 +1,11 @@
 ; The Windows installer of Vaskikas, for Inno Setup 6.7 or newer:
-;   iscc /DVersion=1.0.0 installer\Vaskikas.iss
+;   iscc /DVersion=0.1.0 installer\Vaskikas.iss
 ; It takes the folder Vaskikas-<version>-Windows that the build puts together (.github/workflows/build.yml), lays its parts
 ; where FL Studio, other music programs and Windows look for them, and can take them away again. It needs an administrator,
 ; because all those places belong to one; whoever can't be one uses the zip. installer/test.ps1 tries it out.
 
 #ifndef Version
-  #error Say which version it is: iscc /DVersion=1.0.0 installer\Vaskikas.iss
+  #error Say which version it is: iscc /DVersion=0.1.0 installer\Vaskikas.iss
 #endif
 #define Package "..\Vaskikas-" + Version + "-Windows"
 ; As many FL Studios as one computer may have side by side
@@ -46,7 +46,7 @@ WizardSmallImageBackColor=none
 
 [Messages]
 WelcomeLabel1=Vaskikas {#Version}
-WelcomeLabel2=Strings, pads and choirs: for FL Studio, for every music program that takes VST3 plugins, and as a standalone app.%n%nVaskikas is freeware. Use it for anything, also for music you sell, and give it to anyone. Only do not sell it.%n%nIf FL Studio or another music program is open, save your work and close it before you go on.
+WelcomeLabel2=Brass, woodwinds and pipe organ: for FL Studio, for every music program that takes VST3 plugins, and as a standalone app.%n%nVaskikas is freeware. Use it for anything, also for music you sell, and give it to anyone. Only do not sell it.%n%nIf FL Studio or another music program is open, save your work and close it before you go on.
 WizardSelectComponents=What do you want to install?
 SelectComponentsDesc=Whatever suits this computer is ticked already.
 SelectComponentsLabel2=In FL Studio, use the plugin that is made for it. Only there does every note keep its own slides, pitch, pan and volume. The VST3 plugin is for all other music programs.
@@ -55,7 +55,7 @@ WizardReady=Ready to install
 ReadyLabel1=Vaskikas goes into the folders below.
 ReadyLabel2a=Click Install to begin, or Back to change something.
 FinishedHeadingLabel=Vaskikas is installed
-FinishedLabel=In FL Studio, open Options > Manage plugins and click Find installed plugins. Vaskikas is then among the generators.%n%nOther music programs find it when they look for new VST3 plugins.%n%nThe standalone app and the user's guide are in the Start menu.
+FinishedLabel=In FL Studio, open Options > Manage plugins and click Find installed plugins. Vaskikas is then among the generators.%n%nOther music programs find it when they look for new VST3 plugins.%n%nThe standalone app is in the Start menu.
 FinishedLabelNoIcons=In FL Studio, open Options > Manage plugins and click Find installed plugins. Vaskikas is then among the generators.%n%nOther music programs find it when they look for new VST3 plugins.
 ClickFinish=Click Finish to close this window.
 ConfirmUninstall=Remove %1 from this computer?%n%nYour own presets, packs and favourites stay in Documents\Vaskikas.
@@ -82,15 +82,22 @@ Source: "{#Package}\FL Studio\Vaskikas\Vaskikas_x64.dll"; DestDir: "{code:FLFold
 #for {i = 0; i <= Slots; i++} FLFile
 Source: "{#Package}\VST3\Vaskikas.vst3\*"; DestDir: "{commoncf64}\VST3\Vaskikas.vst3"; Components: vst3; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Package}\Standalone\Vaskikas.exe"; DestDir: "{app}"; Components: app; Flags: ignoreversion
+#define Guide FileExists(AddBackslash(SourcePath) + "..\" + Package + "\Vaskikas Users Guide.pdf")
+#if Guide
 Source: "{#Package}\Vaskikas Users Guide.pdf"; DestDir: "{app}"; Flags: ignoreversion
+#endif
 Source: "{#Package}\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Vaskikas"; Filename: "{app}\Vaskikas.exe"; Components: app
+#if Guide
 Name: "{group}\Vaskikas user's guide"; Filename: "{app}\Vaskikas Users Guide.pdf"
+#endif
 
 [Run]
+#if Guide
 Filename: "{app}\Vaskikas Users Guide.pdf"; Description: "Open the user's guide"; Flags: postinstall shellexec nowait skipifsilent unchecked
+#endif
 Filename: "{app}\Vaskikas.exe"; Description: "Start the standalone app"; Components: app; Flags: postinstall nowait skipifsilent unchecked
 
 [UninstallDelete]

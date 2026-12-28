@@ -1,26 +1,23 @@
-# Draws the Sagittarius sign as an icon and as the pictures of the two installers, for Windows and for the Mac:
+# Draws the sign, a horn seen from the side, as an icon and as the pictures of the two installers, for Windows and for the Mac:
 #   python3 tools/make_brand.py            (needs numpy; writes Resources/Brand/ and installer/pictures/)
-# The sign has the shape and the colours it has in the window: drawSagittarius() and Colours in Source/Plugin/VaskikasLookAndFeel.h.
+# The sign has the shape and the colours it has in the window: drawSign() and Colours in Source/Plugin/VaskikasLookAndFeel.h.
 import struct, zlib
 from pathlib import Path
 import numpy as np
 
 repo = Path(__file__).resolve().parents[1]
 PANEL, WELL, PRINT = (0x00, 0x34, 0x71), (0x00, 0x24, 0x53), (0xff, 0xff, 0xff)
-STROKE = 0.142                                                   # of the sign's width, as in the window
 
-def stroke(a, b, width):
-    """The four corners of a straight stroke with square ends."""
-    a, b = np.array(a, float), np.array(b, float)
-    side = (b - a)[::-1] * (1, -1) / np.linalg.norm(b - a) * width / 2
-    return [a + side, b + side, b - side, a - side]
+# Places along the horn, and how wide it is there to either side.
+SHAPE = ((0, .105), (.055, .105), (.13, .052), (.52, .052), (.66, .072), (.77, .108), (.86, .165), (.93, .24), (1, .36))
 
-def sign(x, y, size, w=None, head=0.44):
-    at = lambda u, v: (x + u * size, y + v * size)
-    w = w or STROKE * size; half = w / size / 2
-    return [stroke(at(0.08, 0.92), at(0.90, 0.10), w),                                                                     # shaft
-            stroke(at(head, 0.08), at(0.92 + half, 0.08), w), stroke(at(0.92, 0.08 - half), at(0.92, 1 - head), w),       # head
-            stroke(at(0.20, 0.48), at(0.52, 0.80), w)]                                                                    # the bar across
+def sign(x, y, size, least=0.0):
+    """The horn as a row of four-cornered pieces. least: how wide the tube is at least."""
+    def at(along, side):
+        d = side * 2 ** -0.5
+        return np.array((x + (0.08 + 0.64 * along + d) * size, y + (0.92 - 0.64 * along + d) * size))
+    rows = [(a, max(w, least)) for a, w in SHAPE]
+    return [[at(a, -w), at(b, -v), at(b, v), at(a, w)] for (a, w), (b, v) in zip(rows, rows[1:])]
 
 def coverage(shapes, width, height, fine=8):
     """How much of every pixel lies inside one of the convex shapes, 0 to 1."""
@@ -63,11 +60,10 @@ def png(picture, dots=None):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6 if channels == 4 else 2, 0, 0, 0)) + (chunk(b"pHYs", struct.pack(">IIB", dots * 100, dots * 100, 1)) if dots else b"") + chunk(b"IDAT", zlib.compress(rows.tobytes(), 9)) + chunk(b"IEND", b"")
 
 def icon(size):
-    """The sign in white on a navy square. Small ones get a larger sign, with a head that fills whole pixels."""
+    """The sign in white on a navy square. Small ones get a larger and heavier sign."""
     if size <= 48:
-        side, air = 0.8 * size, round(size / 8); w = max(2, round(STROKE * side))
-        x, y = size - air - 0.92 * side - w / 2, air - 0.08 * side + w / 2
-        return lay(flat(size, size, PANEL), coverage(sign(x, y, side, w, (round(x + 0.42 * side) - x) / side), size, size), PRINT)
+        side = 0.84 * size
+        return lay(flat(size, size, PANEL), coverage(sign((size - side) / 2, (size - side) / 2, side, 0.075), size, size), PRINT)
     side = 0.66 * size
     return lay(flat(size, size, PANEL), coverage(sign((size - side) / 2, (size - side) / 2, side), size, size, 4 if size > 512 else 8), PRINT)
 

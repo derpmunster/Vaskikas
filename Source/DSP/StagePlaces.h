@@ -3,9 +3,8 @@
     Vaskikas - StagePlaces.h
 
     Somebody on a stage, as two microphones in front of it hear them: straight
-    from where they are, and by way of the walls and the ceiling. The desks of the
-    strings (AcousticSection.h) and the rows of the choir (VoicesChoir.h) stand on
-    stages that are made of these.
+    from where they are, and by way of the walls and the ceiling. The players of a
+    section stand on stages that are made of these.
   ==============================================================================
 */
 #pragma once

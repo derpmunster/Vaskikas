@@ -19,7 +19,7 @@
 namespace vaskikas
 {
 
-class KeyboardView : public juce::Component, public juce::TooltipClient
+class KeyboardView : public juce::Component
 {
 public:
     explicit KeyboardView (VaskikasProcessor&);
@@ -37,8 +37,6 @@ public:
     void mouseDrag (const juce::MouseEvent&) override;
     void mouseUp (const juce::MouseEvent&) override;
     void visibilityChanged() override           { if (! isVisible()) letGoOfAll(); }
-    /** Nothing, but where a low key calls for a word of a chant: that word. */
-    juce::String getTooltip() override;
 
 private:
     static constexpr int kLowest = 21, kHighest = 108, kWhites = 52;       // A0 to C8, as on a piano

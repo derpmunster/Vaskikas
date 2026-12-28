@@ -1,4 +1,4 @@
-VASKIKAS 1.0.0 - INSTALLING ON macOS
+VASKIKAS 0.1.0 - INSTALLING ON macOS
 =====================================
 
 Vaskikas is freeware: free for everyone, no activation, no account, and it never goes online.
@@ -7,7 +7,7 @@ One download works on both Intel and Apple Silicon Macs (macOS 10.15 or newer).
 The Mac version is built and tested automatically (the sound tests pass on macOS), but it has not
 yet been tried by hand in a host on a Mac. Please report what you find.
 
-The quick way is the installer, Vaskikas-1.0.0-Mac-Installer.pkg, a download of its own beside this one.
+The quick way is the installer, Vaskikas-0.1.0-Mac-Installer.pkg, a download of its own beside this one.
 It puts every part in its place, for everybody on the Mac or only for you, and what it has put in opens
 without a question. This folder is for doing it by hand.
 
@@ -17,14 +17,14 @@ THE INSTALLER
 Vaskikas is free and is not sold through Apple, so macOS cannot check who made it and stops the installer
 the first time:
 
-1. Double-click Vaskikas-1.0.0-Mac-Installer.pkg. macOS says that it could not check it. Click Done.
+1. Double-click Vaskikas-0.1.0-Mac-Installer.pkg. macOS says that it could not check it. Click Done.
 2. Open System Settings > Privacy & Security and scroll down to Security. Beside the name of the installer,
    click Open Anyway, and confirm.
    (On macOS 14 and older there is a shorter way: Ctrl-click the installer, choose Open, then Open again.)
 3. Choose what you want: the VST3 plugin, the Audio Unit, the app. "Only for me" needs no password.
 4. Start your music program again and let it look for new plugins.
 
-The app and the user's guide are then in Applications, in the folder Vaskikas.
+The app is then in Applications, in the folder Vaskikas.
 If you once copied Vaskikas in by hand for all users and now install it only for yourself, or the other
 way round, delete the older copy (the folders are below). Otherwise your music program finds two.
 
@@ -34,7 +34,6 @@ WHAT IS IN THE ZIP
   VST3/Vaskikas.vst3            for FL Studio, Ableton Live, Bitwig, Reaper, Cubase ...
   AU/Vaskikas.component         Audio Unit, for Logic Pro, GarageBand, MainStage ...
   Standalone/Vaskikas.app       plays on its own, from a MIDI keyboard or the computer keyboard
-  Vaskikas Users Guide.pdf      how to play it: all four pages and every control, with pictures
   LICENSE.txt
 
 
@@ -86,7 +85,7 @@ YOUR PRESETS AND PACKS
   ~/Documents/Vaskikas/Packs       expansion packs (*.jbank): drop a pack here, or use
                                     "Add a pack" on the Presets page
 
-The 1,275 factory presets are inside the plugin. Everything else is on the Presets page.
+The factory presets are inside the plugin. Everything else is on the Presets page.
 
 
 REMOVING

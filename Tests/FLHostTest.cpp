@@ -269,16 +269,12 @@ int main (int argc, char** argv)
     auto make = (Create) dlsym (lib, "CreatePlugInstance");
 #endif
     if (! make) { std::printf ("CreatePlugInstance is not exported\n"); return 2; }
-    using Count = int (*) (int); using Write = bool (*) (TFruityPlug*); using WindowKey = bool (*) (TFruityPlug*, int, float, bool);
+    using Count = int (*) (int); using WindowKey = bool (*) (TFruityPlug*, int, float, bool);
 #ifdef _WIN32
     auto safetyNets = (Count) GetProcAddress (lib, "VaskikasSafetyNetCount");
-    auto writeFourBars = (Write) GetProcAddress (lib, "VaskikasWriteFourBars");
-    auto writeStrokeBars = (Write) GetProcAddress (lib, "VaskikasWriteStrokeBars");
     auto windowKey = (WindowKey) GetProcAddress (lib, "VaskikasWindowKey");
 #else
     auto safetyNets = (Count) dlsym (lib, "VaskikasSafetyNetCount");
-    auto writeFourBars = (Write) dlsym (lib, "VaskikasWriteFourBars");
-    auto writeStrokeBars = (Write) dlsym (lib, "VaskikasWriteStrokeBars");
     auto windowKey = (WindowKey) dlsym (lib, "VaskikasWindowKey");
 #endif
 
@@ -289,73 +285,19 @@ int main (int argc, char** argv)
            && (plug->Info->Flags & FPF_NewVoiceParams) && (plug->Info->Flags & FPF_Generator), "plugin created as an FL generator called Vaskikas");
     if (! plug) return 1;
     std::printf ("      %d parameters\n", plug->Info->NumParams);
-    // FL Studio stores automation and controller links by a parameter's position, so new ones only ever
-    // go at the end. The number stands for the names of the first 309, in their order, as they are in
-    // 0.8.0 (FNV-1a over the names, one per line).
+    // FL Studio stores automation and controller links by a parameter's position. The list may still change until
+    // the first test build; from then on this holds the number and the names of what is settled, in their order.
     {
-        const int kCount = 339, kSettled = 309;
-        const uint64_t kNames = 0xb285e0f3f5c59fedull;
-        uint64_t h = 14695981039346656037ull;
-        for (int i = 0; i < std::min (kSettled, plug->Info->NumParams); ++i)
+        std::set<std::string> names;
+        for (int i = 0; i < plug->Info->NumParams; ++i)
         {
             char name[300] = {};
             plug->GetName (FPN_Param, i, 0, name);
-            for (const char* c = name; *c != 0; ++c) h = (h ^ (uint8_t) *c) * 1099511628211ull;
-            h = (h ^ (uint8_t) '\n') * 1099511628211ull;
+            names.insert (name);
         }
-        std::printf ("      the first %d parameters stand for %016llx\n", kSettled, (unsigned long long) h);
-        check (plug->Info->NumParams == kCount && h == kNames, "all 339 parameters are there, and the first 309 are where they were");
+        check (! names.empty() && names.count ("") == 0 && (int) names.size() == plug->Info->NumParams, "every parameter has a name of its own");
     }
-    // The Acoustic engine is off when the plugin opens, and its controls start at the sound it was tuned at. The choir's
-    // start at nothing: a song that knows nothing of them keeps its singers.
     {
-        static const char* const start[][2] = {
-            { "String Engine", "Classic" }, { "Acoustic Players", "4" }, { "Acoustic Bow", "55 %" }, { "Acoustic Position", "50 %" }, { "Acoustic Vibrato", "50 %" },
-            { "Acoustic Human", "50 %" }, { "Acoustic Size", "0 %" }, { "Acoustic Mute", "0 %" }, { "Acoustic Rosin", "50 %" }, { "Acoustic Machine", "0 %" },
-            { "Acoustic Articulation", "Sustain" }, { "Acoustic Frill", "None" }, { "Acoustic Frill Amount", "50 %" }, { "Acoustic Instrument", "Orchestra" },
-            { "Acoustic Quality", "Normal" }, { "Acoustic Movement", "50 %" }, { "Acoustic Texture", "50 %" }, { "Acoustic Strings", "Even" },
-            { "Acoustic Violin", "Full" }, { "Acoustic Solo", "0 %" },
-            { "Acoustic Length", "50 %" }, { "Acoustic Knock", "50 %" }, { "Acoustic Section", "Off" }, { "Acoustic Stage", "0 %" },
-            { "Voices Section", "Off" }, { "Voices Stage", "0 %" }, { "Voices Nose", "0 %" }, { "Voices Model", "0.6" },
-            { "Voices Word 1", "None" }, { "Voices Chant Pace", "Free" }, { "Voices Chant Length", "75 %  Full" }, { "Voices Each Key", "Whole chant" },
-            { "Voices Word 2", "None" }, { "Voices Word 3", "None" }, { "Voices Word 4", "None" }, { "Voices Word 5", "None" }, { "Voices Word 6", "None" }, { "Voices Word 7", "None" }, { "Voices Word 8", "None" },
-            { "Voices Word 9", "None" }, { "Voices Word 10", "None" }, { "Voices Word 11", "None" }, { "Voices Word 12", "None" }, { "Voices Word 13", "None" }, { "Voices Word 14", "None" }, { "Voices Word 15", "None" }, { "Voices Word 16", "None" },
-            { "Voices Words By", "In turn" }, { "Voices Robot", "Off" }, { "Voices Type", "By note" }, { "Voices Register", "By note" } };
-        bool right = true;
-        for (int k = 0; k < (int) std::size (start); ++k)
-        {
-            char text[300] = {};
-            const int i = param (start[k][0]);
-            if (i >= 0) plug->GetName (FPN_ParamValue, i, plug->ProcessParam (i, 0, REC_GetValue), text);
-            if (i != 255 + k || std::strncmp (text, start[k][1], std::strlen (start[k][1])) != 0) { right = false; std::printf ("      %s is number %d and reads \"%s\"\n", start[k][0], i, text); }
-        }
-        check (right, "fifty-one of the Acoustic engine and the choir start where they should");
-        // The strings that read their notes (1.0.0) are the last: off when the plugin opens, every note colour on the stroke it comes with.
-        static const char* const reading[][2] = {
-            { "Acoustic Intelligent", "Off" },
-            { "Acoustic Colour 1", "Auto" }, { "Acoustic Colour 2", "Bowed" }, { "Acoustic Colour 3", "Staccato" }, { "Acoustic Colour 4", "Spiccato" },
-            { "Acoustic Colour 5", "Pizzicato" }, { "Acoustic Colour 6", "Tremolo" }, { "Acoustic Colour 7", "Marcato" }, { "Acoustic Colour 8", "Harmonics" },
-            { "Acoustic Colour 9", "Snap pizzicato" }, { "Acoustic Colour 10", "Col legno" }, { "Acoustic Colour 11", "Auto" }, { "Acoustic Colour 12", "Auto" },
-            { "Acoustic Colour 13", "Auto" }, { "Acoustic Colour 14", "Auto" }, { "Acoustic Colour 15", "Auto" }, { "Acoustic Colour 16", "Auto" },
-            { "Acoustic Stroke Sensitivity", "Velocity 64" }, { "Acoustic Legato Glide", "50 %" }, { "Acoustic Vibrato Delay", "400 ms" }, { "Acoustic Intonation", "50 %  Natural" },
-            { "Acoustic Auto Short Notes", "Pluck or bounce" }, { "Acoustic Auto Note Lengths", "400 ms" }, { "Acoustic Auto Tremolo", "On" }, { "Acoustic Plain Velocity", "Velocity 56" },
-            // (how much of the wooden box is heard: nothing more, as the boxes always were; how hard a tremolo shakes: as it did)
-            { "Acoustic Body", "0 %" }, { "Acoustic Tremolo Depth", "50 %" },
-            // (the string under a bow: at nothing, so the wave of a player is drawn as it always was)
-            { "Acoustic Bowed String", "0 %" },
-            // (a fall waits this long after the key is up: not at all, as it always did)
-            { "Acoustic Fall After", "0 ms" },
-            // (how fast a frill goes: as fast as it always did)
-            { "Acoustic Frill Speed", "100 %" } };
-        right = true;
-        for (int k = 0; k < (int) std::size (reading); ++k)
-        {
-            char text[300] = {};
-            const int i = param (reading[k][0]);
-            if (i >= 0) plug->GetName (FPN_ParamValue, i, plug->ProcessParam (i, 0, REC_GetValue), text);
-            if (i != 309 + k || std::strcmp (text, reading[k][1]) != 0) { right = false; std::printf ("      %s is number %d and reads \"%s\"\n", reading[k][0], i, text); }
-        }
-        check (right && plug->Info->NumParams == 309 + (int) std::size (reading), "the last thirty, of the strings that read their notes, start where they should");
         // FL shows these texts in its hint bar: a value names its unit once, whatever else it says.
         int twice = 0;
         for (int i = 0; i < plug->Info->NumParams; ++i)
@@ -373,7 +315,7 @@ int main (int argc, char** argv)
 
     // A plain, steady sound so pitches can be measured
     setp ("Detune", 0); setp ("Drift", 0); setp ("Sub Level", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0);
-    setp ("Choir", 0); setp ("Gate", 0); setp ("Bowshots", 0); setp ("Attack", 0); setp ("Velocity", 0);
+    setp ("Vowels", 0); setp ("Gate", 0); setp ("Bowshots", 0); setp ("Attack", 0); setp ("Velocity", 0); setp ("Release", 0.35f);
     setp ("Delay Mix", 0); setp ("Reverb Mix", 0);      // the opening preset has a little of both
     check (getp ("Ensemble Mix") == 0 && getp ("Detune") == 0, "parameters set by FL read back");
     {
@@ -473,163 +415,6 @@ int main (int argc, char** argv)
         check (energy (outL, after, outL.size()) < 1e-4, "switching Bowshots off ends it");
     }
 
-    // 5a) Words by note colour: the choir sings a held vowel for each of three colours. A is full around 1 kHz, E (as in "see") has next
-    //     to nothing there and much between 2 and 3.5 kHz, U has neither.
-    {
-        const auto choice = [] (const char* name, const char* value)      // (a choice by its text)
-        {
-            const int i = param (name);
-            for (int v = 0; i >= 0 && v <= 65536; v += 64)
-            {
-                char text[300] = {};
-                plug->GetName (FPN_ParamValue, i, v, text);
-                if (! std::strcmp (text, value)) { plug->ProcessParam (i, v, REC_UpdateValue); return; }
-            }
-            std::printf ("      (\"%s\" has no \"%s\")\n", name, value); ++bad;
-        };
-        const auto nameOf = [] (int section, int index) { char text[300] = {}; plug->GetName (section, index, 0, text); return std::string (text); };
-        const auto between = [] (double lo, double hi, size_t from, size_t n) { double e = 0; for (double hz = lo; hz < hi; hz += 20.0) { const double l = level (hz, from, n); e += l * l; } return 10.0 * std::log10 (e + 1e-20); };
-        plug->Idle_Public(); namesAsked = 0;
-        const bool unnamed = nameOf (FPN_VoiceColor, 0).empty();
-        choice ("Choir Engine", "Voices"); setp ("XY Strings-Choir", 1); setp ("Voices Model", 1);
-        choice ("Voices Word 1", "Ah"); choice ("Voices Word 2", "Ee"); choice ("Voices Word 3", "Oo"); choice ("Voices Words By", "Note colour");
-        plug->Idle_Public();
-        std::printf ("      FL calls the second colour \"%s\" and the eighth \"%s\"\n", nameOf (FPN_VoiceColor, 1).c_str(), nameOf (FPN_VoiceColor, 7).c_str());
-        check (unnamed && nameOf (FPN_VoiceColor, 1) == "2 Ee" && nameOf (FPN_VoiceColor, 7) == "8 Ah" && (namesAsked >> FPN_VoiceColor & 1) != 0, "the note colours carry the names of their words, and FL is told when they change");
-        check (nameOf (FPN_Semitone, 25).empty(), "and no key does");
-
-        double colours[4] = {};
-        for (int c = 0; c < 4; ++c)
-        {
-            colourOf[10 + c] = c == 3 ? 7 : c;            // (the last one has no word)
-            on (10 + c, 5700); render (190); off (10 + c);
-            const size_t n = 32768, from = outL.size() - n;
-            colours[c] = between (2000, 3500, from, n) - between (700, 1300, from, n);
-            render (260);
-        }
-        std::printf ("      2 to 3.5 kHz against 0.7 to 1.3 kHz: Ah %.1f dB, Ee %.1f dB, Oo %.1f dB, a colour without a word %.1f dB\n", colours[0], colours[1], colours[2], colours[3]);
-        check (colours[1] > colours[0] + 10.0 && colours[2] < colours[1] - 6.0, "every colour of note sings its own word");
-        check (std::abs (colours[3] - colours[0]) < 5.0, "a colour without a word sings the first one");
-
-        // two colours at once, and a slide of the second: FL moves the notes of one colour, and we the note that it moves
-        colourOf[14] = 0; colourOf[15] = 1;
-        on (14, 5700); on (15, 6400);
-        render (60);
-        render (160, [] (int i) { voices[15].FinalLevels.Pitch = 400 + 700.f * std::min (1.f, (float) i / 40.f); });   // E4 -> B4
-        {
-            const size_t from = outL.size() - 16384;
-            const double a3 = band (220.0, from, 16384), e4 = band (329.63, from, 16384), b4 = band (493.88, from, 16384);
-            std::printf ("      after the slide: A3 %.4f, E4 %.5f, B4 %.4f\n", a3, e4, b4);
-            check (b4 > 4 * e4 && a3 > 0.002, "a slide moves the note of its colour and leaves the other colour where it was");
-        }
-        off (14); off (15); render (300);
-
-        // how long a note will be: FL says so, and the word is in time for it. (Dona on a note of three seconds: its first vowel has its share.)
-        const auto turnsAt = [&] (int ticks)      // when the second vowel comes: A has far more above 700 Hz than O
-        {
-            colourOf[16] = 0; ticksOf[16] = ticks;
-            const size_t from = outL.size();
-            on (16, 5700); render (563); off (16);      // (three seconds)
-            double at = -1.0; std::vector<double> bright;
-            for (size_t k = 0; from + (k + 1) * 2400 <= outL.size(); ++k) bright.push_back (between (900, 1300, from + k * 2400, 2400) - between (400, 600, from + k * 2400, 2400));
-            const auto raw = bright;                    // (overtones come and go by themselves: the middle one of every quarter second counts)
-            for (size_t k = 2; k + 2 < raw.size(); ++k) { std::vector<double> five (raw.begin() + (std::ptrdiff_t) k - 2, raw.begin() + (std::ptrdiff_t) k + 3); std::sort (five.begin(), five.end()); bright[k] = five[2]; }
-            const double low = *std::min_element (bright.begin() + 4, bright.end() - 4), high = *std::max_element (bright.begin() + 4, bright.end() - 4);
-            for (size_t k = 4; at < 0.0 && k < bright.size(); ++k) if (bright[k] > 0.5 * (low + high)) at = 0.05 * (double) k;
-            render (300);
-            ticksOf[16] = 0;
-            return at;
-        };
-        choice ("Voices Word 1", "Dona"); setp ("Voices Chant Length", 1);
-        const double unknown = turnsAt (0), known = turnsAt (576);      // (96 ticks a beat, 120 beats a minute)
-        std::printf ("      Dona on a note of three seconds: the A comes after %.2f s, and after %.2f s where FL says how long the note will be\n", unknown, known);
-        check (unknown > 0.1 && known > unknown + 0.5 && known < 2.2, "FL tells how long a note will be, and both syllables have their share of it");
-
-        // four bars for four voices: they come into the piano roll in the colours of their words, beside what is there already
-        choice ("Voices Word 1", "Sanctu"); choice ("Voices Word 2", "Domi"); choice ("Voices Word 3", "Caeli"); choice ("Voices Word 8", "Amen"); choice ("Voices Word 13", "Ah"); choice ("Voices Word 16", "Oo");
-        written.clear();
-        {
-            const bool done = writeFourBars (plug); std::set<int> used; int last = 0; bool sensible = true;
-            for (const auto& n : written) { used.insert (n.Color); last = std::max (last, n.Position + n.Length); sensible = sensible && n.Position % 96 == 0 && n.Length >= 96 && n.Vol >= 64 && n.Vol <= 128 && n.Note >= 40 && n.Note <= 74; }
-            std::printf ("      %d notes, %.2f bars, in %d colours\n", (int) written.size(), last / 384.0, (int) used.size());
-            check (done && written.size() == 15 && used == std::set<int> { 0, 1, 2, 7, 12, 15 } && last == 1488 && sensible && ! emptiesFirst, "four bars for four voices go to the piano roll, each word in its colour");
-        }
-        for (const char* word : { "Voices Word 8", "Voices Word 13", "Voices Word 16" }) choice (word, "None");
-        choice ("Voices Word 2", "Ee"); choice ("Voices Word 3", "Oo");
-
-        // low keys: they are silent, call for a word, and have its name in the piano roll
-        choice ("Voices Word 1", "Ah"); choice ("Voices Words By", "Low keys");
-        namesAsked = 0; plug->Idle_Public();
-        render (4);
-        const int k0 = kills; const size_t quiet = outL.size();
-        on (17, 2500); render (100);
-        check (energy (outL, quiet, outL.size()) < 1e-6 && kills == k0 + 1, "a low key does not sound and is handed back at once");
-        on (18, 5700); render (190); off (18);
-        {
-            const size_t n = 32768, from = outL.size() - n;
-            const double second = between (2000, 3500, from, n) - between (700, 1300, from, n);
-            check (second > colours[0] + 10.0 && nameOf (FPN_Semitone, 25) == "2 Ee" && nameOf (FPN_Semitone, 60).empty() && nameOf (FPN_VoiceColor, 1).empty() && (namesAsked >> FPN_Semitone & 1) != 0,
-                   "what is played after it sings the word it calls for, and the piano roll has its name on that key");
-        }
-        render (300);
-        for (const char* word : { "Voices Word 1", "Voices Word 2", "Voices Word 3" }) choice (word, "None");
-        choice ("Voices Words By", "In turn"); choice ("Choir Engine", "Classic"); setp ("XY Strings-Choir", 0.5f); setp ("Voices Model", 0); setp ("Voices Chant Length", 0.75f);
-        for (int& c : colourOf) c = 0;
-        render (300);
-
-        // 5b) Intelligent strings: the colour of a note chooses its stroke, FL shows what every colour plays, and a note whose length
-        //     FL knows is read before it sounds.
-        namesAsked = 0; plug->Idle_Public();
-        const bool bare = nameOf (FPN_VoiceColor, 0).empty();
-        choice ("String Engine", "Acoustic"); setp ("XY Strings-Choir", 0); setp ("Acoustic Intelligent", 1);
-        plug->Idle_Public();
-        std::printf ("      FL calls the first colour \"%s\", the fifth \"%s\" and the ninth \"%s\"\n", nameOf (FPN_VoiceColor, 0).c_str(), nameOf (FPN_VoiceColor, 4).c_str(), nameOf (FPN_VoiceColor, 8).c_str());
-        check (bare && nameOf (FPN_VoiceColor, 0) == "Auto" && nameOf (FPN_VoiceColor, 4) == "Pizzicato" && nameOf (FPN_VoiceColor, 8) == "Snap pizzicato" && (namesAsked >> FPN_VoiceColor & 1) != 0,
-               "Intelligent strings: the note colours carry the names of their strokes");
-        namesAsked = 0; choice ("Acoustic Colour 5", "Tremolo"); plug->Idle_Public();
-        const bool renamed = nameOf (FPN_VoiceColor, 4) == "Tremolo" && (namesAsked >> FPN_VoiceColor & 1) != 0;
-        choice ("Acoustic Colour 5", "Pizzicato"); plug->Idle_Public();
-        check (renamed && nameOf (FPN_VoiceColor, 4) == "Pizzicato", "and FL is told when a colour gets another stroke");
-
-        // a key that is held for a second: the colour that bows sounds on, the colour that plucks has rung out
-        const auto held = [&] (int tag, int colour, int ticks, float vol, double* first = nullptr)
-        {
-            colourOf[tag] = colour; ticksOf[tag] = ticks;
-            const size_t from = outL.size();
-            on (tag, 6900, 0, vol); render (190); off (tag);
-            const double early = energy (outL, from + 2400, from + 12000), late = energy (outL, from + 36000, from + 45600);
-            if (first != nullptr) *first = energy (outL, from, from + 1200) / (energy (outL, from, from + 12000) + 1e-12);
-            render (300);
-            ticksOf[tag] = 0;
-            return 10.0 * std::log10 ((late + 1e-12) / (early + 1e-12));
-        };
-        const double bowedOn = held (20, 1, 0, 0.6f), pluckedOn = held (21, 4, 0, 0.6f);
-        std::printf ("      a held A4, its last fifth of a second against its first: colour 2 (bowed) %+.1f dB, colour 5 (pizzicato) %+.1f dB\n", bowedOn, pluckedOn);
-        check (bowedOn > -6.0 && pluckedOn < -20.0, "Intelligent strings: a note is bowed or plucked as its colour says");
-
-        // the first colour reads by itself: a soft note that FL says is very short is plucked from its first moment (most of what
-        // sounds in its first quarter second is there in the first fortieth), one of unknown length begins with the bow
-        double plucked = 0.0, bowed = 0.0;
-        held (22, 0, 8, 0.3f, &plucked); held (23, 0, 0, 0.3f, &bowed);
-        std::printf ("      a soft A4 in the first colour, the share of its first 25 ms in its first 250 ms: %.3f where FL says it is very short, %.3f where it does not say\n", plucked, bowed);
-        check (plucked > 5.0 * bowed && plucked > 0.02, "Intelligent strings: FL tells how long a note will be, and a very short soft one is plucked");
-
-        // seventeen bars that show it all: into the piano roll, every stroke in its colour
-        written.clear();
-        {
-            const bool done = writeStrokeBars != nullptr && writeStrokeBars (plug); std::set<int> used; int last = 0;
-            for (const auto& n : written) { used.insert (n.Color); last = std::max (last, n.Position + n.Length); }
-            std::printf ("      %d notes, %.2f bars, in %d colours\n", (int) written.size(), last / 384.0, (int) used.size());
-            check (done && written.size() == 64 && used == std::set<int> { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 } && last == 6518 && ! emptiesFirst,
-                   "seventeen bars of test phrases go to the piano roll, every stroke in its colour");
-        }
-        setp ("Acoustic Intelligent", 0); choice ("String Engine", "Classic"); setp ("XY Strings-Choir", 0.5f);
-        for (int& c : colourOf) c = 0;
-        namesAsked = 0; plug->Idle_Public();
-        check (nameOf (FPN_VoiceColor, 0).empty() && (namesAsked >> FPN_VoiceColor & 1) != 0, "switched off, the colours have no names again");
-        render (300);
-    }
-
     check (safetyNets != nullptr && safetyNets (0) == 0 && safetyNets (1) == 0, "so far no safety net was needed (no engine restart, no note slot taken back)");
 
     // 5b) A host that never answers "this note is over": its slots must come back by themselves,
@@ -661,8 +446,8 @@ int main (int argc, char** argv)
         const int k0 = kills;
         uint32_t seed = 12345;
         auto rnd = [&seed] { seed = seed * 1664525u + 1013904223u; return (float) (seed >> 8) / 16777216.0f; };
-        static const char* const moved[] = { "Cutoff", "Resonance", "Ensemble Mix", "Granular Mix", "Vowel Morph", "Drift", "Saturation", "XY Ensemble-Granular", "XY Strings-Choir" };
-        setp ("Choir", 1); setp ("Ensemble Mix", 0.7f); setp ("Granular Mix", 0.3f); setp ("Drift", 0.4f); setp ("Attack", 0.2f);
+        static const char* const moved[] = { "Cutoff", "Resonance", "Ensemble Mix", "Granular Mix", "Vowel Morph", "Drift", "Saturation", "XY Ensemble-Granular", "XY Synth-Vowels" };
+        setp ("Vowels", 1); setp ("Ensemble Mix", 0.7f); setp ("Granular Mix", 0.3f); setp ("Drift", 0.4f); setp ("Attack", 0.2f);
         int tag = 0, started = 0, refused = 0, silentBlocks = 0, blocks = 0;
         bool bowOn = false;
         double peak = 0; bool finite = true;
@@ -723,8 +508,8 @@ int main (int argc, char** argv)
         check (stillHeld == 0 && kills - k0 >= started - refused, "soak: every note is handed back to FL in the end (nothing hangs)");
         check (lastQuarter < 1.6 * firstQuarter + 0.5, "soak: the last minutes cost no more than the first (nothing piles up)");
         check (safetyNets != nullptr && safetyNets (0) == restarts0 && safetyNets (1) == takenBack0, "soak: no safety net was needed (no engine restart, no note slot taken back)");
-        setp ("Choir", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0); setp ("Drift", 0); setp ("Attack", 0);
-        setp ("Cutoff", 0.6f); setp ("Resonance", 0.1f); setp ("Vowel Morph", 0.5f); setp ("Saturation", 0.2f); setp ("XY Ensemble-Granular", 0.5f); setp ("XY Strings-Choir", 0.5f);
+        setp ("Vowels", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0); setp ("Drift", 0); setp ("Attack", 0);
+        setp ("Cutoff", 0.6f); setp ("Resonance", 0.1f); setp ("Vowel Morph", 0.5f); setp ("Saturation", 0.2f); setp ("XY Ensemble-Granular", 0.5f); setp ("XY Synth-Vowels", 0.5f);
     }
 
     // 6) saved state

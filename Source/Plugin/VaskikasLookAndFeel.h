@@ -18,7 +18,7 @@
 
     One more set of colours is not the panel's own: the sixteen note colours of
     FL Studio's piano roll (Colours::note). They appear only as the small swatches
-    of the legend that says how the strings play each colour, so that it can be
+    of the legend that says how the players play each colour, so that it can be
     read against the piano roll at a glance.
 
     The colours are inspired by those of the Liiga team Jukurit. Only the colours:
@@ -161,16 +161,23 @@ inline void lamp (juce::Graphics& g, juce::Point<float> at, bool on, bool pointe
     g.drawEllipse (r.reduced (0.9f), 1.8f);
 }
 
-/** The Sagittarius sign ("vaskikas" is Finnish for the archer): an arrow pointing up and right, with a bar across the shaft. */
-inline void drawSagittarius (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour)
+/** The sign: a horn seen from the side, pointing up and right: mouthpiece, tube and bell. */
+inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour)
 {
-    const auto at = [r] (float u, float v) { return juce::Point<float> (r.getX() + u * r.getWidth(), r.getY() + v * r.getHeight()); };
+    // Places along the horn, and how wide it is there to either side (tools/make_brand.py has the same).
+    static constexpr float shape[][2] { { 0.0f, 0.105f }, { 0.055f, 0.105f }, { 0.13f, 0.052f }, { 0.52f, 0.052f }, { 0.66f, 0.072f }, { 0.77f, 0.108f }, { 0.86f, 0.165f }, { 0.93f, 0.24f }, { 1.0f, 0.36f } };
+    const auto at = [r] (float along, float side)
+    {
+        const float d = side * 0.7071f;
+        return juce::Point<float> (r.getX() + (0.08f + 0.64f * along + d) * r.getWidth(), r.getY() + (0.92f - 0.64f * along + d) * r.getHeight());
+    };
     juce::Path p;
-    p.startNewSubPath (at (0.08f, 0.92f)); p.lineTo (at (0.90f, 0.10f));                                   // shaft
-    p.startNewSubPath (at (0.44f, 0.08f)); p.lineTo (at (0.92f, 0.08f)); p.lineTo (at (0.92f, 0.56f));   // head
-    p.startNewSubPath (at (0.20f, 0.48f)); p.lineTo (at (0.52f, 0.80f));                                   // the bar across
+    p.startNewSubPath (at (0.0f, -shape[0][1]));
+    for (const auto& s : shape) p.lineTo (at (s[0], -s[1]));
+    for (int i = (int) std::size (shape); --i >= 0;) p.lineTo (at (shape[i][0], shape[i][1]));
+    p.closeSubPath();
     g.setColour (colour);
-    g.strokePath (p, juce::PathStrokeType (r.getWidth() * 0.142f, juce::PathStrokeType::mitered, juce::PathStrokeType::butt));
+    g.fillPath (p);
 }
 
 /** The name, 210 units wide and 39 high at scale 1, standing on its baseline. */

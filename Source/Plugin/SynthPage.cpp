@@ -6,7 +6,6 @@
 #include "SynthPage.h"
 #include "EnvelopeEditor.h"
 #include "InstrumentPanel.h"
-#include "ChantView.h"
 
 namespace vaskikas
 {
@@ -19,17 +18,15 @@ namespace
 
 //==============================================================================
 XYPad::XYPad (APVTS& s)
-    : px (*s.getParameter (ParamIDs::xyX)), py (*s.getParameter (ParamIDs::xyY)), choirOn (*s.getParameter (ParamIDs::choirOn)),
-      choirEngine (*s.getParameter (ParamIDs::choirEngine)), stringEngine (*s.getParameter (ParamIDs::stringEngine))
+    : px (*s.getParameter (ParamIDs::xyX)), py (*s.getParameter (ParamIDs::xyY)), vowelOn (*s.getParameter (ParamIDs::vowelOn))
 {
     setTitle ("Pad");
-    setTooltip ("Left: the sound through the ensemble effect. Right: through the grains. Bottom: the strings. Top: the voices, once Voices or the classic choir is on. Double-click for the middle");
+    setTooltip ("Left: the sound through the ensemble effect. Right: through the grains. Bottom: the synth. Top: its vowels, once Vowels is on. Double-click for the middle");
 }
 
 void XYPad::tick (float addedX, float addedY)
 {
-    const float sum = px.getValue() + py.getValue() * 3.0f + choirOn.getValue() * 5.0f + choirEngine.getValue() * 7.0f + stringEngine.getValue() * 11.0f
-                      + addedX * 13.0f + addedY * 17.0f;
+    const float sum = px.getValue() + py.getValue() * 3.0f + vowelOn.getValue() * 5.0f + addedX * 13.0f + addedY * 17.0f;
     if (std::abs (sum - lastSum) < 1.0e-4f) return;
     lastSum = sum;
     addX = addedX;
@@ -42,16 +39,16 @@ void XYPad::paint (juce::Graphics& g)
     const auto r = field();
     g.setColour (Colours::well);
     g.fillRect (r);
-    drawSagittarius (g, juce::Rectangle<float> (240.0f, 240.0f).withCentre (r.getCentre()), Colours::panel);
+    drawSign (g, juce::Rectangle<float> (240.0f, 240.0f).withCentre (r.getCentre()), Colours::panel);
     g.setColour (isMouseOver() ? Colours::soft : Colours::line);
     g.fillRect (r.getCentreX() - 0.6f, r.getY(), 1.2f, r.getHeight());
     g.fillRect (r.getX(), r.getCentreY() - 0.6f, r.getWidth(), 1.2f);
 
-    const bool voices = isOn (choirEngine), choir = isOn (choirOn);
+    const bool vowels = isOn (vowelOn);
     const auto name = letters (Size::body, Weight::semibold), side = letters (Size::small, Weight::medium);
-    print (g, voices || ! choir ? "Voices" : "Classic choir", r.getCentreX(), r.getY() - 22.0f, name,
-           voices || choir ? Colours::print : Colours::print.withAlpha (kDimmed), Align::centre);
-    print (g, isOn (stringEngine) ? "Acoustic" : "Strings", r.getCentreX(), r.getBottom() + 19.0f, name, Colours::print, Align::centre);
+    print (g, "Vowels", r.getCentreX(), r.getY() - 22.0f, name,
+           vowels ? Colours::print : Colours::print.withAlpha (kDimmed), Align::centre);
+    print (g, "Synth", r.getCentreX(), r.getBottom() + 19.0f, name, Colours::print, Align::centre);
     print (g, "Ensemble", r.getX() + 10.0f, r.getCentreY() - 8.0f, side, Colours::print);
     print (g, "Granular", r.getRight() - 10.0f, r.getCentreY() - 8.0f, side, Colours::print, Align::right);
 
@@ -187,38 +184,35 @@ SynthPage::SynthPage (VaskikasProcessor& p) : processor (p), state (p.getState()
     const auto swing = FineSetting::Style::swing;
 
     // ---- The sound: instrument, pad, the main knobs, envelopes -------------------------
-    instrument = &add<InstrumentPanel> (kWindow, processor);
+    add<InstrumentPanel> (kWindow, processor);
     pad = &add<XYPad> ({ 480, 88, 320, 392 }, state);
 
     knob (state, 900, 146, ampAttack, "Attack", "How long a note takes to reach its full volume", main);
     knob (state, 1020, 146, ampRelease, "Release", "How long a note rings on after its key is let go", main);
     cutoff     = &knob (state, 1140, 146, ParamIDs::cutoff, "Cutoff", "How bright the sound is. The gold arc shows where the envelope, the key and your playing take it", main);
-    ensemble   = &knob (state, 1260, 146, ensMix, "Ensemble", "How much of the ensemble effect is heard, the slow shimmer of the string machines of the 1970s", main);
+    ensemble   = &knob (state, 1260, 146, ensMix, "Ensemble", "How much of the ensemble effect is heard, a slow shimmer, as of many players together", main);
     granular   = &knob (state, 1380, 146, granMix, "Granular", "How much of a cloud of grains, cut from the sound itself, is heard around it. The left side of the pad fades it out", main);
     drift      = &knob (state, 1500, 146, ParamIDs::drift, "Drift", "How far the oscillators wander, each by itself, as old analog ones do", main);
-    vowelMorph = &knob (state, 1620, 146, ParamIDs::vowelMorph, "Vowel morph", "What the voices sing: from Vowel A at the left to Vowel B at the right", main);
+    vowelMorph = &knob (state, 1620, 146, ParamIDs::vowelMorph, "Vowel morph", "The color of the vowel layer: from Vowel A at the left to Vowel B at the right", main);
     knob (state, 1740, 146, saturation, "Saturation", "The warmth of an overdriven tape: clean up to about 3, gritty at the top", main);
 
     section (840, 264, 960);
     envelopes = &add<EnvelopeEditor> (kWindow, processor);
 
     // ---- What shapes the tone -------------------------------------------------------------
-    vowelSection = section (40, 496, 640, "Vowels");
+    section (40, 496, 640);
     vowels = &add<Page> (kWindow);
-    chosenVowels = &add<Page> (kWindow);
-    chosenVowels->choice (state, 40, 532, 72, vowelA, "Vowel A", "The vowel at the left end of Vowel morph");
-    chosenVowels->choice (state, 120, 532, 72, vowelB, "Vowel B", "The vowel at the right end of Vowel morph");
-    chosenVowels->choice (state, 40, 584, 152, vowelEnvSrc, {}, "An envelope that moves the vowel from A towards B on every note. Envelope sets how far",
+    vowels->choice (state, 40, 532, 72, vowelA, "Vowel A", "The vowel at the left end of Vowel morph");
+    vowels->choice (state, 120, 532, 72, vowelB, "Vowel B", "The vowel at the right end of Vowel morph");
+    vowels->choice (state, 40, 584, 152, vowelEnvSrc, {}, "An envelope that moves the vowel from A towards B on every note. Envelope sets how far",
                           { "No envelope", "Filter envelope", "Volume envelope", "Mod envelope" });
-    chosenVowels->knob (state, 240, 564, vowelEnvAmt, "Envelope", "How far the envelope moves the vowel. Left of the middle it goes from B back towards A");
-    chosenVowels->knob (state, 320, 564, vowelLfoRate, "LFO speed", "The speed of a slow drift between the two vowels");
-    chosenVowels->knob (state, 400, 564, vowelLfoDepth, "LFO depth", "How far that drift goes");
-    chantWords = &add<WordsView> (kWindow, processor);
-    vowels->knob (state, 480, 564, choirVibrato, "Vibrato", "How deep the vibrato of the voices is");
-    vowels->knob (state, 560, 564, choirAir, "Air", "Breathy air above the voices");
-    vowels->knob (state, 640, 564, choirTone, "Tone", "How bright the voices are");
-    auto& choir = lamp (state, 0, 500, choirOn, "Classic choir", "The choir of the string machine, sung over the strings. While Voices is on, its singers take the choir's place");
-    choir.setTopLeftPosition (680 - choir.getWidth(), 500);
+    vowels->knob (state, 240, 564, vowelEnvAmt, "Envelope", "How far the envelope moves the vowel. Left of the middle it goes from B back towards A");
+    vowels->knob (state, 320, 564, vowelLfoRate, "LFO speed", "The speed of a slow drift between the two vowels");
+    vowels->knob (state, 400, 564, vowelLfoDepth, "LFO depth", "How far that drift goes");
+    vowels->knob (state, 480, 564, vowelVibrato, "Vibrato", "How deep the vibrato of the vowels is");
+    vowels->knob (state, 560, 564, vowelAir, "Air", "Breathy air above the vowels");
+    vowels->knob (state, 640, 564, vowelTone, "Tone", "How bright the vowels are");
+    lamp (state, 40, 500, vowelOn, "Vowels", "The synth again, through a filter that is shaped like a mouth. The pad goes from the synth (bottom) to it (top)", Size::title);
 
     section (720, 496, 320, "Grains");
     knob (state, 760, 564, grainSize, "Size", "How long a grain is");
@@ -267,7 +261,7 @@ SynthPage::SynthPage (VaskikasProcessor& p) : processor (p), state (p.getState()
         { atCutoff,     "Pressure to cutoff",  "How many octaves the filter opens as a key is pressed deeper" },
         { atVibrato,    "Pressure to vibrato", "How much vibrato a note gets as its key is pressed deeper" },
         { timbreCutoff, "Slide to cutoff",     "How many octaves the filter moves as a finger slides along its key (Mod X in FL Studio)" },
-        { vibratoRate,  "Vibrato speed",       "The speed of the vibrato: from pressure, and of the players and singers" } };
+        { vibratoRate,  "Vibrato speed",       "The speed of the vibrato: from pressure, and of the synth itself" } };
     for (int i = 0; i < 5; ++i)
         fine (state, { 880, 680 + 36 * i, 240, FineSetting::rowHeight }, std::get<0> (touch[i]), std::get<1> (touch[i]), std::get<2> (touch[i]), FineSetting::Style::row);
     auto& mpe = lamp (state, 0, 644, mpeEnabled, "MPE", "Every note has a pitch bend, a pressure and a slide of its own, on the channels 2 to 16");
@@ -332,15 +326,8 @@ void SynthPage::timerCallback()
     if (! isShowing() && getParentComponent() != nullptr) return;
 
     const auto on = [this] (const char* id) { return state.getRawParameterValue (id)->load() > 0.5f; };
-    const bool voices = on (ParamIDs::choirOn) || on (ParamIDs::choirEngine);
-    const bool chant = on (ParamIDs::choirEngine) && on (ParamIDs::voiceChant);       // (it brings its own vowels)
-    vowels->setDimmed (! voices);
-    chosenVowels->setDimmed (! voices);
-    chosenVowels->setVisible (! chant);
-    grey (*vowelMorph, ! voices || chant);
-    chantWords->setVisible (chant);
-    if (chant) chantWords->tick();
-    nameSection (vowelSection, chant ? "Words" : "Vowels");
+    vowels->setDimmed (! on (ParamIDs::vowelOn));
+    grey (*vowelMorph, ! on (ParamIDs::vowelOn));
     gate->setDimmed (! on (ParamIDs::gateOn));
     bowshots->setDimmed (! on (ParamIDs::bowOn));
     for (int i = 0; i < 2; ++i)
@@ -354,7 +341,6 @@ void SynthPage::timerCallback()
         modAmount[(size_t) i]->setDimmed (state.getRawParameterValue (ParamIDs::modSrc (i))->load() < 0.5f || state.getRawParameterValue (ParamIDs::modDst (i))->load() < 0.5f);
 
     showModulation();
-    instrument->tick();
     envelopes->tick();
     gateGrid->tick (processor.getNumActiveVoices() > 0 ? processor.getGateStep() : -1);
 

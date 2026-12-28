@@ -20,9 +20,8 @@ namespace vaskikas
 
 class EnvelopeEditor;
 class InstrumentPanel;
-class WordsView;
 
-/** The pad: ensemble or grains from left to right, strings or voices from bottom to top. */
+/** The pad: ensemble or grains from left to right, synth or vowels from bottom to top. */
 class XYPad : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -41,7 +40,7 @@ private:
     void setFromMouse (juce::Point<float>);
     juce::Rectangle<float> field() const        { return getLocalBounds().toFloat().withTrimmedTop (48.0f).withTrimmedBottom (24.0f); }
 
-    juce::RangedAudioParameter &px, &py, &choirOn, &choirEngine, &stringEngine;
+    juce::RangedAudioParameter &px, &py, &vowelOn;
     float lastSum = -1.0f, addX = 0.0f, addY = 0.0f;
     bool held = false;
 };
@@ -85,7 +84,6 @@ private:
 
     VaskikasProcessor& processor;
     APVTS& state;
-    InstrumentPanel* instrument = nullptr;
     EnvelopeEditor* envelopes = nullptr;
     XYPad* pad = nullptr;
     GateGrid* gateGrid = nullptr;
@@ -95,9 +93,6 @@ private:
     std::array<Choice*, 2> lfoDivision {};
     std::array<FineSetting*, dsp::kNumModSlots> modAmount {};
     Page *vowels = nullptr, *gate = nullptr, *bowshots = nullptr;      // greyed while they are not heard
-    Page *chosenVowels = nullptr;                                       // what chooses the vowel. A chant brings its own: then the words stand in its place
-    WordsView *chantWords = nullptr;
-    int vowelSection = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SynthPage)
 };

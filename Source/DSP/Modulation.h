@@ -7,7 +7,7 @@
     Sources are either GLOBAL (LFO 1, LFO 2, Mod Wheel) or PER-VOICE (Mod Env,
     Velocity, Pressure, Timbre/Slide, Key Track, Random-per-note).
     Destinations are either PER-VOICE (Cutoff, Resonance, Pitch, Pan, Volume,
-    Drift, and the Acoustic engine's Bow Pressure and Bow Position) or GLOBAL
+    Drift) or GLOBAL
     (Vowel Morph, Granular Position, Granular Mix, Ensemble Mix, the XY pad).
 
       per-voice source -> per-voice dest : evaluated inside each voice, so e.g.
@@ -29,14 +29,14 @@ enum class ModSource : int { none = 0, lfo1, lfo2, modEnv, velocity, pressure, t
                              filterEnv, ampEnv, count };   // new entries only ever go at the end (presets store the index)
 enum class ModDest   : int { none = 0, cutoff, resonance, pitch, pan, volume, drift,
                              vowelMorph, granularPosition, granularMix, ensembleMix,
-                             xyX, xyY, bowPressure, bowPosition, count };
+                             xyX, xyY, count };
 
 inline constexpr const char* kModSourceNames[] = { "None", "LFO 1", "LFO 2", "Mod Env", "Velocity", "Pressure",
                                                    "Slide (Timbre)", "Mod Wheel", "Key Track", "Random",
                                                    "Filter Env", "Amp Env" };
 inline constexpr const char* kModDestNames[]   = { "None", "Cutoff", "Resonance", "Pitch", "Pan", "Volume", "Drift",
                                                    "Vowel Morph", "Gran Position", "Granular Mix", "Ensemble Mix",
-                                                   "XY Ens-Gran", "XY Str-Choir", "Bow Pressure", "Bow Position" };
+                                                   "XY Ens-Gran", "XY Syn-Vowel" };
 
 constexpr int kNumModSources = (int) ModSource::count;
 constexpr int kNumModDests   = (int) ModDest::count;
@@ -50,8 +50,7 @@ constexpr bool isGlobalSource (ModSource s) noexcept
 constexpr bool isPerVoiceDest (ModDest d) noexcept
 {
     return d == ModDest::cutoff || d == ModDest::resonance || d == ModDest::pitch
-        || d == ModDest::pan || d == ModDest::volume || d == ModDest::drift
-        || d == ModDest::bowPressure || d == ModDest::bowPosition;
+        || d == ModDest::pan || d == ModDest::volume || d == ModDest::drift;
 }
 
 /** Full-scale range of each destination for amount = +/-1. */
@@ -71,8 +70,6 @@ constexpr float modDestScale (ModDest d) noexcept
         case ModDest::ensembleMix:      return 1.0f;
         case ModDest::xyX:              return 1.0f;
         case ModDest::xyY:              return 1.0f;
-        case ModDest::bowPressure:      return 1.0f;   // the whole way of the Acoustic engine's Bow knob
-        case ModDest::bowPosition:      return 1.0f;   // and of its Position knob
         case ModDest::none:
         case ModDest::count:
         default:                        return 0.0f;

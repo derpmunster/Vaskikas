@@ -195,7 +195,7 @@ public:
     void paint (juce::Graphics& g) override
     {
         g.fillAll (Colours::well);
-        drawSagittarius (g, { 100.0f, 120.0f, 560.0f, 560.0f }, Colours::panel);
+        drawSign (g, { 100.0f, 120.0f, 560.0f, 560.0f }, Colours::panel);
 
         const auto title = letters (Size::title, Weight::semibold), body = letters (Size::body), strong = letters (Size::body, Weight::semibold);
         const auto line = [] (float y, int i) { return y + 34.0f + 28.0f * (float) i; };
@@ -231,8 +231,7 @@ public:
             { "FL Studio SDK", "Image-Line" },                    { "Barlow", "The Barlow Project Authors" } });
 
         print (g, "More about it", kSecond, lower, title, Colours::print);
-        print (g, "The user's guide is a PDF in the same download.", kSecond, line (lower, 0), body, Colours::soft);
-        print (g, "Vaskikas is Finnish for the archer, Sagittarius.", kSecond, line (lower, 1), body, Colours::soft);
+        print (g, "Vaski is an old Finnish word for copper and brass.", kSecond, line (lower, 0), body, Colours::soft);
     }
 
 private:

@@ -82,12 +82,9 @@ juce::String inWords (const juce::String& name)
         // what modulates, and what is modulated
         { "Mod Env", "Mod envelope" },      { "Slide (Timbre)", "Slide" },  { "Mod Wheel", "Mod wheel" },        { "Key Track", "Key follow" },
         { "Filter Env", "Filter envelope" }, { "Amp Env", "Volume envelope" }, { "Vowel Morph", "Vowel morph" }, { "Gran Position", "Grain position" },
-        { "Granular Mix", "Granular" },     { "Ensemble Mix", "Ensemble" }, { "XY Ens-Gran", "Pad across" },     { "XY Str-Choir", "Pad up" },
-        { "Bow Pressure", "Bow pressure" }, { "Bow Position", "Bow position" },
+        { "Granular Mix", "Granular" },     { "Ensemble Mix", "Ensemble" }, { "XY Ens-Gran", "Pad across" },     { "XY Syn-Vowel", "Pad up" },
         // the shapes of the LFOs
-        { "Saw Up", "Saw up" },             { "Saw Down", "Saw down" },     { "S&H", "Sample and hold" },        { "Smooth Rnd", "Smooth random" },
-        // the instruments
-        { "Orchestra (by key)", "By key" } };
+        { "Saw Up", "Saw up" },             { "Saw Down", "Saw down" },     { "S&H", "Sample and hold" },        { "Smooth Rnd", "Smooth random" } };
     if (const auto found = words.find (name); found != words.end()) return found->second;
 
     auto parts = juce::StringArray::fromTokens (name, " ", {});

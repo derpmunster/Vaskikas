@@ -20,14 +20,12 @@ VaskikasProcessor::VaskikasProcessor()
     if (isStandalone())
         controllers = std::make_unique<ControllerMap> (apvts, PresetManager::getUserFolder().getChildFile ("Controllers.txt"));
 
-    presetManager.onLoaded = [this] { verseBegins.store (true); };
-
     // Sound great out of the box: start on the first factory preset.
     {
         int first = 0;
         const auto& all = presetManager.getPresets();
         for (int i = 0; i < all.size(); ++i)
-            if (all.getReference (i).isFactory && all.getReference (i).name == "Solina Strings 77") { first = i; break; }
+            if (all.getReference (i).isFactory && all.getReference (i).name == "Analog Night Pad") { first = i; break; }
         presetManager.loadPreset (first);
     }
 }
@@ -85,27 +83,18 @@ void VaskikasProcessor::startBlock (double bpm, double ppq, bool isPlaying) noex
     if (! std::isfinite (bpm)) bpm = 120.0;                // (a host that has lost its tempo or its place in the song:
     if (! std::isfinite (ppq)) ppq = 0.0;                  //  as if it had given none)
 
-    const int hears = wordToHear.exchange (-1);            // (asked before the settings are read, so that it is the word that has just been chosen)
-
     // ---- Parameters ----------------------------------------------------------------
     params.read (engineParams);
     engineParams.fx.order = fxOrder.load();
     engine.setParameters (engineParams, snapParameters);
     snapParameters = false;
-    // (where the MIDI channel of a note says which word it sings, or how Intelligent strings play it, the channels have
-    // no other meaning: MPE rests)
-    const bool byChannel = (params.wordsBy() == dsp::WordsBy::colour && params.verse().count > 0) || params.readsNotes();
-    router.configure (params.mpeEnabled() && ! byChannel, params.perNoteBendRange(), params.masterBendRange());
+    router.configure (params.mpeEnabled(), params.perNoteBendRange(), params.masterBendRange());
 
     if (panicRequested.exchange (false))
     {
         router.panic();
         for (auto& k : keysDown) k = 0;
     }
-    if (verseBegins.exchange (false))
-        engine.beginVerse();
-    if (hears >= 0)
-        engine.hearWord (hears);
 
     if (const int deck = bowDeckRequest.exchange (-1); deck >= 0)
         engine.setBowshotsDeck (deck);
@@ -115,60 +104,12 @@ void VaskikasProcessor::startBlock (double bpm, double ppq, bool isPlaying) noex
     hostBpm.store (bpm);
 }
 
-juce::String VaskikasProcessor::getWordFor (dsp::WordsBy by, int place) const
-{
-    const auto verse = params.verse();
-    if (verse.count == 0 || by != params.wordsBy() || place < 0 || place >= dsp::ChantVerse::kMost) return {};
-    return juce::String (place + 1) + " " + juce::String::fromUTF8 (dsp::kChants[verse.word[verse.in (place)] - 1].name);
-}
-
-std::vector<dsp::BowMidiEvent> VaskikasProcessor::getChantScore() const
-{
-    return dsp::chantScore (params.verse(), params.wordsBy(), apvts.getRawParameterValue (ParamIDs::voiceChantKeys)->load() > 0.5f);
-}
-
 juce::String VaskikasProcessor::getNoteName (int note) const
 {
     const auto& h = hostType;
     const int octave = hasNoteColours() ? 5
                      : h.isAbletonLive() || h.isBitwigStudio() || h.isSteinberg() || h.isLogic() || h.isGarageBand() || h.isMainStage() || h.isStudioOne() || h.isProTools() ? 3 : 4;
     return juce::MidiMessage::getMidiNoteName (note, true, true, octave);
-}
-
-juce::String VaskikasProcessor::getLaneFor (int colour) const
-{
-    if (! params.readsNotes() || colour < 0 || colour >= dsp::ReadingParams::kColours) return {};
-    return dsp::kStrokeLaneNames[params.laneOf (colour)];
-}
-
-juce::String VaskikasProcessor::getColourName (int colour) const
-{
-    const auto word = getWordFor (dsp::WordsBy::colour, colour), lane = getLaneFor (colour);
-    return word.isEmpty() ? lane : lane.isEmpty() ? word : word + ", " + lane;
-}
-
-std::vector<dsp::BowMidiEvent> VaskikasProcessor::getStrokeScore() const
-{
-    int lanes[dsp::ReadingParams::kColours];
-    for (int i = 0; i < dsp::ReadingParams::kColours; ++i) lanes[i] = params.laneOf (i);
-    return dsp::strokeScore (lanes);
-}
-
-int VaskikasProcessor::getWordsStamp() const noexcept
-{
-    // (the lanes of Intelligent strings first: 0 while they are off, as it was before there were any)
-    int lanes = 0;
-    if (params.readsNotes())
-    {
-        lanes = 1;
-        for (int i = 0; i < dsp::ReadingParams::kColours; ++i) lanes = lanes * 31 + params.laneOf (i) + 1;
-    }
-    const auto verse = params.verse();
-    const auto by = params.wordsBy();
-    if (verse.count == 0 || by == dsp::WordsBy::turn) return lanes;
-    int stamp = (int) by;
-    for (int i = 0; i < verse.count; ++i) stamp = stamp * 31 + verse.word[i] * 16 + verse.turn[i] + 1;
-    return stamp * 31 + lanes;
 }
 
 void VaskikasProcessor::pressKey (int note, float velocity) noexcept

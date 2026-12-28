@@ -1,5 +1,5 @@
 # Tries the installer out on a build machine: puts Vaskikas in, over an older one, while it is in use, and takes it away again.
-#   pwsh installer/test.ps1 -Version 1.0.0          (beside Vaskikas-1.0.0-Windows and its installer; as administrator)
+#   pwsh installer/test.ps1 -Version 0.1.0          (beside Vaskikas-0.1.0-Windows and its installer; as administrator)
 # The machine has no FL Studio, so folders that look like one stand in for it. They are made under Program Files and are
 # left there: this is for a machine that is thrown away afterwards, not for your own.
 param([Parameter(Mandatory)][string]$Version)
@@ -41,8 +41,8 @@ Check (-not (Test-Path "$hidden\$generators\Vaskikas")) 'nothing goes to an FL S
 $bundle = Get-ChildItem -Recurse -File "$package\VST3\Vaskikas.vst3"
 Check (@($bundle | Where-Object { -not (Same ($vst3 + $_.FullName.Substring("$package\VST3\Vaskikas.vst3".Length)) $_.FullName) }).Count -eq 0) "the VST3 plugin is where hosts look for it ($(@($bundle).Count) files)"
 Check (Same "$home64\Vaskikas.exe" "$package\Standalone\Vaskikas.exe") 'the app is under Program Files'
-Check ((Same "$home64\LICENSE.txt" "$package\LICENSE.txt") -and (Same "$home64\Vaskikas Users Guide.pdf" "$package\Vaskikas Users Guide.pdf")) 'the licence and the guide are beside it'
-Check ((Test-Path "$menu\Vaskikas.lnk") -and (Test-Path "$menu\Vaskikas user's guide.lnk")) 'the Start menu has the app and the guide'
+Check ((Same "$home64\LICENSE.txt" "$package\LICENSE.txt") -and (-not (Test-Path "$package\Vaskikas Users Guide.pdf") -or (Same "$home64\Vaskikas Users Guide.pdf" "$package\Vaskikas Users Guide.pdf"))) 'the licence and the guide are beside it'
+Check ((Test-Path "$menu\Vaskikas.lnk") -and (-not (Test-Path "$package\Vaskikas Users Guide.pdf") -or (Test-Path "$menu\Vaskikas user's guide.lnk"))) 'the Start menu has the app and the guide'
 $entry = Get-ItemProperty "$programs\Vaskikas_is1"
 Check ($entry.DisplayName -eq 'Vaskikas' -and $entry.DisplayVersion -eq $Version) "Windows lists $($entry.DisplayName) $($entry.DisplayVersion) among its programs"
 

@@ -191,12 +191,6 @@ public:
 
         if (dirty.exchange (false))
             fl->Dispatcher (HostTag, FHD_SetDirty, 0, 0);
-
-        if (const int stamp = proc->getWordsStamp(); stamp != wordsTold)       // other words: FL asks for the names of its colours and keys again
-        {
-            wordsTold = stamp;
-            for (const int names : { FPN_VoiceColor, FPN_Semitone }) fl->Dispatcher (HostTag, FHD_NamesChanged, 0, names);
-        }
     }
 
     void _stdcall SaveRestoreState (IStream* s, BOOL save) override
@@ -242,10 +236,6 @@ public:
         else if (section == FPN_VoiceLevelHint)
             text = index == 0 ? "Brightness of this note: the same as an MPE slide (CC74)"
                               : "Pressure of this note: opens its filter and adds vibrato, like aftertouch";
-        else if (section == FPN_VoiceColor)                                    // the words of the chants, by note colour, and how Intelligent strings play each colour ..
-            text = proc->getColourName (index);
-        else if (section == FPN_Semitone)                                      // .. or by low keys
-            text = proc->getWordFor (vaskikas::dsp::WordsBy::lowKeys, index - vaskikas::dsp::ChantVerse::kLowKeys);
         inPlainLetters (text).copyToUTF8 (name, 255);
     }
 
@@ -460,11 +450,6 @@ public:
     int  _stdcall OutputVoice_ProcessEvent (TOutVoiceHandle, int, int, int) override { return 0; }
     void _stdcall OutputVoice_Kill (TVoiceHandle) override {}
 
-    /** What "To piano roll" does on the Words panel. */
-    bool writeFourBars()                                                     { return toPianoRoll (proc->getChantScore()); }
-    /** And on the Notes part of the Acoustic panel: seventeen bars that show what Intelligent strings read. */
-    bool writeStrokeBars()                                                   { return toPianoRoll (proc->getStrokeScore()); }
-
     /** A key of the keyboard in the window (a velocity of 0 lets it go), and whether one is shown as sounding. */
     void pressKey (int note, float velocity)                                 { if (velocity > 0.0f) proc->pressKey (note, velocity); else proc->releaseKey (note); }
     bool isKeySounding (int note) const                                      { return proc->isKeySounding (note); }
@@ -542,10 +527,10 @@ private:
         fl->OnHint (HostTag, buf);
     }
 
-    /** What FL Studio shows of a name is safe only without accents (the Elvish chants have some). */
+    /** What FL Studio shows of a name is safe only without accents. */
     static juce::String inPlainLetters (const juce::String& text) { return text.replaceCharacters (juce::String::fromUTF8 ("ÄÖÕŠČäöõšč"), "AOOSCaoosc"); }
 
-    // A phrase of Bowshots, or four bars of the choir, into this channel's piano roll, at the start of the pattern
+    // A phrase of Bowshots into this channel's piano roll, at the start of the pattern
     bool toPianoRoll (const std::vector<vaskikas::dsp::BowMidiEvent>& ev)
     {
         if (ev.empty()) return false;
@@ -620,7 +605,6 @@ private:
     std::atomic<bool> dirty { false }, playing { false };
     std::atomic<float> bpm { 120.0f };
     std::atomic<int> ppq { 96 };
-    int wordsTold = 0;                          // which words FL has been told of (see Idle_Public)
 
     std::recursive_mutex m;
     std::array<Slot, kSlots> slots {};
@@ -642,26 +626,6 @@ extern "C" __attribute__ ((visibility ("default"))) int VaskikasSafetyNetCount (
 #endif
 {
     return which == 0 ? vaskikas::dsp::engineRecoveryTotal().load() : slotsReclaimed.load();
-}
-
-// And "To piano roll" on the Words panel, without a window.
-#if JUCE_WINDOWS
-extern "C" __declspec (dllexport) bool VaskikasWriteFourBars (TFruityPlug* plugin)
-#else
-extern "C" __attribute__ ((visibility ("default"))) bool VaskikasWriteFourBars (TFruityPlug* plugin)
-#endif
-{
-    return static_cast<FLPlugin*> (plugin)->writeFourBars();
-}
-
-// The same on the Notes part of the Acoustic panel.
-#if JUCE_WINDOWS
-extern "C" __declspec (dllexport) bool VaskikasWriteStrokeBars (TFruityPlug* plugin)
-#else
-extern "C" __attribute__ ((visibility ("default"))) bool VaskikasWriteStrokeBars (TFruityPlug* plugin)
-#endif
-{
-    return static_cast<FLPlugin*> (plugin)->writeStrokeBars();
 }
 
 // The keyboard in the window: a key goes down (or up, at a velocity of 0). Gives back whether it sounds.

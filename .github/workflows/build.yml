@@ -63,7 +63,8 @@ jobs:
           # (what gives the folder an icon in Explorer: hidden files that only get in the way when it is copied by hand)
           Remove-Item -Force -ErrorAction Ignore "$name/VST3/Vaskikas.vst3/desktop.ini", "$name/VST3/Vaskikas.vst3/Plugin.ico"
           Copy-Item "$a/Standalone/Vaskikas.exe" "$name/Standalone/"
-          Copy-Item LICENSE.txt, docs/INSTALL.txt, "docs/Vaskikas Users Guide.pdf" "$name/"
+          Copy-Item LICENSE.txt, docs/INSTALL.txt "$name/"
+          if (Test-Path "docs/Vaskikas Users Guide.pdf") { Copy-Item "docs/Vaskikas Users Guide.pdf" "$name/" }     # (written before the first test build)
           "NAME=$name" >> $env:GITHUB_ENV
           "VERSION=$v" >> $env:GITHUB_ENV
       - name: Installer
@@ -136,7 +137,8 @@ jobs:
           cp -R "$a/VST3/Vaskikas.vst3" "$name/VST3/"
           cp -R "$a/AU/Vaskikas.component" "$name/AU/"
           cp -R "$a/Standalone/Vaskikas.app" "$name/Standalone/"
-          cp LICENSE.txt "docs/Vaskikas Users Guide.pdf" "$name/"
+          cp LICENSE.txt "$name/"
+          if [ -f "docs/Vaskikas Users Guide.pdf" ]; then cp "docs/Vaskikas Users Guide.pdf" "$name/"; fi
           cp docs/INSTALL-MAC.txt "$name/INSTALL.txt"
           # Not from the App Store and not notarised: an ad-hoc signature is what lets them run on Apple Silicon.
           for b in "$name/VST3/Vaskikas.vst3" "$name/AU/Vaskikas.component" "$name/Standalone/Vaskikas.app"; do

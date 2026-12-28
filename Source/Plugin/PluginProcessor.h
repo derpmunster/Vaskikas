@@ -12,8 +12,6 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "../DSP/VaskikasEngine.h"
 #include "../DSP/BowshotsMidi.h"
-#include "../DSP/ChantScore.h"
-#include "../DSP/AcousticScore.h"
 #include <functional>
 #include "../Midi/MidiExpressionRouter.h"
 #include "Parameters.h"
@@ -108,32 +106,11 @@ public:
     /** Current parameter values (thread-safe: atomics only), e.g. for Save as MIDI. */
     void  readParameters (dsp::EngineParameters& out) const noexcept { params.read (out); }
 
-    // ---- The words of the chants ---------------------------------------------------
-    /** What notes of that colour (0..15, or that MIDI channel, counted from 1), or notes after that low key, sing: "3 Caeli". Nothing
-        where the words are not chosen that way. */
-    juce::String getWordFor (dsp::WordsBy, int place) const;
-    /** How the notes of a colour (0..15) are played while Intelligent strings are on, for a host that shows the names of its
-        note colours: "Auto", "Pizzicato" and so on. Otherwise nothing. */
-    juce::String getLaneFor (int colour) const;
-    /** What such a host shows for a colour: its word, its lane, or both. */
-    juce::String getColourName (int colour) const;
-    /** Another number whenever one of these names has changed, for a host that shows them. */
-    int  getWordsStamp() const noexcept;
-    /** Seventeen bars that show what Intelligent strings read, for the colours as they are set (see AcousticScore.h). */
-    std::vector<dsp::BowMidiEvent> getStrokeScore() const;
-    /** The stroke that sounds now in a note colour (0..15), as a dsp::AcousticArticulation, or -1 while none of its notes sounds. */
-    int  getStrokeNow (int colour) const noexcept               { return engine.getStrokeNow (colour); }
+    // ---- Names for the host -----------------------------------------------------------
     /** The host is FL Studio, where every note has a colour (its VST wrapper hands it on as a MIDI channel). */
     bool hasNoteColours() const                                 { return sendToPianoRoll != nullptr || hostType.isFruityLoops(); }
     /** A key by the name the host calls it: middle C is C5 in FL Studio, C3 in Ableton Live or Cubase, C4 elsewhere. */
     juce::String getNoteName (int note) const;
-    /** Four bars for four voices with these words, to begin an arrangement with (see ChantScore.h). */
-    std::vector<dsp::BowMidiEvent> getChantScore() const;
-    /** Lets the word in that place be heard, on the key that was played last (thread-safe). */
-    void hearWord (int place) noexcept                          { wordToHear.store (place); }
-    /** Which syllables of the word in that place sound now (0 none, 1, 2, or 3 both), and the place that a low key has called for. */
-    int  getSungNow (int place) const noexcept                  { return engine.getSungNow (place); }
-    int  getWordCalled() const noexcept                         { return engine.getWordCalled(); }
 
     // ---- FX suite ------------------------------------------------------------------
     /** The effect order, packed (dsp::fx::packOrder). Stored in the project and in presets. */
@@ -155,7 +132,7 @@ public:
     void endExternalBlock (const float* left, const float* right, int numSamples) noexcept { finishBlock (left, right, numSamples); }
     dsp::VaskikasEngine& getEngine() noexcept                  { return engine; }
     /** Controller messages from a live MIDI input (mod wheel, MPE setup ...). Notes do not come this way. */
-    void handleExternalMidi (const juce::MidiMessage& m) noexcept { router.handle (m, true); }      // (FL Studio's controllers belong to no colour of notes: all of them hear a wheel)
+    void handleExternalMidi (const juce::MidiMessage& m) noexcept { router.handle (m); }
 
     /** Set by a wrapper whose host can take notes into its own sequencer (FL Studio's piano roll).
         Bowshots shows a "TO PIANO ROLL" button when it is set. Message thread. */
@@ -184,10 +161,10 @@ private:
     dsp::EngineParameters engineParams;
     MidiExpressionRouter router { engine };
 
-    std::atomic<bool> panicRequested { false }, verseBegins { false };
+    std::atomic<bool> panicRequested { false };
     std::atomic<int>  activeVoices { 0 }, gateStep { 0 };
     std::atomic<float> vowelMorph { 0.5f }, outputPeak { 0.0f };
-    std::atomic<int>  bowDeckRequest { -1 }, bowDeck { 0 }, bowRootPc { 9 }, bowMinor { -1 }, bowPass { -1 }, wordToHear { -1 };
+    std::atomic<int>  bowDeckRequest { -1 }, bowDeck { 0 }, bowRootPc { 9 }, bowMinor { -1 }, bowPass { -1 };
     std::atomic<float> bowPosition { -1.0f };
     std::atomic<double> hostBpm { 120.0 };
     std::atomic<uint32_t> fxOrder { dsp::fx::packOrder (dsp::fx::kFxDefault) };

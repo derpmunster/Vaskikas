@@ -38,15 +38,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.3"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -89,15 +89,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -147,15 +147,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.08"/>
     <Param id="vowelLfoDepth" value="1.0"/>
-    <Param id="choirAir" value="0.4"/>
-    <Param id="choirTone" value="5500"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.4"/>
+    <Param id="vowelTone" value="5500"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.4"/>
     <Param id="xyY" value="0.85"/>
     <Param id="gateOn" value="0"/>
@@ -209,15 +209,15 @@
     <Param id="granPitch" value="12"/>
     <Param id="granDensity" value="7"/>
     <Param id="granSpread" value="1.2"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.85"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -282,15 +282,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="4"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.4"/>
     <Param id="vowelLfoRate" value="0.06"/>
     <Param id="vowelLfoDepth" value="0.8"/>
-    <Param id="choirAir" value="0.3"/>
-    <Param id="choirTone" value="2200"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.3"/>
+    <Param id="vowelTone" value="2200"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.6"/>
     <Param id="xyY" value="0.9"/>
     <Param id="gateOn" value="0"/>
@@ -342,15 +342,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.25"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -399,15 +399,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -461,15 +461,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -522,15 +522,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -588,15 +588,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -651,15 +651,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -736,15 +736,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -807,15 +807,15 @@
     <Param id="granPitch" value="12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="1"/>
     <Param id="vowelB" value="0"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.07"/>
     <Param id="vowelLfoDepth" value="0.6"/>
-    <Param id="choirAir" value="0.6"/>
-    <Param id="choirTone" value="8500"/>
-    <Param id="choirVibrato" value="10"/>
+    <Param id="vowelAir" value="0.6"/>
+    <Param id="vowelTone" value="8500"/>
+    <Param id="vowelVibrato" value="10"/>
     <Param id="xyX" value="0.55"/>
     <Param id="xyY" value="0.95"/>
     <Param id="gateOn" value="0"/>
@@ -874,15 +874,15 @@
     <Param id="granPitch" value="-24"/>
     <Param id="granDensity" value="7"/>
     <Param id="granSpread" value="1.2"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="4"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.3"/>
     <Param id="vowelLfoRate" value="0.05"/>
     <Param id="vowelLfoDepth" value="0.7"/>
-    <Param id="choirAir" value="0.2"/>
-    <Param id="choirTone" value="1800"/>
-    <Param id="choirVibrato" value="4"/>
+    <Param id="vowelAir" value="0.2"/>
+    <Param id="vowelTone" value="1800"/>
+    <Param id="vowelVibrato" value="4"/>
     <Param id="xyX" value="0.7"/>
     <Param id="xyY" value="0.85"/>
     <Param id="gateOn" value="0"/>
@@ -936,15 +936,15 @@
     <Param id="granPitch" value="12"/>
     <Param id="granDensity" value="8"/>
     <Param id="granSpread" value="1.5"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="1"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.5"/>
-    <Param id="choirTone" value="9000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.5"/>
+    <Param id="vowelTone" value="9000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="1.0"/>
     <Param id="xyY" value="0.3"/>
     <Param id="gateOn" value="0"/>
@@ -1013,15 +1013,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -1090,15 +1090,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="1"/>
@@ -1204,15 +1204,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="1"/>
@@ -1292,15 +1292,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.3"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.6"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.35"/>
     <Param id="gateOn" value="0"/>
@@ -1357,15 +1357,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -1432,15 +1432,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.0"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.6"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -1516,15 +1516,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="0"/>
+    <Param id="vowelOn" value="0"/>
     <Param id="vowelA" value="0"/>
     <Param id="vowelB" value="3"/>
     <Param id="vowelMorph" value="0.5"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.5"/>
-    <Param id="choirAir" value="0.35"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.35"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.5"/>
     <Param id="xyY" value="0.5"/>
     <Param id="gateOn" value="0"/>
@@ -1628,15 +1628,15 @@
     <Param id="granPitch" value="-12"/>
     <Param id="granDensity" value="6"/>
     <Param id="granSpread" value="0.6"/>
-    <Param id="choirOn" value="1"/>
+    <Param id="vowelOn" value="1"/>
     <Param id="vowelA" value="9"/>
     <Param id="vowelB" value="0"/>
     <Param id="vowelMorph" value="0.0"/>
     <Param id="vowelLfoRate" value="0.1"/>
     <Param id="vowelLfoDepth" value="0.0"/>
-    <Param id="choirAir" value="0.3"/>
-    <Param id="choirTone" value="6000"/>
-    <Param id="choirVibrato" value="8"/>
+    <Param id="vowelAir" value="0.3"/>
+    <Param id="vowelTone" value="6000"/>
+    <Param id="vowelVibrato" value="8"/>
     <Param id="xyX" value="0.3"/>
     <Param id="xyY" value="1.0"/>
     <Param id="gateOn" value="0"/>
