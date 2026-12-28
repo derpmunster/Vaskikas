@@ -439,7 +439,7 @@ add("Basses", "House", "Unique", bass("tuba"), [
 ("Tuba and Saw", {}, "The tuba gives the weight, the saw the line."),
 ("Bari Bass", dict(windWho=WHO["barisax"], xyY=.6), "A baritone sax that a synth holds up."),
 ("Bass Clarinet Sub", dict(windWho=WHO["bassclarinet"], sawLevel=0, subLevel=1, cutoff=500, xyY=.6), "Wood on top, sine below."),
-("Reed Rubber Bass", dict(windWho=WHO["tuba"], xyY=.72, windOther=OTHER["horn"], toneMorph=.5, windChamber=.6, windBright=1, windDynamics=1, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=1400, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A tuba and a French horn in one bell. Overlap the notes and it bounces between them."),
+("Brass Rubber Bass", dict(windWho=WHO["tuba"], xyY=.72, windOther=OTHER["horn"], toneMorph=.5, windChamber=.6, windBright=1, windDynamics=1, windSlur=.75, windEnds=.8, windEndsThin=1, hybBreath=.8, hybHorn=.6, hybBrass=.8, resonance=.1, cutoff=1400, **fenv(1.2, .005, .22, .3, .15), **dirt(.2, 3, .3)), "A tuba and a French horn in one bell. Overlap the notes and it bounces between them."),
 ("Brass Edge Bass", dict(windWho=WHO["basstrombone"], hybHorn=1, hybBrass=1, xyY=.3, cutoff=5000), "Play it hard: the horn tears the wave."),
 ])
 add("Basses", "Hip-hop", "Unique", bass("tuba"), [

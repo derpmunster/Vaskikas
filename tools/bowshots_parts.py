@@ -449,7 +449,7 @@ players("Brown Paper Beat", "Hip-hop", "Melancholic", "Dusty Tenor Loop", 86, "d
     lead("r/.5 a4/.5~ c5/.5~ a4/.5 f4/1.5~ d4/.5 | r/1 g4/.5~ bb4/.5~ d5/1~ c5/1' | r/.5 a4/.5~ c5/.5~ d5/.5 a4/1.5~ f4/.5 | g4/.5~ f4/.5~ d4/2' r/1", 1, .6), swing=40, soft=(7, 7))
 players("Slow Machine", "Cinematic", "Dark", "Braam", 100, "d", "minor", "i VI",
     part("[d2 d3 a3 d4]/3.5> r/.5 | r/2 [d3 a3 d4]/2~ | [bb1 bb2 f3 bb3 d4]/3.5> r/.5 | [c2 c3 g3 c4 e4]/1.5> [c2 c3 g3 c4 e4]/.5> [d2 d3 a3 d4 a4]/2>", 5, .9), loud=[(0, 1), (0.8, 0.75), (2, 0.6), (3.4, 0.9), (6, 0.12), (7.9, 0.85), (8, 1), (8.8, 0.75), (10, 0.55), (11.4, 0.9), (12, 0.95), (14, 1), (16, 1)])
-players("Rubber Reed", "House", "Groovy", "Reed Rubber Bass", 124, "a", "minor", "i i VI VII",
+players("Rubber Reed", "House", "Groovy", "Brass Rubber Bass", 124, "a", "minor", "i i VI VII",
     lead("a2/.75~ a2/.25 e3/.5~ g3/.5 r/.5 a2/.5~ c3/.5 d3/.5 | a2/.75~ a2/.25 g3/.5~ e3/.5 r/.5 d3/.5~ c3/.5 g2/.5 | f2/.75~ f2/.25 c3/.5~ e3/.5 r/.5 f2/.5~ a2/.5 c3/.5 | g2/.75~ g2/.25 d3/.5~ f3/.5 r/.5 g2/.5~ b2/.5 d3/.5", 1, .8), struck=(1,), life=.8, loud=[(0, 0.7), (2, 0.85), (4, 0.55), (8, 0.8), (12, 0.6), (16, 1)])
 players("Hold the Chord", "Trance", "Transcendent", "Anthem Horn Pad", 136, "a", "minor", "i VI III VII x2",
     part("[c4 e4 a4]/4~ | [c4 f4 a4]/4~ | [c4 e4 g4]/4~ | [b3 d4 g4]/4 | [e4 a4 c5]/4~ | [f4 a4 c5]/4~ | [e4 g4 c5]/4~ | [d4 g4 b4]/4", 1, .72), part("a2/4~ | f2/4~ | c3/4~ | g2/4 | a2/4~ | f2/4~ | c3/4~ | g2/4", 16, .76), life=.6, auto=[("Cutoff", "Rise", "Whole phrase", .35)], loud=[(0, 0.2), (12, 0.55), (16, 0.35), (20, 0.6), (28, 1), (32, 1)])

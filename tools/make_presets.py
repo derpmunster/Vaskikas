@@ -66,7 +66,7 @@ def phrases():
 TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 ORGAN = 3.0                      # dB that an organ gets more: it is low, it does not answer to velocity, and beside a trumpet it was heard as far too quiet
 # (their phrases go up to the loudest a player can: room for that, dB)
-ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Reed Rubber Bass": -1, "Horn Choir": 1,
+ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Brass Rubber Bass": -1, "Horn Choir": 1,
         "Swing Forge": -6, "Ska Forge": -5, "March Forge": -4, "Parade Forge": -3, "Doom Forge": -3, "Trance Forge": -1, "Dawn Forge": -1, "Score Forge": -1, "Bass Trombone": -2}
 
 def write(trims):

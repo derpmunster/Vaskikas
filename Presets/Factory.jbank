@@ -9095,7 +9095,7 @@
     <Param id="bowLegato" value="1"/>
     <Param id="outputGain" value="-4.17"/>
   </VaskikasPreset>
-  <VaskikasPreset name="Reed Rubber Bass" category="Basses" genre="House" character="Unique" version="1"
+  <VaskikasPreset name="Brass Rubber Bass" category="Basses" genre="House" character="Unique" version="1"
                    description="A tuba and a French horn in one bell. Overlap the notes and it bounces between them.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="0.72"/>
