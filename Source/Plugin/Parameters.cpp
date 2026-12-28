@@ -244,7 +244,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
 
         const dsp::OrganParams organ;
         for (int i = 0; i < dsp::kOrganStops; ++i)
-            addFloat (orgStop (i), dsp::organStops()[i].name, Range (0.0f, 1.0f), organ.stops[(size_t) i], named ({ { 0.005f, "In" }, { 0.35f, "Soft" }, { 0.75f, "Half" }, { 1.0f, "Drawn" } }));
+            addFloat (orgStop (i), dsp::organStops()[i].name, Range (0.0f, 1.0f), organ.stops[(size_t) i], Attr().withLabel ("%").withStringFromValueFunction ([] (float v, int) { return v < 0.005f ? juce::String ("In") : juce::String (juce::roundToInt (100.0f * v)) + " %"; }).withValueFromStringFunction ([] (const juce::String& t) { return typedNumber (t) * 0.01f; }));
         p.push_back (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { orgSplit, 1 }, "Pedal Below", 0, 84, organ.split,
                          juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return v == 0 ? juce::String ("Nowhere") : juce::MidiMessage::getMidiNoteName (v, true, true, 4); })));
         addFloat (orgSwell,     "Swell Box",       Range (0.0f, 1.0f), organ.swell,     percent());
