@@ -406,6 +406,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addFloat (synBreath,  "Synth Breath",  Range (0.0f, 1.0f), 0.0f, named ({ { 0.05f, "Off" }, { 0.35f, "Soft" }, { 0.7f, "Firm" }, { 1.0f, "Hard" } }));
     addFloat (synVibrato, "Synth Vibrato", Range (0.0f, 1.0f), 0.0f, named ({ { 0.03f, "Off" }, { 0.35f, "Light" }, { 0.7f, "Warm" }, { 1.0f, "Wide" } }));
 
+    // Bowshots Automation: as the phrase was written (most have none), off, or four lanes of the player's own that move something
+    // of the sound along with the phrase. A lane that moves nothing leaves no trace.
+    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowAuto, 1 }, "Bowshots Automation", juce::StringArray { "As written", "Off", "Your own" }, 0));
+    {
+        juce::StringArray targets, shapes, times;
+        for (auto* n : dsp::kBowMoveNames)  targets.add (n);
+        for (auto* n : dsp::kBowShapeNames) shapes.add (n);
+        for (auto* n : dsp::kBowOverNames)  times.add (n);
+        for (int i = 0; i < dsp::kBowLanes; ++i)
+        {
+            const juce::String lane = "Bowshots Automation " + juce::String (i + 1);
+            p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneTo (i), 1 },    lane, targets, 0));
+            p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneShape (i), 1 }, lane + " Shape", shapes, 0));
+            p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneOver (i), 1 },  lane + " Over", times, 0));
+            addFloat (bowLaneAmt (i), lane + " Amount", Range (-1.0f, 1.0f), 0.5f, percent());
+        }
+    }
+
     return { p.begin(), p.end() };
 }
 
@@ -498,12 +516,17 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     bowKey = get (s, ParamIDs::bowKey);           bowScale = get (s, ParamIDs::bowScale);
     bowSwing = get (s, ParamIDs::bowSwing);       bowLoose = get (s, ParamIDs::bowLoose);
     bowFlair = get (s, ParamIDs::bowFlair);       bowSeed = get (s, ParamIDs::bowSeed);
+    bowAuto = get (s, ParamIDs::bowAuto);
     for (int i = 0; i < 4; ++i)
     {
         bowFEvery[(size_t) i] = get (s, ParamIDs::bowFlairEvery (i));
         bowFLen  [(size_t) i] = get (s, ParamIDs::bowFlairLen (i));
         bowFPos  [(size_t) i] = get (s, ParamIDs::bowFlairPos (i));
         bowFAmt  [(size_t) i] = get (s, ParamIDs::bowFlairAmt (i));
+        bowLTo   [(size_t) i] = get (s, ParamIDs::bowLaneTo (i));
+        bowLShape[(size_t) i] = get (s, ParamIDs::bowLaneShape (i));
+        bowLOver [(size_t) i] = get (s, ParamIDs::bowLaneOver (i));
+        bowLAmt  [(size_t) i] = get (s, ParamIDs::bowLaneAmt (i));
     }
 
     for (int i = 0; i < dsp::fx::kNumFxParams; ++i)
@@ -670,12 +693,17 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     b.loose  = bowLoose->load() > 0.5f ? 1 : 0;
     b.flair  = bowFlair->load() > 0.5f ? 1 : 0;
     b.seed   = juce::jmax (1, choice (bowSeed));
+    b.automation = juce::jlimit (0, 2, choice (bowAuto));
     for (size_t i = 0; i < 4; ++i)
     {
         b.part[i].every  = juce::jlimit (0, 8, choice (bowFEvery[i]));
         b.part[i].len    = juce::jlimit (1, 16, choice (bowFLen[i]));
         b.part[i].pos    = juce::jlimit (0, 2, choice (bowFPos[i]));
         b.part[i].amount = juce::jlimit (0, 100, choice (bowFAmt[i]));
+        b.lane[i].target = juce::jlimit (0, (int) dsp::BowMove::count - 1,  choice (bowLTo[i]));
+        b.lane[i].shape  = juce::jlimit (0, (int) dsp::BowShape::count - 1, choice (bowLShape[i]));
+        b.lane[i].over   = juce::jlimit (0, (int) dsp::BowOver::count - 1,  choice (bowLOver[i]));
+        b.lane[i].amount = juce::jlimit (-1.0f, 1.0f, bowLAmt[i]->load());
     }
 
     // FX: values in real units; an effect that is switched off gets mix 0 (= bypassed).

@@ -246,7 +246,7 @@ private:
     struct Line
     {
         std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
-        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
+        float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f, swell = 0.0f, vibrato = 1.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
     struct Color { double last = -10.0; bool any = false; int syllable = 0, row = -1; };
@@ -317,7 +317,7 @@ private:
             const int before = l.players; seat (l, note);
             for (int i = l.players; i < before; ++i) l.desks[(size_t) i].part.end (true);
         }
-        l.note = note; if (! slurs) { l.tongued = clock; l.volume = volumeDb (l.expression); l.bend = l.expression.pitchBendSemis; l.pressure = l.expression.pressure; }
+        l.note = note; if (! slurs) { l.tongued = clock; l.volume = volumeDb (l.expression); l.swell = l.expression.swell; l.vibrato = l.expression.vibrato; l.bend = l.expression.pitchBendSemis; l.pressure = l.expression.pressure; }
         l.tuned = tuning (l, note);
         const int first = l.desks[0].instrument; const bool brass = windInstruments()[first].family == WindFamily::brass;
         // How the note is tongued.
@@ -346,7 +346,7 @@ private:
                 if (since > 0.6f) d.air = lungs; else if (d.air < lasts + 0.6f && d.air < 0.6f * lungs) { s.shortens = lasts - 0.12f - 0.12f * want.breathing; d.air = lungs; }
             }
         }
-        ornaments (s, lane, brass, note, velocity, lasts, since, slurs);
+        ornaments (l, s, lane, brass, note, velocity, lasts, since, slurs);
         const float level = levelOf (velocity);
         for (int i = 0; i < l.players; ++i)
         {
@@ -363,7 +363,7 @@ private:
     }
     void start (Desk& d) noexcept { d.part.become (d.instrument); d.part.begin (d.key, d.level, d.stroke); d.wait = -1.0f; }
 
-    void ornaments (WindStroke& s, int lane, bool brass, int note, float velocity, float lasts, float since, bool slurs) noexcept
+    void ornaments (const Line& l, WindStroke& s, int lane, bool brass, int note, float velocity, float lasts, float since, bool slurs) noexcept
     {
         const float much = 0.4f + 1.2f * want.frills; const bool longish = lasts <= 0.0f || lasts > 0.3f;
         const auto give = [&] (WindFrill f)
@@ -385,6 +385,7 @@ private:
             case (int) WindLane::scoop: give (WindFrill::scoop); break; case (int) WindLane::fall: give (WindFrill::fall); break; case (int) WindLane::doit: give (WindFrill::doit); break; case (int) WindLane::shake: give (WindFrill::shake); break;
             case (int) WindLane::trill: give (WindFrill::trill); break; case (int) WindLane::flutter: give (WindFrill::flutter); break; case (int) WindLane::growl: give (WindFrill::growl); break;
             default:
+                if (l.expression.straight) break;                                             // (written to be plain)
                 if (want.frill == (int) WindFrill::automatic && longish)
                 {
                     const float dice = rng.nextUnipolar(), f = want.frills;                  // (by feel: rare, and where a player would)
@@ -434,6 +435,7 @@ private:
         for (auto& l : *lines)
         {
             if (! l.active) continue;
+            l.swell += (l.expression.swell - l.swell) * near; l.vibrato += (l.expression.vibrato - l.vibrato) * near;
             l.volume += (volumeDb (l.expression) - l.volume) * near; l.bend += (l.expression.pitchBendSemis - l.bend) * std::min (1.0f, near * 2.0f); l.pressure += (l.expression.pressure - l.pressure) * near;
             bool alive = false; l.loudest = -100.0f; const float share = hybridShare (want.start, (float) (clock - l.tongued), want.startTime, true);
             for (int i = 0; i < kDesks; ++i)
@@ -452,8 +454,8 @@ private:
                     }
                 }
                 else d.air -= dt;
-                WindAsked ask; ask.louder = l.volume + breathDb + 9.0f * l.pressure + want.blow + l.modDb; ask.bend = l.bend + l.modBend + want.tune + 0.01f * (d.cents + l.tuned); ask.life = std::min (1.7f, 2.0f * want.human);
-                const float sing = 2.0f * want.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
+                WindAsked ask; ask.louder = l.volume + breathDb + 9.0f * l.pressure + want.blow + l.modDb + l.swell; ask.bend = l.bend + l.modBend + want.tune + 0.01f * (d.cents + l.tuned); ask.life = std::min (1.7f, 2.0f * want.human);
+                const float sing = 2.0f * want.vibrato * l.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
                 WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);

@@ -956,9 +956,10 @@ int main (int argc, char** argv)
         std::printf ("\n  by mood:");
         for (int m = 0; m < kBowMoods; ++m) std::printf (" %s %d", kBowMoodNames[m], perMood[m]);
         std::printf ("\n");
-        check (kNumBowPhrases == 1200 && (int) names.size() == kNumBowPhrases, "1,200 phrases, every one with its own name");
-        check (perGenre[0] == 200 && perGenre[1] == 200 && perGenre[2] == 100 && perGenre[3] == 100 && perGenre[4] == 100 && perGenre[5] == 200 && perGenre[6] == 200 && perGenre[7] == 100,
-               "200 classical, 200 cinematic, 100 jazz, 100 soul, 100 gospel, 200 trance, 200 house, 100 hip-hop");
+        check (kNumBowPhrases == 1200 + perRole[kRolePlayers] && perRole[kRolePlayers] >= 65 && (int) names.size() == kNumBowPhrases, "1,200 phrases and the ones for players behind them, every one with its own name");
+        int older[kBowGenres] {}; for (int i = 0; i < 1200; ++i) ++older[kBowPhrases[i].genre];
+        check (older[0] == 200 && older[1] == 200 && older[2] == 100 && older[3] == 100 && older[4] == 100 && older[5] == 200 && older[6] == 200 && older[7] == 100,
+               "200 classical, 200 cinematic, 100 jazz, 100 soul, 100 gospel, 200 trance, 200 house, 100 hip-hop among the first 1,200");
         check (bad == 0, "every phrase builds, as written and through four passes of Flair");
         check (lowest >= 21 && highest <= 108, "every note is on the piano in every key (A0 to C8)");
         check (overlapping == 0, "lines play one note at a time");
@@ -967,6 +968,125 @@ int main (int argc, char** argv)
     }
 
     //==========================================================================
+    if (section ("12c", "Bowshots automation: few phrases have any, it moves what it says, and nothing where there is none"))
+    {
+        const auto phraseNamed = [] (const std::string& name) { for (int i = 0; i < kNumBowPhrases; ++i) if (name == kBowPhrases[i].name) return i; return -1; };
+        const auto soundNamed = [] (const std::string& name) { for (const auto& b : factoryBank()) if (b.name == name) return presets::parametersFrom (b.text); return EngineParameters {}; };
+        const auto play = [] (EngineParameters p, double seconds, std::vector<float>& L, std::vector<float>& R)
+        {
+            p.bowshots.on = 1;
+            auto e = std::make_unique<VaskikasEngine>(); e->prepare (kSampleRate); e->setParameters (p, true); e->setTransport (120.0, 0.0, false);
+            e->noteOn (1, 57, 0.78f); L.assign ((size_t) (seconds * kSampleRate) / 64 * 64, 0.0f); R = L;
+            for (size_t at = 0; at < L.size(); at += 64) e->render (L.data() + at, R.data() + at, 64);
+        };
+        const auto power = [] (const std::vector<float>& x, double from, double to) { double s = 0.0; for (auto i = (size_t) (from * kSampleRate); i < (size_t) (to * kSampleRate); ++i) s += (double) x[i] * x[i]; return s + 1.0e-12; };
+        const auto bright = [&] (const std::vector<float>& x, double from, double to) { double s = 0.0; for (auto i = (size_t) (from * kSampleRate) + 1; i < (size_t) (to * kSampleRate); ++i) s += std::pow ((double) x[i] - x[i - 1], 2.0); return 10.0 * std::log10 (s / power (x, from, to)); };
+
+        // a) The phrases that have some: a handful, none of the first 1,200, and every lane of theirs moves something.
+        {
+            int count = 0; bool fine = true;
+            for (const auto& a : kBowAutomation)
+            {
+                ++count; fine = fine && a.phrase >= 1200 && a.phrase < kNumBowPhrases && a.lane[0].moves();
+                for (const auto& l : a.lane) fine = fine && l.shape < (int) BowShape::count && l.over < (int) BowOver::count && std::abs (l.amount) <= 1.0f;
+            }
+            check (fine && count >= 1 && count <= kNumBowPhrases / 50, std::to_string (count) + " phrases have automation written into them, no older one among them");
+        }
+
+        std::vector<float> L, R, L2, R2;
+        // b) Lanes that move nothing are a phrase without any, sample for sample; a phrase that has some is changed by it.
+        {
+            auto p = soundNamed ("Anthem Horn Pad"); p.bowshots.phrase = phraseNamed ("Hold the Chord");
+            play (p, 3.0, L, R); p.bowshots.automation = 2; play (p, 3.0, L2, R2);
+            const bool changed = L != L2;                       // (its own lane is heard; the swells of its notes are in both)
+            p.bowshots.phrase = 20; play (p, 3.0, L, R); p.bowshots.automation = 1; play (p, 3.0, L2, R2);
+            check (changed && L == L2 && R == R2, "as written it is heard, and switched off or with empty lanes not a sample is different from none");
+        }
+        // c) What it says: cutoff opens over the phrase, pan goes to and fro, volume falls over each note, and the one for the whole sound (the ensemble) gets there.
+        {
+            EngineParameters p; p.winds.on = false; p.engineA.cutoffHz = 1500.0f; p.engineA.filterEnvOctaves = 0.0f;
+            p.modulation.matrix = {}; p.bowshots.phrase = 0; p.bowshots.swell = 0.0f; p.bowshots.length = 1.0f; p.bowshots.automation = 2;
+            const double pass = bowPassBeats (p.bowshots) * 0.5;
+            const auto lane = [&] (BowMove to, BowShape shape, BowOver over, float amount) { p.bowshots.lane[0] = { (int) to, (int) shape, (int) over, amount }; play (p, pass, L, R); };
+            p.bowshots.automation = 1; play (p, pass, L2, R2); p.bowshots.automation = 2;
+            lane (BowMove::cutoff, BowShape::fall, BowOver::phrase, -0.8f);
+            const double early = bright (L, 0.5, 2.0) - bright (L2, 0.5, 2.0), late = bright (L, pass - 0.6, pass - 0.1) - bright (L2, pass - 0.6, pass - 0.1);
+            std::printf ("  cutoff 2.4 octaves under and up over the phrase: %.1f dB duller at its beginning, %.1f at its end\n", -early, -late);
+            check (early < -4.0 && std::abs (late) < 2.0, "a cutoff that opens over the phrase starts dull and ends where the sound is");
+            lane (BowMove::pan, BowShape::step, BowOver::bar, 0.8f);
+            const auto side = [&] (double from) { return 10.0 * std::log10 (power (R, from + 0.4, from + 1.9) / power (L, from + 0.4, from + 1.9)); };
+            std::printf ("  pan a bar to each side: %+.1f dB, then %+.1f dB\n", side (0.0), side (2.0));
+            check (side (0.0) < -5.0 && side (2.0) > 5.0, "pan by step goes a bar to the left and a bar to the right");
+            lane (BowMove::ensemble, BowShape::fall, BowOver::phrase, -1.0f);
+            check (L != L2, "what is one for the whole sound is moved too");
+        }
+        // d) To and from the host: nothing is written where nothing moves; brightness and pressure go along as Mod X and Mod Y, cutoff where the sound lets Mod X move it.
+        {
+            BowSettings s; s.phrase = phraseNamed ("Forest Chorale"); s.on = 1; s.automation = 2; s.lane[0] = { (int) BowMove::pan, (int) BowShape::step, (int) BowOver::note, 0.6f };
+            const auto notes = bowNotes (s, 9); bool left = false, right = false;
+            for (auto& n : notes) { left = left || n.pan < -0.3f; right = right || n.pan > 0.3f; }
+            const auto moves = [] (const std::vector<BowMidiMove>& all) { size_t n = 0; for (auto& m : all) n += m.expression ? 0 : 1; return n; };      // (not the swells of the notes)
+            check (left && right && moves (bowCurves (s, 1, 1.5f)) == 0, "the notes of a phrase whose lane goes from side to side have their pan with them in the piano roll");
+            s.phrase = phraseNamed ("Hold the Chord"); s.lane[0] = { (int) BowMove::cutoff, (int) BowShape::fall, (int) BowOver::phrase, -0.7f };
+            const auto with = bowNotes (s, 9, -1, 1, 2.1f), without = bowNotes (s, 9, -1, 1, 0.0f);
+            const auto curve = bowCurves (s, 1, 2.1f);
+            const auto file = bowMidiFile (with, 120.0, "x", curve); int controllers = 0;
+            for (size_t i = 0; i + 1 < file.size(); ++i) controllers += (file[i] & 0xF0) == 0xB0 && file[i + 1] == 74 ? 1 : 0;
+            check (with.front().modX < -0.7f && with.back().modX > with.front().modX + 0.5f && without.front().modX == 0.0f && moves (bowCurves (s, 1, 0.0f)) == 0 && moves (curve) > 100 && controllers > 100,
+                   "a cutoff goes along as Mod X, note by note in the piano roll and as a curve in the MIDI file");
+        }
+        // e) How a phrase in parts is played: a held note begins under its level and gives way at its end, a note on the same breath goes
+        //    on from where the one before it was, and nothing is so far off the grid that it changes places. The older phrases have none.
+        {
+            bool joined = true, near = true, plain = true; int swells = 0, slurs = 0;
+            std::vector<BowNote> pass ((size_t) kBowMost), written ((size_t) kBowMost);
+            for (int i = 0; i < kNumBowPhrases; ++i)
+            {
+                BowSettings s; s.phrase = i; s.swing = 0;
+                const int n = decodeBow (i, written.data(), kBowMost);
+                for (int k = 0; k < n; ++k)
+                {
+                    const auto& t = written[(size_t) k].touch;
+                    if (! bowInParts (kBowPhrases[i].role)) { plain = plain && t.late == 0 && t.tail == 0 && t.arm == 0 && t.pan == 0 && ! s.isPlayed(); continue; }
+                    near = near && std::abs (t.late) <= 110; swells += t.arm != 0 ? 1 : 0;
+                }
+                if (! bowInParts (kBowPhrases[i].role)) continue;
+                const int m = buildBowPass (s, 0, pass.data(), kBowMost);
+                for (int k = 0; k < m; ++k)
+                {
+                    if (! pass[(size_t) k].slurs || pass[(size_t) k].touch.arm == 0) continue;
+                    bool one = false;
+                    for (int j = 0; j < m; ++j)
+                        if (j != k && ((pass[(size_t) j].colour ^ pass[(size_t) k].colour) & kBowColour) == 0 && std::abs (pass[(size_t) j].at - (pass[(size_t) k].at + pass[(size_t) k].len - 1.0f / 12.0f)) < 0.05f)
+                            one = one || pass[(size_t) j].touch.arm == 0 || (pass[(size_t) j].touch.arm >> 4) == (pass[(size_t) k].touch.arm & 15);
+                    joined = joined && one; ++slurs;
+                }
+            }
+            std::printf ("  %d notes swell, %d of them go on into the next on one breath\n", swells, slurs);
+            check (plain && near && joined && swells > 600 && slurs > 250, "held notes swell and give way, slurred ones without a step between them, and no older phrase is touched");
+            check (bowArmAt (0x93, 0.0f) == -9.0f && bowArmAt (0x93, 1.0f) == -3.0f && bowArmAt (0x93, 0.6f) == 0.0f && bowArmAt (0, 0.3f) == 0.0f, "an arm begins and ends where it says, and comes to its full level between");
+            auto p = soundNamed ("Horn Choir"); p.bowshots.phrase = phraseNamed ("Forest Chorale"); p.bowshots.swell = 0.0f;
+            play (p, 2.0, L, R); p.bowshots.automation = 1; play (p, 2.0, L2, R2);
+            const double begins = 10.0 * std::log10 (power (L, 0.1, 0.4) / power (L2, 0.1, 0.4)), full = 10.0 * std::log10 (power (L, 1.2, 1.7) / power (L2, 1.2, 1.7));
+            std::printf ("  a held chord as it is played, against its notes alone: %+.1f dB at its beginning, %+.1f dB in the middle\n", begins, full);
+            check (begins < -1.5 && std::abs (full) < 2.0, "and it is heard: a soft beginning, and the level of the note in the middle");
+            BowSettings s; s.phrase = p.bowshots.phrase; bool drawn = false; for (const auto& m : bowCurves (s, 1, 0.0f)) drawn = drawn || (m.expression && m.value < 0.8f);
+            check (drawn, "a MIDI file has the swells as expression");
+            // The breath as a lane, and the mute: both reach the players.
+            p = soundNamed ("Concert Trumpet"); p.bowshots.phrase = phraseNamed ("Long Way Home"); p.bowshots.swell = 0.0f; p.bowshots.automation = 2;
+            play (p, 2.0, L, R); p.bowshots.lane[0] = { (int) BowMove::breath, (int) BowShape::fall, (int) BowOver::phrase, -1.0f }; play (p, 2.0, L2, R2);
+            const double softer = 10.0 * std::log10 (power (L2, 0.4, 1.0) / power (L, 0.4, 1.0));
+            std::printf ("  less breath by a lane: %+.1f dB\n", softer);
+            check (softer < -4.0, "a lane of breath makes the players softer");
+            p = soundNamed ("Plunger Trombone"); p.modulation.matrix = {}; p.winds.muteOpen = 0.0f; p.bowshots.phrase = phraseNamed ("Slide Rule"); p.bowshots.swell = 0.0f; p.bowshots.automation = 1;
+            play (p, 2.0, L, R); p.bowshots.automation = 2; p.bowshots.lane[0] = { (int) BowMove::muteOpen, (int) BowShape::fall, (int) BowOver::phrase, 1.0f }; play (p, 2.0, L2, R2);
+            const auto top = [] (std::vector<float> x) { double e = 1.0e-12; for (int go = 0; go < 4; ++go) for (size_t i = x.size() - 1; i > 0; --i) x[i] -= x[i - 1]; for (auto i = (size_t) (0.2 * kSampleRate); i < (size_t) (1.5 * kSampleRate); ++i) { e += (double) x[i] * x[i]; } return 10.0 * std::log10 (e); };
+            const double opens = top (L2) - top (L);
+            std::printf ("  the plunger opened by a lane: %+.1f dB more at the top\n", opens);
+            check (opens > 0.8, "and a lane of the mute opens it");
+        }
+    }
+
     if (section ("13", "FX suite"))
     {
         auto renderWith = [] (const EngineParameters& p, std::vector<float>& L, std::vector<float>& R, const std::function<void (double)>& tick = {})

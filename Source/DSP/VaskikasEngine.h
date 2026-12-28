@@ -125,6 +125,8 @@ public:
         effects.hooks = &fxExtras;
         gate.prepare (sr);
         bowshots.reset();
+        bowMoveOfAll = {};
+        bowMoves = false;
         lfos[0].prepare (0x1F01u);
         lfos[1].prepare (0x1F02u);
 
@@ -377,6 +379,7 @@ public:
                     bowWasOn = bowOn;
                 }
                 performBowEvents (bowshots.advance (targets.bowshots, playing, gateBeatPos, blockBeats, bowEvents));
+                if (const bool moves = targets.bowshots.anyLane() || targets.bowshots.isPlayed(); moves || bowMoves) { moveBowNotes(); bowMoves = moves; }
             }
 
             ModDestValues globalMod {};
@@ -393,6 +396,20 @@ public:
                     else if (slot.source == ModSource::modWheel) src = g.modWheel;
                     else if (voiceSrc != nullptr)                src = (*voiceSrc)[(size_t) slot.source];
                     globalMod[(size_t) slot.dest] += src * slot.amount * modDestScale (slot.dest);
+                }
+            }
+
+            // Automation of a phrase, in what is one for the whole sound (a step takes a hundredth of a second)
+            {
+                static constexpr std::pair<BowMove, ModDest> kForAll[] = { { BowMove::tone, ModDest::toneMorph }, { BowMove::muteOpen, ModDest::muteOpen }, { BowMove::granular, ModDest::granularMix }, { BowMove::ensemble, ModDest::ensembleMix } };
+                for (size_t i = 0; i < bowMoveOfAll.size(); ++i)
+                {
+                    const float to = targets.bowshots.anyLane() ? bowshots.getMoveOfAll (kForAll[i].first) : 0.0f;
+                    auto& now = bowMoveOfAll[i];
+                    if (to == 0.0f && now == 0.0f) continue;
+                    now += (1.0f - std::exp (-dt / 0.01f)) * (to - now);
+                    if (to == 0.0f && std::abs (now) < 1.0e-5f) now = 0.0f;
+                    globalMod[(size_t) kForAll[i].second] += now;
                 }
             }
 
@@ -612,13 +629,71 @@ public:
 
 private:
     NoteExpression ofPhrase() const noexcept { NoteExpression e; e.colour = phraseColour; return e; }
+    /** What a note of the phrase says beside its pitch: in parts it has a colour of its own, and there, and for players
+        who read their notes, how long it will be held. (A synth alone plays the older phrases without lengths.) */
+    NoteExpression ofPhrase (const BowEvent& ev) const noexcept
+    {
+        auto e = ofPhrase();
+        if (ev.colour >= 0) e.colour = ev.colour;
+        e.straight = ev.straight;
+        e.pan = ev.pan;
+        if (ev.colour >= 0 || targets.winds.on) e.lasts = ev.beats * 60.0f / std::max (1.0f, bpm);
+        return e;
+    }
+
+    /** Hands every note of the phrase what the lanes of its automation make of it now. A note that has been let go keeps the last. */
+    void moveBowNotes() noexcept
+    {
+        std::array<std::pair<NoteKey, PerNoteVoice::Moves>, BowshotsPlayer::kMaxSounding> all {};
+        std::array<float, BowshotsPlayer::kMaxSounding> blown {}, vibrato {}; vibrato.fill (1.0f);
+        size_t count = 0;
+        bowshots.forEachSoundingKey ([&] (int32_t k) { if (count < all.size()) all[count++].first = (NoteKey) k; });
+        bowshots.forEachMove ([&] (int32_t k, int lane, float v)
+        {
+            for (size_t i = 0; i < count; ++i)
+            {
+                if (all[i].first != (NoteKey) k) continue;
+                auto& to = all[i].second;
+                switch ((BowMove) targets.bowshots.lanes()[lane].target)
+                {
+                    case BowMove::cutoff:      to.mod[(size_t) ModDest::cutoff]      += v; break;
+                    case BowMove::resonance:   to.mod[(size_t) ModDest::resonance]   += v; break;
+                    case BowMove::pan:         to.mod[(size_t) ModDest::pan]         += v; break;
+                    case BowMove::volume:      to.mod[(size_t) ModDest::volume]      += v; break;
+                    case BowMove::breath:      blown[i] += v; break;
+                    case BowMove::modX:        to.timbre   += v; break;
+                    case BowMove::modY:        to.pressure += v; break;
+                    default: break;
+                }
+            }
+        });
+        // How a note of a phrase in parts is played: a swell is breath, so the tone goes with it, and the vibrato
+        // grows through the note. (A synth that breathes with its player has it from there.)
+        if (targets.bowshots.isPlayed())
+            bowshots.forEachTouch ([&] (int32_t k, const BowTouch& touch, float t, float)
+            {
+                for (size_t i = 0; i < count; ++i)
+                {
+                    if (all[i].first != (NoteKey) k) continue;
+                    auto& to = all[i].second; const float under = bowArmAt (touch.arm, t);
+                    to.levelDb = under * (targets.winds.on ? 1.0f - targets.hybrid.oneBreath : 1.0f); blown[i] += under;
+                    to.mod[(size_t) ModDest::cutoff]      += 0.04f * under;
+                    if (touch.arm != 0) vibrato[i] = 0.55f + 0.65f * std::min (1.0f, 1.25f * t);
+                }
+            });
+        for (size_t i = 0; i < count; ++i)
+        {
+            if (auto* v = findVoice (all[i].first)) v->setMoves (all[i].second);
+            winds.forKey (all[i].first, [&] (NoteExpression& x) { x.swell = blown[i]; x.vibrato = vibrato[i]; });
+        }
+    }
 
     void performBowEvents (int numEvents) noexcept
     {
         for (int e = 0; e < numEvents; ++e)
         {
             const auto& ev = bowEvents[(size_t) e];
-            if (ev.type == BowEvent::Type::noteOn)       startVoice (ev.key, ev.note, ev.value, ofPhrase());
+            if (ev.type == BowEvent::Type::noteOn)       startVoice (ev.key, ev.note, ev.value, ofPhrase (ev));
             else if (ev.type == BowEvent::Type::noteOff) releaseVoice (ev.key, ev.value);
             else
             {
@@ -688,6 +763,8 @@ private:
     int  phraseColour = -1;                  // the colour of the notes of a Bowshots phrase (see NoteExpression)
     BowshotsPlayer::Events bowEvents {};
     bool bowWasOn = false;
+    std::array<float, 4> bowMoveOfAll {};    // what the automation of a phrase adds to the tone, the mute, the grains and the ensemble
+    bool bowMoves = false;
     fx::Effects effects;
     FxExtras fxExtras;
     double freeBeats = 0.0;

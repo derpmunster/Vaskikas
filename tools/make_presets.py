@@ -51,6 +51,16 @@ def solo(who, **k): return ALONE | dict(windWho=WHO[who], windPlayers=0) | k
 
 exec((ROOT / "tools/preset_list.py").read_text())
 
+def phrases():
+    """Every sound that has a phrase of its own (tools/bowshots_parts.py) finds it on the Bowshots page. Bowshots itself stays off."""
+    import re
+    sys.path.insert(0, str(ROOT / "tools")); import bowshots_parts
+    rows = re.findall(r'^    \{ "([^"]*)", "[^"]*", \d', (ROOT / "Source/DSP/BowshotsLibraryData.h").read_text(), re.M)
+    written = {p["sound"]: rows.index(p["name"]) for p in reversed(bowshots_parts.PHRASES)}
+    for p in BANK:
+        if p["name"] in written: p["values"] |= dict(bowPhrase=written.pop(p["name"]), bowSwell=0, bowLegato=1)
+    assert not written, f"phrases for sounds that are not there: {written}"
+
 # ---- Writing -------------------------------------------------------------------------------------------------------------------
 TARGET = -17.5                   # dB, the loudest 0.2 s of a chord (tools/preset_stats.cpp)
 def write(trims):
@@ -86,7 +96,7 @@ def measured():
 if __name__ == "__main__":
     names = [p["name"] for p in BANK]; twice = {n for n in names if names.count(n) > 1}
     assert not twice, f"two presets with one name: {twice}"
-    checked()
+    phrases(); checked()
     trims = json.loads(TRIMS.read_text()) if TRIMS.exists() else {}
     if "--keep" not in sys.argv:
         for turn in range(4):

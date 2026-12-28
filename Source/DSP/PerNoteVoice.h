@@ -36,6 +36,9 @@ struct NoteExpression
     float volume         = 1.0f;   // linear gain, 1 = unity (FL per-note volume, VST3 NE volume)
     int   colour         = -1;     // 0..15: the note's colour in FL Studio, or its MIDI channel (-1: nobody has said). It says which part of the music the note belongs to
     float lasts          = 0.0f;   // seconds the note will be held, where the host knows it when the note starts (0: it does not)
+    bool  straight       = false;  // the players leave out every ornament here (a phrase of Bowshots says so)
+    float swell          = 0.0f;   // dB: how much harder (or softer) the players blow this note at this moment, and ..
+    float vibrato        = 1.0f;   // .. how much of their vibrato it has (both from a phrase of Bowshots in parts)
 };
 
 /** Global parameters that shape how per-note expression is applied. */
@@ -125,7 +128,9 @@ public:
             volumeSmoother.reset (expr.volume);
             vibratoPhase = 0.0f;
             synthVibPhase = randomSeed.nextUnipolar();
+            moved = false;
         }
+        moveTo = {};         // (a voice that goes straight on to its next note gets there smoothly)
 
         noteSeconds = 0.0f; breathGain = 1.0f; breathNow = 0.0f; if (! follows) { breathSemis = 0.0f; }
         randomValue = randomSeed.nextBipolar();
@@ -221,8 +226,18 @@ public:
 
         // ---- Per-note expression (control rate, smoothed) -----------------------
         const float bend     = bendSmoother.process (expression.pitchBendSemis);
-        const float pressure = pressureSmoother.process (expression.pressure);
-        const float timbre   = timbreSmoother.process (expression.timbre);
+        float pressure = pressureSmoother.process (expression.pressure);
+        float timbre   = timbreSmoother.process (expression.timbre);
+        if (moved)   // (a step takes a hundredth of a second, so that it does not click)
+        {
+            const float go = 1.0f - std::exp (-dt / 0.01f);
+            for (size_t i = 0; i < moveNow.mod.size(); ++i) moveNow.mod[i] += go * (moveTo.mod[i] - moveNow.mod[i]);
+            moveNow.timbre   += go * (moveTo.timbre - moveNow.timbre);
+            moveNow.pressure += go * (moveTo.pressure - moveNow.pressure);
+            moveNow.levelDb  += go * (moveTo.levelDb - moveNow.levelDb);
+            pressure = clampf (pressure + moveNow.pressure, 0.0f, 1.0f);
+            timbre   = clampf (timbre + moveNow.timbre, 0.0f, 1.0f);
+        }
         const float pan      = panSmoother.process (expression.pan);
         const float volume   = volumeSmoother.process (expression.volume);
 
@@ -247,6 +262,8 @@ public:
         for (const auto& slot : mp.matrix)
             if (slot.source != ModSource::none && isPerVoiceDest (slot.dest))
                 mod[(size_t) slot.dest] += sources[(size_t) slot.source] * slot.amount * modDestScale (slot.dest);
+        if (moved)
+            for (size_t i = 0; i < mod.size(); ++i) mod[i] += moveNow.mod[i];
 
         // ---- Vibrato: pressure-driven (per note) and the synth's own ----------
         vibratoPhase += ep.vibratoRateHz * vibratoRateJitter * dt;
@@ -271,7 +288,7 @@ public:
         addedOctaves = m.cutoffOctaves;
 
         const float velGain = dbToGain (-24.0f * p.velocitySens * (1.0f - velocity) * ownVelocity) * breathGain * share;
-        const float modVol  = clampf (1.0f + mod[(size_t) ModDest::volume], 0.0f, 2.0f);
+        const float modVol  = clampf (1.0f + mod[(size_t) ModDest::volume], 0.0f, 2.0f) * (moved && moveNow.levelDb != 0.0f ? dbToGain (moveNow.levelDb) : 1.0f);
         float gl, gr;
         equalPowerPan (pan + spreadSide * ep.voiceSpread * 0.35f + mod[(size_t) ModDest::pan], gl, gr);
         m.gainL = gl * velGain * volume * modVol;
@@ -284,6 +301,11 @@ public:
         if (g.synthHeard) engine.render (a, m, outL, outR, n);
         else              engine.idle (a, n);
     }
+
+    /** Automation of a Bowshots phrase: what it adds to this note, beside anything the player, the host or the mod matrix does.
+        All of it is handed over anew in every control block; a note that never gets any is worked out as if there were none. */
+    struct Moves { ModDestValues mod {}; float timbre = 0.0f, pressure = 0.0f, levelDb = 0.0f; };
+    void setMoves (const Moves& to) noexcept { moveTo = to; if (! moved) { moveNow = to; moved = true; } }
 
     /** This voice's mod source values from its last render (for global destinations). */
     const ModSourceValues& getSourceValues() const noexcept { return sources; }
@@ -319,6 +341,8 @@ private:
     ModSourceValues sources {};
     ModDestValues   added {};
     float addedOctaves = 0.0f;
+    Moves moveTo, moveNow;               // Bowshots automation
+    bool  moved = false;
 
     bool  follows = false;
     float breathGain = 1.0f, breathNow = 0.0f, breathSemis = 0.0f, breathOctaves = 0.0f, ownVelocity = 1.0f, share = 1.0f;

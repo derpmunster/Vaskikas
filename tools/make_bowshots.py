@@ -5,7 +5,7 @@ Writes Source/DSP/BowshotsLibraryData.h: the Bowshots phrase library.
     python3 tools/make_bowshots.py            # writes the header
     python3 tools/make_bowshots.py --stats    # and prints what is in it
 
-1,200 phrases: 200 classical, 200 cinematic, 100 jazz, 100 soul, 100 gospel,
+1,200 phrases for any sound: 200 classical, 200 cinematic, 100 jazz, 100 soul, 100 gospel,
 200 trance, 200 house and 100 hip-hop, each in four roles (Swell, Progression,
 Sequence, Line) and five moods (Beautiful, Dark, Transcendent, Groovy,
 Melancholic). The first four phrases are the hand-written ones of 0.3; their
@@ -26,6 +26,9 @@ How a phrase is made
   Everything is worked out in semitones above the key note and then spelled as
   scale degrees, the form Bowshots plays from any key and turns major or minor.
 
+After them come the phrases for players, written by hand in tools/bowshots_parts.py: in parts, every note with
+a note color, for players who read their notes.
+
 The same input always gives the same file (fixed random seeds).
 """
 import itertools
@@ -36,6 +39,8 @@ import re
 import sys
 from collections import Counter
 
+import bowshots_parts
+
 TPB, BAR = 12, 48
 
 SCALE_NAMES = ["minor", "major", "dorian", "phrygian", "mixolydian", "lydian", "harmonic", "melodic"]
@@ -44,8 +49,10 @@ STEPS = [[0, 2, 3, 5, 7, 8, 10], [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 9, 10],
          [0, 2, 4, 5, 7, 9, 10], [0, 2, 4, 6, 7, 9, 11], [0, 2, 3, 5, 7, 8, 11], [0, 2, 3, 5, 7, 9, 11]]
 
 GENRES = ["Classical", "Cinematic", "Jazz", "Soul", "Gospel", "Trance", "House", "Hip-hop"]
+ALL_GENRES = GENRES + ["Pop", "Folk", "Ambient"]           # (the last three only for players, so far)
 MOODS = ["Beautiful", "Dark", "Transcendent", "Groovy", "Melancholic"]
 ROLES = ["Swell", "Progression", "Sequence", "Line"]
+ALL_ROLES = ROLES + ["Players"]
 SWELL, PROG, SEQ, LINE = 0, 1, 2, 3
 B, D, T, G, M = 0, 1, 2, 3, 4
 
@@ -1027,9 +1034,29 @@ FIRST = [
 ]
 
 
+def in_parts():
+    """The phrases for players, spelled in degrees as the others are."""
+    phrases = []
+    for p in bowshots_parts.PHRASES:
+        scale = SC[p["scale"]]
+        written, touches = [], []
+        for (at, length, semi, vel, colour, touch) in p["notes"]:
+            deg, alt = spell(semi, scale)
+            assert -24 <= deg <= 39 and -1 <= alt <= 2 and semis_of(deg, scale, alt) == semi, (p["name"], semi, deg, alt)
+            assert 0 <= at and length >= 1 and at + length <= p["bars"] * BAR, (p["name"], at, length)
+            written.append((at, length, deg, alt, vel, colour))
+            touches.append(touch)
+        phrases.append(dict(p, genre=ALL_GENRES.index(p["genre"]), mood=MOODS.index(p["mood"]), role=ALL_ROLES.index(p["role"]), scale=scale, written=written, touches=touches))
+    return phrases
+
+
 def write_header(phrases, path):
-    rows, infos, first = [], [], 0
-    for p in FIRST + phrases:
+    rows, infos, moves, touches, touch_from, first = [], [], [], [], None, 0
+    for number, p in enumerate(FIRST + phrases):
+        if p.get("auto"):
+            assert len(p["auto"]) <= 4 and all(-1 <= amount <= 1 for *_, amount in p["auto"]), p["name"]
+            moves.append("    { %d, { %s } },   // %s" % (number, ", ".join("{ %d, %d, %d, %.2ff }" % (
+                bowshots_parts.MOVES.index(what), bowshots_parts.SHAPES.index(how), bowshots_parts.TIMES.index(over), amount) for what, how, over, amount in p["auto"]), p["name"]))
         if "written" in p:
             written = p["written"]
         else:
@@ -1039,7 +1066,10 @@ def write_header(phrases, path):
                 assert -24 <= deg <= 39 and -1 <= alt <= 2 and semis_of(deg, p["scale"], alt) == semi, (p["name"], semi, deg, alt)
                 assert 0 <= at < p["bars"] * BAR and length >= 1 and at + length <= p["bars"] * BAR, (p["name"], at, length)
                 written.append((at, length, deg, alt, vel))
-        rows.append("    " + " ".join("{%d,%d,%d,%d,%d}," % w for w in written))
+        if "touches" in p:
+            touch_from = first if touch_from is None else touch_from
+            touches.append("    " + " ".join("{%d,%d,%d,%d}," % t for t in p["touches"]))
+        rows.append("    " + " ".join("{" + ",".join("%d" % v for v in w) + "}," for w in written))
         infos.append('    { "%s", "%s", %d, %d, %d, %d, %d, %d, %d, %d },' % (
             p["name"], p["chords"], p["genre"], p["mood"], p["role"], p["bars"], p["scale"], p["swing"], first, len(written)))
         first += len(written)
@@ -1061,15 +1091,27 @@ namespace vaskikas::dsp
 
 namespace bowdata
 {{
-// at, len (ticks, 12 per beat), scale degree, alteration, loudness 1..16
+// at, len (ticks, 12 per beat), scale degree, alteration, loudness 1..16 (for players 1..127, and then the
+// note colour and what part it is: see BowWritten)
 inline const BowWritten kNotes[] = {{
 {chr(10).join(rows)}
+}};
+
+// How the notes of the phrases for players are played (see BowTouch), from the first of them on
+constexpr int kTouchFrom = {touch_from};
+inline const BowTouch kTouches[] = {{
+{chr(10).join(touches)}
 }};
 }} // namespace bowdata
 
 // name, chords, genre, mood, role, bars, scale, swing, first note, number of notes
 inline const BowInfo kBowPhrases[] = {{
 {chr(10).join(infos)}
+}};
+
+// The few phrases with automation written into them: its number, and up to four lanes (target, shape, time, amount)
+inline const BowAutomation kBowAutomation[] = {{
+{chr(10).join(moves)}
 }};
 
 }} // namespace vaskikas::dsp
@@ -1081,20 +1123,25 @@ inline const BowInfo kBowPhrases[] = {{
 
 def main():
     phrases = make_library()
+    names = {p["name"] for p in FIRST + phrases}
+    for p in in_parts():
+        assert p["name"] not in names, f"the name {p['name']} is taken"
+        names.add(p["name"])
+        phrases.append(p)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(root, "Source", "DSP", "BowshotsLibraryData.h")
     total_notes = write_header(phrases, path)
     print(f"wrote {path}: {len(FIRST) + len(phrases)} phrases, {total_notes} notes")
     if "--stats" in sys.argv:
         everything = FIRST + phrases
-        print("by genre:", dict(Counter(GENRES[p["genre"]] for p in everything)))
-        print("by role: ", dict(Counter(ROLES[p["role"]] for p in everything)))
+        print("by genre:", dict(Counter(ALL_GENRES[p["genre"]] for p in everything)))
+        print("by role: ", dict(Counter(ALL_ROLES[p["role"]] for p in everything)))
         print("by mood: ", dict(Counter(MOODS[p["mood"]] for p in everything)))
         print("by bars: ", dict(sorted(Counter(p["bars"] for p in everything).items())))
         sizes = [len(p["notes"]) for p in phrases]
         print(f"notes per phrase: {min(sizes)} to {max(sizes)}, {sum(sizes) / len(sizes):.0f} on average")
         for g in GENRES:
-            print(g, dict(Counter(p["how"].split()[0] for p in phrases if GENRES[p["genre"]] == g)))
+            print(g, dict(Counter(p["how"].split()[0] for p in phrases if "how" in p and GENRES[p["genre"] % 8] == g)))
 
 
 if __name__ == "__main__":

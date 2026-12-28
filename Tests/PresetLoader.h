@@ -183,6 +183,12 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     b.scale = ivalue ("bowScale", 0);              b.swing = ivalue ("bowSwing", -1);
     b.loose = value ("bowLoose", 0) > 0.5f ? 1 : 0; b.flair = value ("bowFlair", 0) > 0.5f ? 1 : 0;
     b.seed = std::max (1, ivalue ("bowSeed", 1));
+    b.automation = ivalue ("bowAuto", 0);
+    for (int i = 0; i < kBowLanes; ++i)
+    {
+        const auto id = "bowL" + std::to_string (i + 1);
+        b.lane[i] = { ivalue (id + "To", 0), ivalue (id + "Shape", 0), ivalue (id + "Over", 0), value (id + "Amt", 0.5f) };
+    }
 
     for (int i = 0; i < fx::kNumFxParams; ++i) p.fx.v[(size_t) i] = value (fx::kFxParams[i].id, fx::kFxParams[i].def);
     for (int fxi = 0; fxi < fx::kNumFx; ++fxi)
