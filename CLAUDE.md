@@ -15,7 +15,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 - `Tests/TestPresets.jbank` the presets the tests measure on. Leave it alone, so voicing never moves a test. `Presets/Factory.jbank` is written by `tools/make_presets.py` from the lines in `tools/preset_list.py`: never edit it by hand.
 - `tools/make_bowshots.py` writes `Source/DSP/BowshotsLibraryData.h`; the phrases in parts for the players are in `tools/bowshots_parts.py`. Phrases are stored by number: once a build is out, only append.
 - `tools/bench/` measures the engine without a host and takes pictures of the window; its README lists the traps. Measure load only with denormal numbers off (`Tests/DenormalsOff.h`), as the plugin runs.
-- `tools/make_reel.py` + `tools/render_reel.cpp` make the demo reel (its music is written there), `tools/make_reel_video.py` + `tools/bench/film.cpp` the video of it: the plugin's own window, filmed frame by frame. `SHOTS` says what the camera shows, in places of the 1840 x 880 design: look at them again when a control has moved. The owner approves a reel before it is used anywhere.
+- `tools/make_reel.py` + `tools/render_reel.cpp` make the demo reel (its music is written there), `tools/make_reel_video.py` + `tools/bench/film.cpp` the video of it: the plugin's own window, filmed frame by frame. `SHOTS` says what the camera shows, in places of the 1840 x 880 design: look at them again when a control has moved. The owner approves a reel before it is used anywhere: `Reel/` holds the approved one (MP3, timings, video), and `tools/release.sh` puts it on every release.
 - `installer/` the Windows installer (Inno Setup) and `installer/mac/` the Mac one, each with a test that runs on GitHub's machines.
 
 ## Rules that must hold
