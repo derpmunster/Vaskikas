@@ -38,8 +38,9 @@ def fit(R, keys, level0, wide=1.3, prior=None):
     """Every key from its own notes and those of its neighbours: value at level0, and dB for every 10 dB."""
     p = np.array([r[0] for r in R]); x = np.array([ASKED.get(r[4][:2], (r[1] - level0) / 10) if r[4][:2] in ASKED and len(r[4]) < 7 else (r[1] - level0) / 10 for r in R]); Y = np.array([np.r_[r[2], r[3]] for r in R])
     base, slope = np.full((len(keys), Y.shape[1]), np.nan), np.zeros((len(keys), Y.shape[1]))
-    for i, k in enumerate(keys):
-        near = np.exp(-0.5 * ((p - k) / wide) ** 2) * (np.abs(p - k) < 5)
+    for i, k in enumerate(keys):                                                   # a key with notes enough of its own is itself: neighbours differ (the throat of a clarinet)
+        own = (np.round(p) == k).sum(); s = wide if own < 3 else 0.7 if own < 8 else 0.45
+        near = np.exp(-0.5 * ((p - k) / s) ** 2) * (np.abs(p - k) < 5)
         for j in range(Y.shape[1]):
             ok = np.isfinite(Y[:, j]); w = near * ok
             if w.sum() < 0.6: continue

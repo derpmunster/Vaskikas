@@ -15,6 +15,7 @@
 #include <algorithm>
 #include "WindDrawn.h"
 #include "WindTubes.h"
+#include "WindFits.h"
 
 namespace vaskikas::dsp
 {
@@ -23,20 +24,31 @@ struct WindInstrument { const char* name; const windtone::Tone* tone; WindLife l
 
 inline WindInstrument* windInstruments() noexcept
 {
+    using namespace windtone; using namespace windfit; using enum TubeKind;
     static WindInstrument all[]
     {
-        { "clarinet", &windtone::clarinet, { .lowSlow = 0.25f, .highSlow = 1.3f, .lowFast = 0.12f, .highFast = 0.7f },
-          { .rise = 0.007f, .settle = 0.05f, .under = 0.0f, .scoopMean = -3.0f, .scoopSpread = 6.0f, .scoopTime = 0.05f, .trendCents = 7.0f, .trendDb = 2.4f, .slowCents = 0.7f, .fastCents = 0.2f, .slowDb = 0.3f, .fastDb = 0.08f, .fall = 0.020f }, TubeKind::reed },
-        { "trumpet", &windtone::trumpet, { .lowSlow = 0.4f, .highSlow = 1.8f, .lowFast = 0.3f, .highFast = 1.4f, .lateDb = 5.0f, .lateTime = 0.07f },
-          { .rise = 0.008f, .settle = 0.06f, .under = 2.5f, .scoopMean = -26.0f, .scoopSpread = 20.0f, .scoopTime = 0.035f, .trendCents = 9.0f, .trendDb = 4.0f, .slowCents = 1.3f, .fastCents = 0.5f, .slowDb = 0.6f, .fastDb = 0.12f,
-            .vibRate = 5.3f, .vibCents = 1.5f, .vibDb = 0.2f, .fall = 0.024f }, TubeKind::lips },
-        { "flute", &windtone::flute, { .lowSlow = 0.8f, .highSlow = 1.8f, .lowFast = 0.7f, .highFast = 1.8f, .lateDb = 6.0f, .lateTime = 0.05f },
-          { .rise = 0.016f, .settle = 0.05f, .under = 2.0f, .scoopMean = -10.0f, .scoopSpread = 8.0f, .scoopTime = 0.06f, .trendCents = 11.0f, .trendDb = 5.0f, .slowCents = 1.8f, .fastCents = 0.4f, .slowDb = 0.6f, .fastDb = 0.2f,
-            .vibRate = 5.2f, .vibCents = 3.5f, .vibDb = 1.0f, .vibFrom = 0.15f, .vibGrow = 0.4f, .fall = 0.030f }, TubeKind::jet },
+        { "trumpet",      &windtone::trumpet,      trumpetLife,    trumpetHabits,    lips },
+        { "horn",         &windtone::horn,         hornLife,       hornHabits,       lips },
+        { "trombone",     &windtone::trombone,     tromboneLife,   tromboneHabits,   lips },
+        { "tuba",         &windtone::tuba,         tubaLife,       tubaHabits,       lips },
+        { "flute",        &windtone::flute,        fluteLife,      fluteHabits,      jet  },
+        { "oboe",         &windtone::oboe,         oboeLife,       oboeHabits,       cone },
+        { "clarinet",     &windtone::clarinet,     clarinetLife,   clarinetHabits,   reed },
+        { "bassoon",      &windtone::bassoon,      bassoonLife,    bassoonHabits,    cone },
+        { "altosax",      &windtone::altosax,      altosaxLife,    altosaxHabits,    cone },
+        { "barisax",      &windtone::barisax,      barisaxLife,    barisaxHabits,    cone },
+        { "flugelhorn",   &windtone::flugelhorn,   flugelhornLife, flugelhornHabits, lips },
+        { "baritone",     &windtone::baritone,     baritoneLife,   baritoneHabits,   lips },
+        { "englishhorn",  &windtone::englishhorn,  englishhornLife, englishhornHabits, cone },
+        { "bassclarinet", &windtone::bassclarinet, bassclarinetLife, bassclarinetHabits, reed },
+        // Only single notes of these were at hand: they are played as their nearest relatives are.
+        { "basstrombone", &windtone::basstrombone, tromboneLife,   tromboneHabits,   lips },
+        { "sopranosax",   &windtone::sopranosax,   altosaxLife,    altosaxHabits,    cone },
+        { "altoflute",    &windtone::altoflute,    fluteLife,      fluteHabits,      jet  },
     };
     return all;
 }
-inline constexpr int kWindInstruments = 3;
+inline constexpr int kWindInstruments = 17;
 inline int windInstrument (const char* name) noexcept
 {
     for (int i = 0; i < kWindInstruments; ++i) if (! std::strcmp (windInstruments()[i].name, name)) return i;
