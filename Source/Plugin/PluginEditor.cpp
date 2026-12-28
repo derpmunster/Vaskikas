@@ -346,7 +346,7 @@ void VaskikasEditor::buildHeader()
     const std::pair<const char*, const char*> words[] = {
         { "Synth",    "The sound: instrument, tone, envelopes and what moves them" },
         { "FX",       "Distortion, phaser, chorus, delay, reverb, equaliser and compressor, in any order" },
-        { "Bowshots", "Phrases in the key you hold, in time with the song" },
+        { "Forgeruns", "Phrases in the key you hold, in time with the song" },
         { "Presets",  "Every preset by category, genre and character, your own, and packs" } };
     int x = 1172;
     for (int i = 0; i < numPages; ++i)

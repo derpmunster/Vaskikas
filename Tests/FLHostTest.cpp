@@ -315,7 +315,7 @@ int main (int argc, char** argv)
 
     // A plain, steady sound so pitches can be measured
     setp ("Detune", 0); setp ("Drift", 0); setp ("Sub Level", 0); setp ("Ensemble Mix", 0); setp ("Granular Mix", 0);
-    setp ("Players", 0); setp ("Gate", 0); setp ("Bowshots", 0); setp ("Attack", 0); setp ("Velocity", 0); setp ("Release", 0.35f);
+    setp ("Players", 0); setp ("Gate", 0); setp ("Forgeruns", 0); setp ("Attack", 0); setp ("Velocity", 0); setp ("Release", 0.35f);
     setp ("Delay Mix", 0); setp ("Reverb Mix", 0);      // the opening preset has a little of both
     check (getp ("Ensemble Mix") == 0 && getp ("Detune") == 0, "parameters set by FL read back");
     {
@@ -383,7 +383,7 @@ int main (int argc, char** argv)
 
     // 5) Bowshots: on, a held key plays the phrase and stays with FL; letting go stops it
     {
-        setp ("Bowshots", 1); setp ("Bowshots Hold", 0);
+        setp ("Forgeruns", 1); setp ("Forgeruns Hold", 0);
         const int k0 = kills; const size_t from = outL.size();
         on (5, 4800);   // C3
         render (300);
@@ -399,7 +399,7 @@ int main (int argc, char** argv)
         check (energy (outL, quiet, outL.size()) < 1e-4, "and the phrase stops");
 
         // Hold: the phrase goes on after the key, which FL gets back all the same
-        setp ("Bowshots Hold", 1);
+        setp ("Forgeruns Hold", 1);
         on (5, 4800);
         render (200);
         off (5);
@@ -408,7 +408,7 @@ int main (int argc, char** argv)
         render (300);
         check (kills == k0 + 2, "with Hold the released key still goes back to FL");
         check (energy (outL, held, outL.size()) > 1e-2, "with Hold the phrase plays on after the key");
-        setp ("Bowshots", 0); setp ("Bowshots Hold", 0);
+        setp ("Forgeruns", 0); setp ("Forgeruns Hold", 0);
         render (1500);
         const size_t after = outL.size();
         render (200);
@@ -477,7 +477,7 @@ int main (int argc, char** argv)
             if (rnd() < 0.3f && ! held.empty())    // a slide on one note
                 voices[held.back()].FinalLevels.Pitch += (rnd() - 0.5f) * 400.0f;
             if (rnd() < 0.2f) setp (moved[(size_t) (rnd() * 8.99f)], rnd());
-            if (step % 240 == 239) { bowOn = (step / 240) % 2 == 0; setp ("Bowshots", bowOn ? 1.0f : 0.0f); }   // every other minute with Bowshots on
+            if (step % 240 == 239) { bowOn = (step / 240) % 2 == 0; setp ("Forgeruns", bowOn ? 1.0f : 0.0f); }   // every other minute with Bowshots on
 
             const size_t from = outL.size();
             const auto b0 = std::chrono::steady_clock::now();
@@ -495,7 +495,7 @@ int main (int argc, char** argv)
             outL.resize (from); outR.resize (from);   // ten minutes of sound need not be kept
         }
         for (int t : held) off (t);
-        setp ("Bowshots", 0);
+        setp ("Forgeruns", 0);
         render (2250);   // 12 s for the tails
         int stillHeld = 0;
         for (int t = 10; t < 500; ++t) if (handles[(size_t) t] > 0) ++stillHeld;

@@ -36,7 +36,7 @@ pan, volume, release and Mod X / Mod Y from the piano roll.
       vibrato, like aftertouch.
     - Note pan, velocity and release velocity work per note. A slower
       release velocity gives a longer release.
-  Bowshots: the button "To piano roll" puts the phrase into this channel's
+  Forgeruns: the button "To piano roll" puts the phrase into this channel's
   piano roll, at the start of the pattern.
   Right-click any knob, box or switch for FL Studio's own menu: Edit events,
   Create automation clip, Link to controller and so on.

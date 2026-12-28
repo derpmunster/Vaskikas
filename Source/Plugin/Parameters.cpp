@@ -315,10 +315,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     }
 
     // ---- Bowshots -----------------------------------------------------------------
-    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowOn, 1 },     "Bowshots", false));
+    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowOn, 1 },     "Forgeruns", false));
     // The phrase by its number in the library. The parameter has room for 4,096, so the library
     // can grow at its end without moving a phrase's place in a host's automation.
-    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowPhrase, 1 }, "Bowshots Phrase", 0, dsp::kBowPhraseSlots - 1, 0,
+    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowPhrase, 1 }, "Forgeruns Phrase", 0, dsp::kBowPhraseSlots - 1, 0,
                      juce::AudioParameterIntAttributes()
                          .withStringFromValueFunction ([] (int v, int) { return v >= 0 && v < dsp::kNumBowPhrases ? juce::String (dsp::kBowPhrases[v].name) : juce::String ("-"); })
                          .withValueFromStringFunction ([] (const juce::String& text)
@@ -327,23 +327,23 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
                                  if (text.trim().equalsIgnoreCase (dsp::kBowPhrases[i].name)) return i;
                              return juce::jlimit (0, dsp::kNumBowPhrases - 1, text.getIntValue());
                          })));
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowRate, 1 },   "Bowshots Speed", bowRates, 1));
-    addFloat (bowSwell,  "Bowshots Swell",  Range (0.0f, 1.0f),   0.6f,  percent());
-    addFloat (bowLegato, "Bowshots Length", Range (0.25f, 1.25f), 0.95f, percent());
-    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowOctave, 1 }, "Bowshots Octave", -2, 2, 0));
-    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowLatch, 1 },  "Bowshots Hold", false));
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowKey, 1 },    "Bowshots Key", bowKeys, 0));
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowScale, 1 },  "Bowshots Scale", bowScales, 0));
-    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowSwing, 1 },  "Bowshots Swing", -1, 100, -1,
+    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowRate, 1 },   "Forgeruns Speed", bowRates, 1));
+    addFloat (bowSwell,  "Forgeruns Swell",  Range (0.0f, 1.0f),   0.6f,  percent());
+    addFloat (bowLegato, "Forgeruns Length", Range (0.25f, 1.25f), 0.95f, percent());
+    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowOctave, 1 }, "Forgeruns Octave", -2, 2, 0));
+    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowLatch, 1 },  "Forgeruns Hold", false));
+    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowKey, 1 },    "Forgeruns Key", bowKeys, 0));
+    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowScale, 1 },  "Forgeruns Scale", bowScales, 0));
+    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowSwing, 1 },  "Forgeruns Swing", -1, 100, -1,
                      juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return v < 0 ? juce::String ("As written") : juce::String (v) + " %"; })));
-    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowLoose, 1 },  "Bowshots Loose", false));
-    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowFlair, 1 },  "Bowshots Flair", false));
-    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowSeed, 1 },   "Bowshots Flair Seed", 1, 9999, 1));
+    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowLoose, 1 },  "Forgeruns Loose", false));
+    p.push_back (std::make_unique<juce::AudioParameterBool>   (juce::ParameterID { bowFlair, 1 },  "Forgeruns Flair", false));
+    p.push_back (std::make_unique<juce::AudioParameterInt>    (juce::ParameterID { bowSeed, 1 },   "Forgeruns Flair Seed", 1, 9999, 1));
     {
         const dsp::BowSettings defaults;
         for (int i = 0; i < 4; ++i)
         {
-            const juce::String part = juce::String ("Bowshots ") + dsp::kFlairParts[i];
+            const juce::String part = juce::String ("Forgeruns ") + dsp::kFlairParts[i];
             const auto& d = defaults.part[i];
             p.push_back (std::make_unique<juce::AudioParameterInt> (juce::ParameterID { bowFlairEvery (i), 1 }, part + " Every", 0, 8, (int) d.every,
                              juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return v == 0 ? juce::String ("Never") : v == 1 ? juce::String ("Every bar") : juce::String (v) + " bars"; })));
@@ -408,7 +408,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
 
     // Bowshots Automation: as the phrase was written (most have none), off, or four lanes of the player's own that move something
     // of the sound along with the phrase. A lane that moves nothing leaves no trace.
-    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowAuto, 1 }, "Bowshots Automation", juce::StringArray { "As written", "Off", "Your own" }, 0));
+    p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowAuto, 1 }, "Forgeruns Automation", juce::StringArray { "As written", "Off", "Your own" }, 0));
     {
         juce::StringArray targets, shapes, times;
         for (auto* n : dsp::kBowMoveNames)  targets.add (n);
@@ -416,7 +416,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         for (auto* n : dsp::kBowOverNames)  times.add (n);
         for (int i = 0; i < dsp::kBowLanes; ++i)
         {
-            const juce::String lane = "Bowshots Automation " + juce::String (i + 1);
+            const juce::String lane = "Forgeruns Automation " + juce::String (i + 1);
             p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneTo (i), 1 },    lane, targets, 0));
             p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneShape (i), 1 }, lane + " Shape", shapes, 0));
             p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { bowLaneOver (i), 1 },  lane + " Over", times, 0));
