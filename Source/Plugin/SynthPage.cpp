@@ -16,6 +16,59 @@ namespace
     bool  isOn (const juce::RangedAudioParameter& p)    { return p.getValue() > 0.5f; }
 }
 
+/** The fire in the hearth. It leans to where the sound is and reaches up to it: tall and golden for the players, low and with the green
+    of burning copper for the synth, broad on the side of the ensemble, and in sparks on the side of the grains. */
+static void hearthFire (juce::Graphics& g, juce::Rectangle<float> r, float x, float y, juce::Point<float> now)
+{
+    constexpr int W = 200, H = 186;
+    static juce::Image fire (juce::Image::ARGB, W, H, true, juce::SoftwareImageType());
+    static float lean = 0.5f, tall = 0.5f; lean += (x - lean) * 0.12f; tall += (y - tall) * 0.12f;
+    const auto t = (float) std::fmod (juce::Time::getMillisecondCounterHiRes() * 0.001, 1000.0);
+    const auto cell = [] (int i, int j) { auto h = (juce::uint32) i * 374761393u + (juce::uint32) j * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; return (float) ((h ^ (h >> 16)) & 0xffff) / 65535.0f; };
+    const auto noise = [&] (float a, float b)
+    {
+        const float fa = std::floor (a), fb = std::floor (b); float u = a - fa, v = b - fb; const int i = (int) fa, j = (int) fb; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+        return (cell (i, j) * (1 - u) + cell (i + 1, j) * u) * (1 - v) + (cell (i, j + 1) * (1 - u) + cell (i + 1, j + 1) * u) * v;
+    };
+    const float high = 0.36f + 0.52f * tall, wide = 0.36f - 0.12f * lean, green = juce::jlimit (0.0f, 1.0f, 1.0f - tall * 2.2f);
+    {
+        juce::Image::BitmapData data (fire, juce::Image::BitmapData::writeOnly);
+        for (int j = 0; j < H; ++j)
+        {
+            const float v = 1.0f - (float) j / H, up = juce::jmax (0.0f, v - 0.05f) / high;
+            const float middle = 0.5f + (lean - 0.5f) * (0.25f + 0.55f * juce::jmin (1.0f, up)), half = wide * (1.05f - 0.72f * juce::jmin (1.0f, up));
+            for (int i = 0; i < W; ++i)
+            {
+                const float u = (float) i / W, sway = (noise (u * 3.0f + 7.0f, v * 3.0f - t * 1.1f) - 0.5f) * 0.16f * up;
+                const float a = std::abs (u + sway - middle) / half;
+                float heat = 0.0f;
+                if (a < 1.6f && up < 1.5f)
+                {
+                    const float n = 0.55f * noise (u * 11.0f + sway * 24.0f, v * 4.2f - t * 1.9f) + 0.30f * noise (u * 24.0f + sway * 30.0f, v * 8.0f - t * 3.1f) + 0.15f * noise (u * 48.0f, v * 17.0f - t * 4.6f);
+                    heat = juce::jlimit (0.0f, 1.0f, (1.0f - a * a * 0.8f - up * 0.85f + (n - 0.5f) * (0.7f + 1.9f * juce::jmin (1.0f, up))) * 1.25f);
+                    heat *= juce::jlimit (0.0f, 1.0f, v * 9.0f);
+                }
+                const float alpha = juce::jlimit (0.0f, 1.0f, heat * 3.0f) * 0.92f, edge = green * juce::jlimit (0.0f, 1.0f, 1.25f - heat * 1.7f);
+                const float red = 0.80f + 0.2f * juce::jmin (1.0f, heat * 3.0f), yellow = 0.12f + 0.76f * heat * std::sqrt (heat), blue = 0.01f + 0.42f * std::pow (heat, 4.0f);
+                data.setPixelColour (i, j, juce::Colour::fromFloatRGBA (red + (0.02f - red) * edge, yellow + (0.78f - yellow) * edge, blue + (0.50f - blue) * edge, alpha));
+            }
+        }
+    }
+    const juce::Graphics::ScopedSaveState state (g);
+    g.reduceClipRegion (r.toNearestInt());
+    const auto foot = juce::Point<float> (r.getX() + (0.5f + (lean - 0.5f) * 0.4f) * r.getWidth(), r.getBottom() - r.getHeight() * 0.22f);
+    juce::ColourGradient light (juce::Colour (0xffff8a2a).withAlpha (0.16f + 0.16f * tall), foot, juce::Colour (0x00ff5a10), foot.translated (r.getWidth() * (0.45f + 0.3f * tall), 0.0f), true);
+    g.setGradientFill (light); g.fillRect (r);
+    g.setOpacity (1.0f); g.setImageResamplingQuality (juce::Graphics::highResamplingQuality); g.drawImage (fire, r);
+    for (int k = 0; k < 46; ++k)                                        // sparks: a few always, a swarm for the grains
+    {
+        const float own = cell (k, 3), life = std::fmod (t * (0.35f + 0.4f * cell (k, 5)) + own * 7.0f, 1.0f); if ((float) k > 5.0f + 41.0f * juce::jmax (0.0f, lean * 1.6f - 0.6f)) continue;
+        const float sx = foot.x + ((cell (k, 7) - 0.5f) * 0.55f + (lean - 0.5f) * 0.5f * life + 0.03f * std::sin (life * 9.0f + own * 20.0f)) * r.getWidth(), sy = r.getBottom() - (0.14f + life * (0.45f + 0.5f * cell (k, 9))) * r.getHeight(), q = (1.5f + 2.0f * cell (k, 11)) * (1.0f - 0.5f * life);
+        g.setColour (juce::Colour (0xffffc860).interpolatedWith (juce::Colour (0xffe04a10), life).withAlpha (std::sin (life * juce::MathConstants<float>::pi) * 0.95f)); g.fillEllipse (sx - q, sy - q, 2.0f * q, 2.0f * q);
+    }
+    juce::ignoreUnused (now);
+}
+
 //==============================================================================
 XYPad::XYPad (APVTS& s)
     : px (*s.getParameter (ParamIDs::xyX)), py (*s.getParameter (ParamIDs::xyY)), windOn (*s.getParameter (ParamIDs::windOn))
@@ -27,7 +80,7 @@ XYPad::XYPad (APVTS& s)
 void XYPad::tick (float addedX, float addedY)
 {
     const float sum = px.getValue() + py.getValue() * 3.0f + windOn.getValue() * 5.0f + addedX * 13.0f + addedY * 17.0f;
-    if (std::abs (sum - lastSum) < 1.0e-4f) return;
+    if (art().isEmpty() && std::abs (sum - lastSum) < 1.0e-4f) return;
     lastSum = sum;
     addX = addedX;
     addY = addedY;
@@ -45,6 +98,7 @@ void XYPad::paint (juce::Graphics& g)
     hearth.addColour (0.35, Colours::ember.withAlpha (0.40f));
     g.setGradientFill (hearth);
     if (art().isEmpty()) g.fillRect (r);
+    else hearthFire (g, r, juce::jlimit (0.0f, 1.0f, px.getValue() + addX), juce::jlimit (0.0f, 1.0f, py.getValue() + addY), now);
     g.setColour (isMouseOver() ? Colours::soft : Colours::line.withAlpha (art().isEmpty() ? 1.0f : 0.45f));
     g.fillRect (r.getCentreX() - 0.6f, r.getY(), 1.2f, r.getHeight());
     g.fillRect (r.getX(), r.getCentreY() - 0.6f, r.getWidth(), 1.2f);

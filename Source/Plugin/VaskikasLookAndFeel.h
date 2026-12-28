@@ -349,6 +349,16 @@ inline void drawSign (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour 
 /** The name, 182 units wide and 39 high at scale 1, standing on its baseline. */
 inline void drawName (juce::Graphics& g, juce::Point<float> baselineLeft, float scale)
 {
+    if (art().isNotEmpty())
+    {
+        static const auto face = [] { juce::MemoryBlock b; juce::File (art()).getChildFile ("name.ttf").loadFileAsData (b); return juce::Typeface::createSystemTypefaceFor (b.getData(), b.getSize()); }();
+        juce::GlyphArrangement line; line.addLineOfText (juce::Font (juce::FontOptions (face).withPointHeight (40.0f)), "Vaskikas", 0.0f, 0.0f);
+        juce::Path p; line.createPath (p);
+        p.applyTransform (juce::AffineTransform::scale (scale * std::min (184.0f / p.getBounds().getWidth(), 38.0f / p.getBounds().getHeight())).translated (baselineLeft));
+        g.setColour (juce::Colours::black.withAlpha (0.55f)); g.fillPath (p, juce::AffineTransform::translation (0.0f, 1.6f));
+        g.setGradientFill ({ juce::Colour (0xffffe0a0), baselineLeft.translated (0.0f, -30.0f * scale), juce::Colour (0xffd99a3c), baselineLeft, false }); g.fillPath (p);
+        return;
+    }
     static const juce::Path name = []
     {
         juce::Path p;
