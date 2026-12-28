@@ -37,16 +37,15 @@ void XYPad::tick (float addedX, float addedY)
 void XYPad::paint (juce::Graphics& g)
 {
     const auto r = field();
-    sunk (g, r);
-    drawSign (g, juce::Rectangle<float> (240.0f, 240.0f).withCentre (r.getCentre()), Colours::panel);
+    if (art().isEmpty()) { sunk (g, r); drawSign (g, juce::Rectangle<float> (240.0f, 240.0f).withCentre (r.getCentre()), Colours::panel); }
     const auto at = [&] (float x, float y) { return juce::Point<float> (r.getX() + juce::jlimit (0.0f, 1.0f, x) * r.getWidth(), r.getBottom() - juce::jlimit (0.0f, 1.0f, y) * r.getHeight()); };
     const auto inside = [&] (juce::Point<float> p) { return r.reduced (11.0f).getConstrainedPoint (p); };
     const auto set = inside (at (px.getValue(), py.getValue())), now = inside (at (px.getValue() + addX, py.getValue() + addY));
     juce::ColourGradient hearth (Colours::glow.withAlpha (0.62f), now, Colours::ember.withAlpha (0.0f), now.translated (210.0f, 0.0f), true);     // the fire is where the sound is
     hearth.addColour (0.35, Colours::ember.withAlpha (0.40f));
     g.setGradientFill (hearth);
-    g.fillRect (r);
-    g.setColour (isMouseOver() ? Colours::soft : Colours::line);
+    if (art().isEmpty()) g.fillRect (r);
+    g.setColour (isMouseOver() ? Colours::soft : Colours::line.withAlpha (art().isEmpty() ? 1.0f : 0.45f));
     g.fillRect (r.getCentreX() - 0.6f, r.getY(), 1.2f, r.getHeight());
     g.fillRect (r.getX(), r.getCentreY() - 0.6f, r.getWidth(), 1.2f);
 

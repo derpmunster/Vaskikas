@@ -42,13 +42,16 @@
 namespace vaskikas
 {
 
+/** Trial of the brassworks: a folder with sheet.png and title.ttf. */
+inline const juce::String& art() { static const juce::String a = juce::SystemStats::getEnvironmentVariable ("VASKIKAS_ART", {}); return a; }
+
 namespace Colours
 {
     // The sheet
     inline const juce::Colour panel   { 0xff2d1f18 };   // the front panel, where it is flat
     inline const juce::Colour well    { 0xff150e0b };   // under graphs, lists and choices
     inline const juce::Colour stripe  { 0xff241812 };   // every other row of a table
-    inline const juce::Colour raised  { 0xff245a50 };   // what is shown or picked, and what the mouse points at
+    inline const juce::Colour raised  { 0xff7a4a1a };   // what is shown or picked, and what the mouse points at
     inline const juce::Colour disc    { 0xff1d130e };   // the black keys
     // The print
     inline const juce::Colour print   { 0xfff8ecdb };   // names, curves
@@ -114,7 +117,15 @@ public:
         return face;
     }
 
-    Metal() : sheet (juce::Image::RGB, width, height, false) { hammer(); }
+    Metal() : sheet (juce::Image::RGB, width, height, false)
+    {
+        hammer();
+        if (art().isEmpty()) return;
+        const auto painted = juce::ImageFileFormat::loadFrom (juce::File (art()).getChildFile ("sheet.png"));
+        juce::Graphics (sheet).drawImage (painted, juce::Rectangle<float> (1840.0f, 880.0f));
+        fine = painted;
+    }
+    juce::Image fine;
 
 private:
     static float noise (int x, int y, juce::uint32 seed = 0) noexcept                   // 0 to 1, the same every time
@@ -199,7 +210,7 @@ private:
 /** A place sunk into the sheet: soot, with its upper edge in the shade and its lower edge in the light. */
 inline void sunk (juce::Graphics& g, juce::Rectangle<float> r, juce::Colour colour = Colours::well)
 {
-    g.setColour (colour);
+    g.setColour (colour.withMultipliedAlpha (art().isEmpty() ? 1.0f : 0.72f));
     g.fillRect (r);
     g.setColour (juce::Colours::black.withAlpha (0.55f));
     g.fillRect (r.withHeight (2.0f));
@@ -238,8 +249,11 @@ struct Typefaces
 
     Typefaces()
     {
+        juce::MemoryBlock t;
+        const bool own = art().isNotEmpty() && juce::File (art()).getChildFile ("title.ttf").loadFileAsData (t);
         for (const float em : { 15.0f, 17.0f, 22.0f, 40.0f })
-            for (auto& face : faces)
+            for (auto& f : faces)
+              if (const auto face = own && em > 20.0f ? juce::Typeface::createSystemTypefaceFor (t.getData(), t.getSize()) : f)
                 fonts.emplace_back (juce::FontOptions (face).withPointHeight (em).withFeatureEnabled (juce::FontFeatureTag ("tnum")));   // (figures of equal width)
     }
 };

@@ -397,8 +397,11 @@ void Knob::paint (juce::Graphics& g)
         g.strokePath (arc, juce::PathStrokeType (s.ringWidth));
     }
     const auto& face = metal->faceFor (s.disc, active);
+    if (art().isEmpty())
+    {
     g.setColour (ink (juce::Colours::black));                                                               // (a picture takes its opacity from the ink)
     g.drawImage (face, juce::Rectangle<float> (s.disc * 2.0f + 6.0f, s.disc * 2.0f + 6.0f).withCentre (middle));
+    }
     g.setColour (ink (Colours::groove));
     g.drawLine ({ middle.getPointOnCircumference (s.pointerIn, angleOf (place())), middle.getPointOnCircumference (s.pointerOut, angleOf (place())) }, s.pointerWidth);
 
@@ -786,7 +789,7 @@ void Page::paint (juce::Graphics& g)
     for (auto& s : sections)
     {
         if (! g.clipRegionIntersects ({ s.x, s.y - 2, s.width, 36 })) continue;
-        hairline (g, (float) s.x, (float) (s.x + s.width), (float) s.y, Colours::brass);
+        if (art().isEmpty()) hairline (g, (float) s.x, (float) (s.x + s.width), (float) s.y, Colours::brass);
         print (g, s.name, (float) s.x, (float) s.y + 25.0f, letters (Size::title, Weight::semibold), Colours::print, Align::left, (float) s.width);
     }
     for (auto& w : words)

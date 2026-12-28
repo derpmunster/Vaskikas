@@ -266,6 +266,7 @@ private:
 void VaskikasEditor::Canvas::paint (juce::Graphics& g)
 {
     const float scale = g.getInternalContext().getPhysicalPixelScaleFactor();
+    if (art().isNotEmpty()) { g.setImageResamplingQuality (juce::Graphics::highResamplingQuality); g.drawImage (metal->fine, juce::Rectangle<float> (1840.0f, 880.0f)); return; }
     const auto& sheet = metal->sheetFor (scale);
     g.setOpacity (1.0f);
     g.drawImageTransformed (sheet, juce::AffineTransform::scale (1.0f / scale));
