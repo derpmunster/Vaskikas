@@ -87,6 +87,13 @@ inline const float* windMuteCurve (int mute, int family) noexcept
     return family == (int) WindFamily::brass && mute > 0 && mute < (int) WindMute::count ? curves[mute] : nullptr;
 }
 
+/** A mute takes a good deal of the loudness; most of it is given back, so that a muted preset is not a whisper. dB; and how much brighter the tenth overtone gets when the hand stops the horn. */
+inline float windMuteGives (int mute, int family) noexcept
+{
+    static constexpr float gives[(int) WindMute::count] { 0.0f, 6.0f, 7.0f, 13.0f, 3.0f, 2.0f, 5.0f };
+    return family == (int) WindFamily::brass && mute > 0 && mute < (int) WindMute::count ? gives[mute] : 0.0f;
+}
+
 /** One player with an instrument. */
 class WindPart
 {

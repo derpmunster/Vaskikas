@@ -231,7 +231,7 @@ private:
         float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
-    struct Color { double last = -10.0; bool any = false; int syllable = 0; };
+    struct Color { double last = -10.0; bool any = false; int syllable = 0, row = -1; };
 
     static int clampi (int v, int lo, int hi) noexcept { return v < lo ? lo : v > hi ? hi : v; }
     bool sameChoice (const Line& l) const noexcept { return l.choice == want.choice; }
@@ -278,9 +278,10 @@ private:
                     float far = std::abs ((float) note - 0.5f * (float) (std::max (g.row[r].low, windInstruments()[g.row[r].instrument].low) + std::min (g.row[r].high, windInstruments()[g.row[r].instrument].high)));
                     if (note < g.row[r].low || note > g.row[r].high) far += 60.0f;
                     for (const auto& o : *lines) if (&o != &l && o.active && o.held && o.choice == want.choice && o.row == r) far += 24.0f;
+                    if (colors[(size_t) l.color].row == r) far -= 9.0f;                      // (whoever had this voice goes on with it)
                     if (far < least) { least = far; best = r; }
                 }
-                l.row = best; add (g.row[best].instrument, 1, g.row[best].db, g.row[best].x);
+                l.row = colors[(size_t) l.color].row = best; add (g.row[best].instrument, 1, g.row[best].db, g.row[best].x);
             }
             else
                 for (int r = 0; r < g.rows; ++r) if (note >= g.row[r].low && note <= g.row[r].high) add (g.row[r].instrument, count (g.row[r].players), g.row[r].db, g.row[r].x);
@@ -357,7 +358,7 @@ private:
                 case (int) WindFrill::shake:   s.shake = brass ? (note >= 72 ? 2.0f : 3.0f) : 2.0f; s.shakeRate = 5.6f + 0.6f * much; break;
                 case (int) WindFrill::trill:   s.trill = seen[(size_t) ((note + 2) % 12)] >= seen[(size_t) ((note + 1) % 12)] ? 2.0f : 1.0f; s.trillRate = 7.0f + 1.5f * want.frills; break;
                 case (int) WindFrill::flutter: s.flutter = std::min (1.0f, much); break;
-                case (int) WindFrill::growl:   s.growl = std::min (1.2f, much); break;
+                case (int) WindFrill::growl:   s.growl = std::min (1.0f, 0.7f * much); break;
                 default: break;
             }
         };
@@ -436,9 +437,10 @@ private:
                 const float sing = 2.0f * want.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
-                WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted;
+                WindColor color = open; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
-                const float gain = kGain * dbToGain (d.db);
+                const float gain = kGain * dbToGain (d.db + gives);
+                if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
                 d.part.render (mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());
                 if (d.part.isSilent() && d.out <= 0.0f && d.wait < 0.0f) d.live = false; else alive = true;

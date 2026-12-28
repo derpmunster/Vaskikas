@@ -129,6 +129,7 @@ public:
             float base = ((1.0f - f) * (float) b0[kOver + j] + f * (float) b0[kOver + j + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[kOver + j] + f * (float) s0[kOver + j + kRow]) * 0.25f;
             mixed (base, slope, kOver + j);
             if (color.mute != nullptr) base += color.muted * WindColor::along (color.mute, kCentre[j]);
+            if (kCentre[j] < hz) base -= std::min (36.0f, 18.0f * std::log2 (hz / kCentre[j]));      // (what was recorded down there was the room)
             ng[j] = whole * std::exp (0.115129f * (base + slope * x + more * (life.noiseStart + (life.noiseTop - life.noiseStart) * (float) j * (1.0f / 7.0f)) + life.noise[j] + bite)) * even[j];
         }
         const Four A0 = Four::from (fa), G0 = Four::from (fg), A1 = Four::from (fa + 4), G1 = Four::from (fg + 4), K (fk[0]);
