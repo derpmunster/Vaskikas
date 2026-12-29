@@ -5,6 +5,8 @@ hybrids and pads. No samples, no DRM, no activation, no telemetry. It works offl
 
 > *Vaski* is an old Finnish word for copper and brass.
 
+Home: **[eetusalin.fi](https://eetusalin.fi)**
+
 Status: **version 0.1.0**, the first public one. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
 
 - **Nineteen instruments**, piccolo to tuba, and eleven sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;

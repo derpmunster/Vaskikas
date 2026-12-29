@@ -1,6 +1,6 @@
 Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone. Everything is synthesis, there are no samples. No activation, no account, and it never goes online.
 
-This is the first public version.
+This is the first public version. The home of Vaskikas is [eetusalin.fi](https://eetusalin.fi).
 
 ## Download and install
 
