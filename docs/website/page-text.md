@@ -33,6 +33,8 @@ From the release [v0.1.0](https://github.com/derpmunster/Vaskikas/releases/tag/v
 | `Vaskikas-0.1.0-Mac-Installer.pkg` | 41,525,353 |
 | `Vaskikas-0.1.0-Mac.zip` | 41,518,889 |
 
+A download that is linked to GitHub is linked to the file itself, so that one click starts it, never to the release page.
+
 The installers are the main downloads, the zips are for installing by hand. The steps for both, with the warnings Windows and macOS show the first time, are in [the release notes](../RELEASE_NOTES.md), `docs/INSTALL.txt` and `docs/INSTALL-MAC.txt`. The user's guide is `docs/Vaskikas Users Guide.pdf`, the same file that is in the zips.
 
 ## Pictures
@@ -51,7 +53,7 @@ The icon is `Resources/Brand/icon.png`.
 Dark wood `#150e0b` and `#2d1f18`, copper `#713b23` and `#d79a5a`, brass `#d99a3c`, the light of the fire `#ffbc42` and `#ff7d1f`, letters `#f8ecdb`.
 
 ## The reel
-`Vaskikas-demo-reel.mp3` and `Vaskikas-demo-reel-timings.txt` on the release. Every sound in it is Vaskikas.
+`Vaskikas-demo-reel.mp3` and `Vaskikas-demo-reel-timings.txt` on the release. Every sound in it is Vaskikas. It plays on the page itself, and any link in or beside it goes to eetusalin.fi, never to GitHub. (The video of it ends on that address too.)
 
 ## How it is built, facts only
 - C++20, JUCE 8, CMake and the FL Studio SDK. Freeware, also for commercial music.
