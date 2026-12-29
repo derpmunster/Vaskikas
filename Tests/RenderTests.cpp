@@ -2076,12 +2076,26 @@ int main (int argc, char** argv)
             }
             check (heard, "Orchestra: every desk is heard, and none covers the brass");
 
-            auto wide = dry; wide["windHuman"] = 0.0f;
+            auto wide = dry; wide["windHuman"] = 0.0f; wide["orcTop"] = 0.0f; wide["ampDecay"] = 0.26f;      // (what plays high up keeps its treble longer: Cutoff follows the key)
             const auto played = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5); wide["cutoffHome"] = 3500.0f; wide["cutoff"] = 200.0f;
             const auto closed = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5);
             const auto highs = [&] (const Struck& t) { Struck h = t; for (auto* c : { &h.l, &h.r }) for (int turn = 0; turn < 4; ++turn) { float low = 0.0f; for (auto& x : *c) { low += 0.33f * (x - low); x -= low; } } return db (h, 0.0, 0.3); };      // (over 3 kHz)
             std::printf ("  the highs with Cutoff closed: %.1f dB, from %.1f\n", highs (closed), highs (played));
             check (highs (closed) < highs (played) - 15.0, "Orchestra: Cutoff closes over all of it");
+
+            // Weight, Top and Strings left
+            {
+                const auto low = [&] (const Struck& t) { Struck h = t; for (auto* c : { &h.l, &h.r }) { float a = 0.0f, b = 0.0f; for (auto& x : *c) { a += 0.013f * (x - a); b += 0.013f * (a - b); x = b; } } return db (h, 0.0, 0.4) - db (t, 0.0, 0.4); };      // (the share under 100 Hz)
+                auto sets = dry; sets["windHuman"] = 0.0f; sets["orcWeight"] = sets["orcTop"] = sets["orcLeft"] = 0.0f; sets["orcDrum"] = sets["orcTimpani"] = 0.0f;
+                const auto plain = strike ("Full Orchestra in Minor", sets, struckOnce, 1.5);
+                sets["orcWeight"] = 1.0f; const auto heavy = strike ("Full Orchestra in Minor", sets, struckOnce, 1.5); sets["orcWeight"] = 0.0f;
+                auto bows = sets; bows["orcCymbals"] = bows["orcWoods"] = 0.0f; bows["xyY"] = 1.0f;
+                const auto seated = strike ("Full Orchestra in Minor", bows, struckOnce, 1.5); bows["orcTop"] = 1.0f; const auto high = strike ("Full Orchestra in Minor", bows, struckOnce, 1.5);
+                bows["orcTop"] = 0.0f; bows["orcLeft"] = 1.0f; const auto left = strike ("Full Orchestra in Minor", bows, struckOnce, 1.5);
+                const auto lean = [] (const Struck& t) { double l = 0.0, r = 0.0; for (size_t i = 0; i < t.l.size(); ++i) { l += (double) t.l[i] * t.l[i]; r += (double) t.r[i] * t.r[i]; } return 10.0 * std::log10 (l / (r + 1e-18)); };
+                std::printf ("  Weight: the share under 100 Hz %.1f dB, from %.1f. Top: over 3 kHz %.1f dB, from %.1f. Strings left: left against right %.1f dB, from %.1f\n", low (heavy), low (plain), highs (high), highs (seated), lean (left), lean (seated));
+                check (low (heavy) > low (plain) + 1.5 && highs (high) > highs (seated) + 1.5 && lean (left) > lean (seated) + 0.8 && whole (heavy) && whole (high) && whole (left), "Orchestra: Weight fills the lows, Top the highs, and the strings move to the left");
+            }
 
             auto kettle = alone; kettle["orcTimpani"] = 1.0f; kettle["orcStrings"] = 0.0f; kettle["xyY"] = 1.0f; kettle["windChamber"] = 0.0f;
             const double low = 440.0 * std::exp2 ((38 - 69) / 12.0), up = low * std::exp2 (3.0 / 12.0);

@@ -436,9 +436,12 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         { ParamIDs::orcDrum,    "Bass drum", "The large concert drum. It has no pitch" },
         { ParamIDs::orcCymbals, "Cymbals",   "A pair struck together, and one that rings on behind it" },
         { ParamIDs::orcLength,  "Length",    "How long strings, drums and cymbals ring" },
-        { ParamIDs::orcLead,    "Lead",      "Cymbals and timpani roll for so long, and then everybody strikes. Press the key that much earlier" } };
-    for (int i = 0; i < 7; ++i)
-        orchestra->fine (state, { 1280 + 280 * (i / 4), 320 + 36 * (i % 4), 240, FineSetting::rowHeight }, std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
+        { ParamIDs::orcLead,    "Lead",      "Cymbals and timpani roll for so long, and then everybody strikes. Press the key that much earlier" },
+        { ParamIDs::orcWeight,  "Weight",    "Basses an octave under the chord, deeper drums, and rounder low brass" },
+        { ParamIDs::orcTop,     "Top",       "Violins one and two octaves over the chord, and the woodwinds up there with them" },
+        { ParamIDs::orcLeft,    "Strings left", "At nothing the strings sit as in the hall, low ones to the right. Turned up, all of them move to the left" } };
+    for (int i = 0; i < 10; ++i)
+        orchestra->fine (state, { 1280 + 280 * (i / 5), 318 + 30 * (i % 5), 240, FineSetting::rowHeight }, std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
 
     tabs[volume]->setToggleState (true, juce::dontSendNotification);
     showTab (volume);

@@ -12418,7 +12418,7 @@
     <Param id="outputGain" value="-9.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horn Rip" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
-                   description="The horns tear up into the note and hold it.">
+                   description="The horns lean into the note from just below, and hold it.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
     <Param id="filterEnvAmt" value="0"/>
@@ -12440,8 +12440,8 @@
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="2"/>
-    <Param id="windFrills" value="1"/>
-    <Param id="outputGain" value="-10.98"/>
+    <Param id="windFrills" value="0.02"/>
+    <Param id="outputGain" value="-11.04"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombones Slide Away" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="A low cluster that sinks into the floor when you let go.">
@@ -12511,7 +12511,7 @@
     <Param id="outputGain" value="-3.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Shriek" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
-                   description="High winds in a cluster, fluttering. Play it high.">
+                   description="High winds in a cluster, all of them at the top of their lungs. Play it high.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
     <Param id="filterEnvAmt" value="0"/>
@@ -12522,20 +12522,36 @@
     <Param id="ampRelease" value="0.3"/>
     <Param id="windWho" value="48"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.85"/>
-    <Param id="windPlayers" value="0.75"/>
+    <Param id="windBright" value="0.6"/>
+    <Param id="windPlayers" value="1"/>
     <Param id="windStage" value="0.45"/>
-    <Param id="windHuman" value="0.45"/>
+    <Param id="windHuman" value="0.8"/>
     <Param id="windEnds" value="0.1"/>
     <Param id="windOverlap" value="0"/>
+    <Param id="windLane1" value="4"/>
+    <Param id="windLane2" value="4"/>
+    <Param id="windLane3" value="4"/>
+    <Param id="windLane4" value="4"/>
+    <Param id="windLane5" value="4"/>
+    <Param id="windLane6" value="4"/>
+    <Param id="windLane7" value="4"/>
+    <Param id="windLane8" value="4"/>
+    <Param id="windLane9" value="4"/>
+    <Param id="windLane10" value="4"/>
+    <Param id="windLane11" value="4"/>
+    <Param id="windLane12" value="4"/>
+    <Param id="windLane13" value="4"/>
+    <Param id="windLane14" value="4"/>
+    <Param id="windLane15" value="4"/>
+    <Param id="windLane16" value="4"/>
     <Param id="hitChord" value="5"/>
     <Param id="hitTail" value="0.5"/>
     <Param id="hitOneShot" value="1"/>
-    <Param id="ampDecay" value="0.35"/>
+    <Param id="ampDecay" value="0.4"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="windFrill" value="7"/>
-    <Param id="windFrills" value="0.8"/>
-    <Param id="outputGain" value="-4.98"/>
+    <Param id="windVibrato" value="0.75"/>
+    <Param id="windVibDelay" value="0.05"/>
+    <Param id="outputGain" value="-8.02"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Trill Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Struck and trilled for as long as the key is down.">
@@ -12831,10 +12847,10 @@
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
     <Param id="ampAttack" value="0.01"/>
-    <Param id="ampRelease" value="0.3"/>
+    <Param id="ampRelease" value="0.45"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.68"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -12857,18 +12873,21 @@
     <Param id="windLane15" value="4"/>
     <Param id="windLane16" value="4"/>
     <Param id="hitChord" value="3"/>
-    <Param id="hitTail" value="0.5"/>
+    <Param id="hitTail" value="0.6"/>
     <Param id="hitOneShot" value="1"/>
-    <Param id="ampDecay" value="0.26"/>
+    <Param id="ampDecay" value="0.5"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.6"/>
-    <Param id="orcStrings" value="0.7"/>
-    <Param id="orcTimpani" value="0.7"/>
-    <Param id="orcDrum" value="0.65"/>
+    <Param id="orcWoods" value="0.66"/>
+    <Param id="orcStrings" value="0.8"/>
+    <Param id="orcTimpani" value="0.76"/>
+    <Param id="orcDrum" value="0.78"/>
     <Param id="orcCymbals" value="0.62"/>
-    <Param id="orcLength" value="0.35"/>
+    <Param id="orcLength" value="0.52"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.2"/>
+    <Param id="orcWeight" value="0.9"/>
+    <Param id="orcTop" value="0.85"/>
+    <Param id="orcLeft" value="0.6"/>
+    <Param id="outputGain" value="-14.12"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Orchestra in Major" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="The same hall on its best day.">
@@ -12879,10 +12898,10 @@
     <Param id="ensMix" value="0"/>
     <Param id="saturation" value="0"/>
     <Param id="ampAttack" value="0.01"/>
-    <Param id="ampRelease" value="0.3"/>
+    <Param id="ampRelease" value="0.45"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.7"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -12905,18 +12924,21 @@
     <Param id="windLane15" value="4"/>
     <Param id="windLane16" value="4"/>
     <Param id="hitChord" value="4"/>
-    <Param id="hitTail" value="0.48"/>
+    <Param id="hitTail" value="0.58"/>
     <Param id="hitOneShot" value="1"/>
-    <Param id="ampDecay" value="0.26"/>
+    <Param id="ampDecay" value="0.5"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.65"/>
-    <Param id="orcStrings" value="0.7"/>
-    <Param id="orcTimpani" value="0.7"/>
-    <Param id="orcDrum" value="0.65"/>
+    <Param id="orcWoods" value="0.7"/>
+    <Param id="orcStrings" value="0.8"/>
+    <Param id="orcTimpani" value="0.76"/>
+    <Param id="orcDrum" value="0.78"/>
     <Param id="orcCymbals" value="0.68"/>
-    <Param id="orcLength" value="0.35"/>
+    <Param id="orcLength" value="0.52"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.38"/>
+    <Param id="orcWeight" value="0.9"/>
+    <Param id="orcTop" value="0.85"/>
+    <Param id="orcLeft" value="0.6"/>
+    <Param id="outputGain" value="-14.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Orchestra in Octaves" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="One note from the basses to the piccolo. Fits any chord under it.">
@@ -12930,7 +12952,7 @@
     <Param id="ampRelease" value="0.3"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.62"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -12953,18 +12975,21 @@
     <Param id="windLane15" value="4"/>
     <Param id="windLane16" value="4"/>
     <Param id="hitChord" value="1"/>
-    <Param id="hitTail" value="0.5"/>
+    <Param id="hitTail" value="0.52"/>
     <Param id="hitOneShot" value="1"/>
-    <Param id="ampDecay" value="0.3"/>
+    <Param id="ampDecay" value="0.36"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.6"/>
-    <Param id="orcStrings" value="0.75"/>
+    <Param id="orcWoods" value="0.72"/>
+    <Param id="orcStrings" value="0.86"/>
     <Param id="orcTimpani" value="0.7"/>
-    <Param id="orcDrum" value="0.65"/>
+    <Param id="orcDrum" value="0.7"/>
     <Param id="orcCymbals" value="0.62"/>
-    <Param id="orcLength" value="0.35"/>
+    <Param id="orcLength" value="0.42"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.91"/>
+    <Param id="orcWeight" value="0.9"/>
+    <Param id="orcTop" value="1"/>
+    <Param id="orcLeft" value="0.65"/>
+    <Param id="outputGain" value="-14.51"/>
   </VaskikasPreset>
   <VaskikasPreset name="Short Tutti" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="Dry and quick, for the steps before the last chord.">
@@ -13026,7 +13051,7 @@
     <Param id="ampRelease" value="0.5"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.62"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -13053,19 +13078,22 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="1.1"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.6"/>
-    <Param id="orcStrings" value="0.72"/>
-    <Param id="orcTimpani" value="0.72"/>
-    <Param id="orcDrum" value="0.6"/>
-    <Param id="orcCymbals" value="0.7"/>
+    <Param id="orcWoods" value="0.72"/>
+    <Param id="orcStrings" value="0.84"/>
+    <Param id="orcTimpani" value="0.75"/>
+    <Param id="orcDrum" value="0.7"/>
+    <Param id="orcCymbals" value="0.68"/>
     <Param id="orcLength" value="0.85"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-13.18"/>
+    <Param id="orcWeight" value="0.85"/>
+    <Param id="orcTop" value="1"/>
+    <Param id="orcLeft" value="0.6"/>
+    <Param id="outputGain" value="-15.4"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trailer Tutti" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="The orchestra with a synth bass under its feet.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.68"/>
+    <Param id="xyY" value="0.7"/>
     <Param id="filterEnvAmt" value="1.6"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.3"/>
@@ -13074,7 +13102,7 @@
     <Param id="ampRelease" value="0.3"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.62"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -13099,24 +13127,27 @@
     <Param id="hitChord" value="1"/>
     <Param id="hitTail" value="0.6"/>
     <Param id="hitOneShot" value="1"/>
-    <Param id="ampDecay" value="0.4"/>
+    <Param id="ampDecay" value="0.42"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.6"/>
-    <Param id="orcStrings" value="0.72"/>
+    <Param id="orcWoods" value="0.74"/>
+    <Param id="orcStrings" value="0.88"/>
     <Param id="orcTimpani" value="0.78"/>
     <Param id="orcDrum" value="0.85"/>
     <Param id="orcCymbals" value="0.65"/>
-    <Param id="orcLength" value="0.5"/>
+    <Param id="orcLength" value="0.52"/>
     <Param id="orcLead" value="0"/>
-    <Param id="sawLevel" value="0.5"/>
-    <Param id="subLevel" value="0.8"/>
+    <Param id="orcWeight" value="0.8"/>
+    <Param id="orcTop" value="1"/>
+    <Param id="orcLeft" value="0.65"/>
+    <Param id="sawLevel" value="0.42"/>
+    <Param id="subLevel" value="0.85"/>
     <Param id="detune" value="9"/>
-    <Param id="cutoff" value="1200"/>
+    <Param id="cutoff" value="900"/>
     <Param id="fAttack" value="0.005"/>
     <Param id="fDecay" value="0.35"/>
     <Param id="fSustain" value="0.25"/>
     <Param id="fRelease" value="0.6"/>
-    <Param id="outputGain" value="-11.3"/>
+    <Param id="outputGain" value="-14.67"/>
   </VaskikasPreset>
   <VaskikasPreset name="Title Card" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="One blow, a black screen, the name of the film. Play it low.">
@@ -13177,7 +13208,7 @@
   <VaskikasPreset name="Steel Orchestra" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="Saws among the violins: a hit with a metal rim.">
     <Param id="windOn" value="1"/>
-    <Param id="xyY" value="0.58"/>
+    <Param id="xyY" value="0.6"/>
     <Param id="filterEnvAmt" value="1.6"/>
     <Param id="granMix" value="0"/>
     <Param id="ensMix" value="0.3"/>
@@ -13186,7 +13217,7 @@
     <Param id="ampRelease" value="0.3"/>
     <Param id="windWho" value="43"/>
     <Param id="windDynamics" value="0.9"/>
-    <Param id="windBright" value="0.74"/>
+    <Param id="windBright" value="0.62"/>
     <Param id="windPlayers" value="0.75"/>
     <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.45"/>
@@ -13213,17 +13244,20 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.32"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.45"/>
-    <Param id="orcStrings" value="0.7"/>
+    <Param id="orcWoods" value="0.7"/>
+    <Param id="orcStrings" value="0.88"/>
     <Param id="orcTimpani" value="0.7"/>
-    <Param id="orcDrum" value="0.78"/>
+    <Param id="orcDrum" value="0.8"/>
     <Param id="orcCymbals" value="0.75"/>
-    <Param id="orcLength" value="0.35"/>
+    <Param id="orcLength" value="0.45"/>
     <Param id="orcLead" value="0"/>
+    <Param id="orcWeight" value="0.8"/>
+    <Param id="orcTop" value="1"/>
+    <Param id="orcLeft" value="0.65"/>
     <Param id="sawLevel" value="0.95"/>
-    <Param id="subLevel" value="0.4"/>
+    <Param id="subLevel" value="0.5"/>
     <Param id="detune" value="9"/>
-    <Param id="cutoff" value="2600"/>
+    <Param id="cutoff" value="2300"/>
     <Param id="fAttack" value="0.005"/>
     <Param id="fDecay" value="0.35"/>
     <Param id="fSustain" value="0.25"/>
@@ -13233,7 +13267,7 @@
     <Param id="fxDistType" value="2"/>
     <Param id="fxDistDrive" value="0.3"/>
     <Param id="fxDistTone" value="0.7"/>
-    <Param id="outputGain" value="-8.3"/>
+    <Param id="outputGain" value="-11.21"/>
   </VaskikasPreset>
   <VaskikasPreset name="Machine War Tutti" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="Short enough to repeat on every beat.">
@@ -13342,7 +13376,10 @@
     <Param id="orcCymbals" value="0.6"/>
     <Param id="orcLength" value="0.5"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-12.63"/>
+    <Param id="orcWeight" value="0.6"/>
+    <Param id="orcTop" value="0"/>
+    <Param id="orcLeft" value="0.85"/>
+    <Param id="outputGain" value="-12.73"/>
   </VaskikasPreset>
   <VaskikasPreset name="Under the Mountain" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="No cymbals, no light. Play it low.">
@@ -13358,7 +13395,7 @@
     <Param id="windDynamics" value="0.9"/>
     <Param id="windBright" value="0.62"/>
     <Param id="windPlayers" value="0.75"/>
-    <Param id="windStage" value="0.45"/>
+    <Param id="windStage" value="0.6"/>
     <Param id="windHuman" value="0.45"/>
     <Param id="windEnds" value="0.1"/>
     <Param id="windOverlap" value="0"/>
@@ -13383,15 +13420,18 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.6"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.45"/>
-    <Param id="orcStrings" value="0.72"/>
+    <Param id="orcWoods" value="0.5"/>
+    <Param id="orcStrings" value="0.88"/>
     <Param id="orcTimpani" value="0.8"/>
     <Param id="orcDrum" value="0.92"/>
     <Param id="orcCymbals" value="0"/>
-    <Param id="orcLength" value="0.7"/>
+    <Param id="orcLength" value="0.72"/>
     <Param id="orcLead" value="0"/>
+    <Param id="orcWeight" value="0.85"/>
+    <Param id="orcTop" value="0.5"/>
+    <Param id="orcLeft" value="0.9"/>
     <Param id="windChamber" value="0.6"/>
-    <Param id="outputGain" value="-12.52"/>
+    <Param id="outputGain" value="-14.57"/>
   </VaskikasPreset>
   <VaskikasPreset name="Orchestra in Fright" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="High and close together. Somebody was standing behind you.">
@@ -13508,7 +13548,7 @@
     <Param id="windDynamics" value="0.9"/>
     <Param id="windBright" value="0.84"/>
     <Param id="windPlayers" value="0.75"/>
-    <Param id="windStage" value="0.6"/>
+    <Param id="windStage" value="0.45"/>
     <Param id="windHuman" value="0.1"/>
     <Param id="windEnds" value="0.1"/>
     <Param id="windOverlap" value="0"/>
@@ -13529,28 +13569,33 @@
     <Param id="windLane15" value="3"/>
     <Param id="windLane16" value="3"/>
     <Param id="hitChord" value="3"/>
-    <Param id="hitTail" value="0.12"/>
+    <Param id="hitTail" value="0"/>
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.22"/>
     <Param id="ampSustain" value="1"/>
     <Param id="orcWoods" value="0.7"/>
     <Param id="orcStrings" value="0.8"/>
-    <Param id="orcTimpani" value="0.65"/>
+    <Param id="orcTimpani" value="0.6"/>
     <Param id="orcDrum" value="0.6"/>
-    <Param id="orcCymbals" value="0.68"/>
-    <Param id="orcLength" value="0.3"/>
+    <Param id="orcCymbals" value="0.55"/>
+    <Param id="orcLength" value="0.18"/>
     <Param id="orcLead" value="0"/>
     <Param id="fxDistOn" value="1"/>
-    <Param id="fxDistMix" value="0.7"/>
+    <Param id="fxDistMix" value="0.62"/>
     <Param id="fxDistType" value="10"/>
-    <Param id="fxDistDrive" value="0.5"/>
+    <Param id="fxDistDrive" value="0.42"/>
     <Param id="fxDistTone" value="0.7"/>
     <Param id="fxDlOn" value="1"/>
-    <Param id="fxDlMix" value="0.16"/>
+    <Param id="fxDlMix" value="0.07"/>
     <Param id="fxDlTime" value="3"/>
-    <Param id="fxDlFeed" value="0.35"/>
-    <Param id="fxDlTone" value="0.5"/>
-    <Param id="outputGain" value="-10.77"/>
+    <Param id="fxDlFeed" value="0.18"/>
+    <Param id="fxDlTone" value="0.3"/>
+    <Param id="fxRvOn" value="1"/>
+    <Param id="fxRvMix" value="0.1"/>
+    <Param id="fxRvSize" value="0.35"/>
+    <Param id="fxRvDecay" value="0.8"/>
+    <Param id="fxRvDamp" value="0.7"/>
+    <Param id="outputGain" value="-9.92"/>
   </VaskikasPreset>
   <VaskikasPreset name="Roll into the Hit" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat.">
@@ -13616,13 +13661,16 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="3.7"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="orcWoods" value="0.6"/>
-    <Param id="orcStrings" value="0.7"/>
+    <Param id="orcWoods" value="0.68"/>
+    <Param id="orcStrings" value="0.9"/>
     <Param id="orcTimpani" value="0.78"/>
     <Param id="orcDrum" value="0.82"/>
-    <Param id="orcCymbals" value="0.8"/>
-    <Param id="orcLength" value="0.6"/>
+    <Param id="orcCymbals" value="0.78"/>
+    <Param id="orcLength" value="0.68"/>
     <Param id="orcLead" value="3.2"/>
+    <Param id="orcWeight" value="0.85"/>
+    <Param id="orcTop" value="1"/>
+    <Param id="orcLeft" value="0.85"/>
     <Param id="modEnvA" value="0.001"/>
     <Param id="modEnvD" value="3.2"/>
     <Param id="modEnvS" value="0"/>
@@ -13632,6 +13680,6 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.72"/>
-    <Param id="outputGain" value="-11.92"/>
+    <Param id="outputGain" value="-15.35"/>
   </VaskikasPreset>
 </VaskikasBank>

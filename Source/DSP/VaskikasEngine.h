@@ -293,9 +293,9 @@ private:
     void strikeKey (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
     {
         const auto& H = targets.hits;
-        if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, expr); behind (key, midiNote, velocity01, expr, true); return; }
+        if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, rounded (expr, midiNote)); behind (key, midiNote, velocity01, expr, true); return; }
         if (auto* s = struckBy (key)) letGo (*s, 0.5f);                                  // (the same key again: its old notes end)
-        if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, expr); behind (key, midiNote, velocity01, expr, true); return; }
+        if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, rounded (expr, midiNote)); behind (key, midiNote, velocity01, expr, true); return; }
         const auto chord = HitVoicing::of (H.chord);
         const auto& a = targets.engineA;
         auto& s = struck[(size_t) struckNext];
@@ -309,11 +309,13 @@ private:
         for (int i = 0; i < chord.many; ++i)
         {
             const NoteKey own = i == 0 ? key : s.first - (i - 1);
-            startVoice (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, ofIt);
+            startVoice (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, rounded (ofIt, midiNote + chord.semis[i]));
             behind (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, ofIt, i == 0);
         }
     }
 
+    /** With Weight the low brass is rounder: its overtones make room for the strings and the drums. */
+    NoteExpression rounded (NoteExpression e, int note) const noexcept { if (targets.orchestra.weight > 0.0f) e.timbre = std::max (0.0f, e.timbre - 0.45f * targets.orchestra.weight * clampf ((58.0f - (float) note) * 0.1f, 0.0f, 1.0f)); return e; }
     /** Who strikes behind the brass (Orchestra.h). first: the key's own note, not one of its chord. */
     void behind (NoteKey key, int note, float velocity01, const NoteExpression& expr, bool first) noexcept
     {
@@ -325,7 +327,7 @@ private:
             if (first) { leadKey = key; leadLeft = O.lead; }
         }
         // (the woodwinds stand an octave over the brass, and leave the basses to them)
-        if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, note < 72 ? note + 12 : note, velocity, expr); }
+        if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, O.top > 0.0f && note >= 60 && note < 72 ? note + 24 : note < 72 ? note + 12 : note, velocity, expr); }     // (Top: the high ones go up where nobody covers them)
     }
     void setWoods (float breath) noexcept
     {
@@ -647,7 +649,7 @@ public:
                 for (auto& v : voices) if (v.isActive() && v.isHeld()) { const auto& m = v.getAddedModulation(); woods.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]); }
                 float bl[kControlBlock] = {}, br[kControlBlock] = {};
                 woods.render (bl, br, n);
-                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods);
+                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods) * dbToGain (4.0f * targets.orchestra.top);
                 for (int i = 0; i < n; ++i) { wl[i] += g * bl[i]; wr[i] += g * br[i]; }
             }
             if (orchestra.isActive())

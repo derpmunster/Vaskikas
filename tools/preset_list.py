@@ -587,7 +587,7 @@ add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
 ("Fluttering Cluster", goes_on("cluster", .5) | dict(windFrill=FRILL["flutter"], windFrills=.9, windBright=.8), "Flutter tongue on neighboring notes, held. Panic."),
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("horns", **LOUD), [
-("Horn Rip", goes_on("octaves", .5) | dict(windFrill=FRILL["scoop"], windFrills=1, windBright=.8), "The horns tear up into the note and hold it."),
+("Horn Rip", goes_on("octaves", .5) | dict(windFrill=FRILL["scoop"], windFrills=.02, windBright=.8), "The horns lean into the note from just below, and hold it."),
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("trombones", **LOUD), [
 ("Trombones Slide Away", goes_on("cluster", .55) | dict(windFrill=FRILL["fall"], windFrills=1, windBright=.8), "A low cluster that sinks into the floor when you let go."),
@@ -595,7 +595,7 @@ add("Cinematic Hits", "Cinematic", "Morphing", group("trombones", **LOUD), [
 
 add("Cinematic Hits", "Cinematic", "Acoustic", group("winds", **LOUD), [
 ("Woodwind Hit", all_play("staccato") | hit("minor", .4, .14), "Flutes to bassoons, short and together."),
-("Woodwind Shriek", hit("cluster", .5, .35) | dict(windFrill=FRILL["flutter"], windFrills=.8, windBright=.85), "High winds in a cluster, fluttering. Play it high."),
+("Woodwind Shriek", all_play("accented") | hit("cluster", .5, .4) | dict(windBright=.6, windHuman=.8, windVibrato=.75, windVibDelay=.05, windPlayers=1), "High winds in a cluster, all of them at the top of their lungs. Play it high."),
 ("Woodwind Trill Hit", goes_on("fifth", .45) | dict(windFrill=FRILL["trill"], windFrills=.8, windBright=.7), "Struck and trilled for as long as the key is down."),
 ("Woodwind Flick", all_play("staccato") | hit("octaves", .3, .08, .1) | dict(windStage=.3), "A light one: a raised eyebrow."),
 ])
@@ -614,33 +614,34 @@ add("Cinematic Hits", "Cinematic", "Acoustic", organ(windStage=.8), [
 ])
 
 # ---- The full orchestra on one key (Orchestra.h): brass in front, and behind it woodwinds, strings, timpani, bass drum and cymbals ----
-def orchestra(woods=.6, strings=.7, timpani=.7, drum=.65, cymbals=.62, length=.35, lead=0): return dict(orcWoods=woods, orcStrings=strings, orcTimpani=timpani, orcDrum=drum, orcCymbals=cymbals, orcLength=length, orcLead=lead)
+def orchestra(woods=.6, strings=.7, timpani=.7, drum=.65, cymbals=.62, length=.35, lead=0, **more): return dict(orcWoods=woods, orcStrings=strings, orcTimpani=timpani, orcDrum=drum, orcCymbals=cymbals, orcLength=length, orcLead=lead) | {"orc" + k.title(): v for k, v in more.items()}
+def wide(weight=.75, top=.85, left=.6): return dict(weight=weight, top=top, left=left)          # (the user's notes of round 3: body in the lows, strings and woodwinds over the brass, the strings to the left)
 def edge(saw=.7, sub=.6, much=.62, cutoff=1500): return dict(xyY=much, sawLevel=saw, subLevel=sub, detune=9, ensMix=.3, cutoff=cutoff, **fenv(1.6, .005, .35, .25))
 def swells_to(lead, last=.35): return grows(lead, -.72) | dict(modCurveD=-.85, orcLead=lead) | env(.01, lead + last, 1, .3)          # the brass climbs while cymbals and timpani roll, and everybody arrives together
 
 add("Cinematic Hits", "Orchestral", "Acoustic", group("brass", **LOUD), [
-("Full Orchestra in Minor", all_play("accented") | hit("minor", .5, .26) | orchestra(), "Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals."),
-("Full Orchestra in Major", all_play("accented") | hit("major", .48, .26) | orchestra(woods=.65, cymbals=.68), "The same hall on its best day."),
-("Orchestra in Octaves", all_play("accented") | hit("octaves", .5, .3) | orchestra(strings=.75), "One note from the basses to the piccolo. Fits any chord under it."),
+("Full Orchestra in Minor", all_play("accented") | hit("minor", .6, .5, .45) | orchestra(woods=.66, strings=.8, timpani=.76, drum=.78, length=.52, **wide(.9)) | dict(windBright=.68), "Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals."),
+("Full Orchestra in Major", all_play("accented") | hit("major", .58, .5, .45) | orchestra(woods=.7, strings=.8, timpani=.76, drum=.78, cymbals=.68, length=.52, **wide(.9)) | dict(windBright=.7), "The same hall on its best day."),
+("Orchestra in Octaves", all_play("accented") | hit("octaves", .52, .36) | orchestra(woods=.72, strings=.86, drum=.7, length=.42, **wide(.9, 1, .65)) | dict(windBright=.62), "One note from the basses to the piccolo. Fits any chord under it."),
 ("Short Tutti", all_play("staccato") | hit("major", .3, .1, .1) | orchestra(woods=.65, timpani=.68, drum=.4, cymbals=0, length=.12) | dict(windStage=.35), "Dry and quick, for the steps before the last chord."),
-("Final Chord", all_play("accented") | hit("major", .7, 1.1, .5) | orchestra(woods=.6, strings=.72, timpani=.72, drum=.6, cymbals=.7, length=.85), "The end of a symphony. Leave room after it."),
+("Final Chord", all_play("accented") | hit("major", .7, 1.1, .5) | orchestra(woods=.72, strings=.84, timpani=.75, drum=.7, cymbals=.68, length=.85, **wide(.85, 1)) | dict(windBright=.62), "The end of a symphony. Leave room after it."),
 ])
 add("Cinematic Hits", "Cinematic", "Unique", group("brass", **LOUD), [
-("Trailer Tutti", all_play("accented") | hit("octaves", .6, .4) | orchestra(strings=.72, timpani=.78, drum=.85, cymbals=.65, length=.5) | edge(.5, .8, .68, 1200), "The orchestra with a synth bass under its feet."),
+("Trailer Tutti", all_play("accented") | hit("octaves", .6, .42) | orchestra(woods=.74, strings=.88, timpani=.78, drum=.85, cymbals=.65, length=.52, **wide(.8, 1, .65)) | edge(.42, .85, .7, 900) | dict(windBright=.62), "The orchestra with a synth bass under its feet."),
 ("Title Card", all_play("accented") | hit("fifth", .7, .6, .5) | orchestra(woods=.5, timpani=.8, drum=.9, cymbals=.72, length=.7) | edge(.8, .8, .62, 1000), "One blow, a black screen, the name of the film. Play it low."),
-("Steel Orchestra", all_play("accented") | hit("minor", .5, .32) | orchestra(woods=.45, drum=.78, cymbals=.75) | edge(.95, .4, .58, 2600) | dirt(.22, 2, .3), "Saws among the violins: a hit with a metal rim."),
+("Steel Orchestra", all_play("accented") | hit("minor", .5, .32) | orchestra(woods=.7, strings=.88, drum=.8, cymbals=.75, length=.45, **wide(.8, 1, .65)) | edge(.95, .5, .6, 2300) | dict(windBright=.62) | dirt(.22, 2, .3), "Saws among the violins: a hit with a metal rim."),
 ("Machine War Tutti", all_play("staccato") | hit("fifth", .35, .16, .12) | orchestra(woods=.4, strings=.8, timpani=.75, drum=.85, cymbals=.45, length=.2) | edge(.8, .7, .6, 1700) | dirt(.25, 0, .5), "Short enough to repeat on every beat."),
 ])
 add("Cinematic Hits", "Cinematic", "Acoustic", group("brass", **LOUD), [
-("Black Orchestra", all_play("accented") | hit("cluster", .65, .45, .4) | orchestra(woods=.65, strings=.78, timpani=.75, drum=.8, cymbals=.6, length=.5) | dict(windBright=.8), "Every neighbor of the note, all at once."),
-("Under the Mountain", all_play("accented") | hit("fifth", .75, .6, .4) | orchestra(woods=.45, strings=.72, timpani=.8, drum=.92, cymbals=0, length=.7) | dict(windChamber=.6, windBright=.62), "No cymbals, no light. Play it low."),
+("Black Orchestra", all_play("accented") | hit("cluster", .65, .45, .4) | orchestra(woods=.65, strings=.78, timpani=.75, drum=.8, cymbals=.6, length=.5, weight=.6, top=0, left=.85) | dict(windBright=.8), "Every neighbor of the note, all at once."),
+("Under the Mountain", all_play("accented") | hit("fifth", .75, .6, .4) | orchestra(woods=.5, strings=.88, timpani=.8, drum=.92, cymbals=0, length=.72, **wide(.85, .5, .9)) | dict(windChamber=.6, windBright=.62, windStage=.6), "No cymbals, no light. Play it low."),
 ("Orchestra in Fright", all_play("staccato") | hit("cluster", .5, .16, .2) | orchestra(woods=.75, strings=.85, timpani=.55, drum=.5, cymbals=.55, length=.2) | dict(windBright=.84), "High and close together. Somebody was standing behind you."),
 ])
 add("Cinematic Hits", "Pop", "Unique", group("brass", **LOUD), [
 ("Sampler Orchestra 1984", all_play("staccato") | hit("minor", .16, .3, .12) | orchestra(woods=.6, strings=.8, timpani=.72, drum=.6, cymbals=.6, length=.4) | dict(windStage=.8, windHuman=.2) | dirt(.85, 11, .42), "The orchestra that fit into one key of a very expensive machine: small, grainy, on every record. Rebuilt, no sample."),
-("Rave Orchestra 1991", all_play("staccato") | hit("minor", .12, .22, .08) | orchestra(woods=.7, strings=.8, timpani=.65, drum=.6, cymbals=.68, length=.3) | dict(windStage=.6, windHuman=.1, windBright=.84) | dirt(.7, 10, .5) | echo(.16, 3), "The same trick ten years on: harder, brighter, over a breakbeat."),
+("Rave Orchestra 1991", all_play("staccato") | hit("minor", 0, .22, .08) | orchestra(woods=.7, strings=.8, timpani=.6, drum=.6, cymbals=.55, length=.18) | dict(windStage=.45, windHuman=.1, windBright=.84) | dirt(.62, 10, .42) | echo(.07, 3, .18) | dict(fxDlTone=.3) | room(.1, .35, .8, .7), "The same trick ten years on: harder, brighter, over a breakbeat."),
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
 ("Roll into the Hit", hit("minor", .55) | orchestra(timpani=.75, drum=.75, cymbals=.75, length=.45) | swells_to(1.6), "Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat."),
-("Long Road to the Hit", hit("fifth", .65) | orchestra(timpani=.78, drum=.82, cymbals=.8, length=.6) | swells_to(3.2, .5), "Rising weather, and the blow 3.2 seconds after the key."),
+("Long Road to the Hit", hit("fifth", .65) | orchestra(woods=.68, strings=.9, timpani=.78, drum=.82, cymbals=.78, length=.68, **wide(.85, 1, .85)) | swells_to(3.2, .5), "Rising weather, and the blow 3.2 seconds after the key."),
 ])

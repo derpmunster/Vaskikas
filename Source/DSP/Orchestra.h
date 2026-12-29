@@ -43,17 +43,20 @@ struct OrchestraParams
     float woods = 0.0f, strings = 0.0f, timpani = 0.0f, bassDrum = 0.0f, cymbals = 0.0f;     // 0 they are not there .. 0.7 as in the hall .. 1
     float length = 0.35f;            // 0 the bows hardly touch .. 1 they stay half a second; the drums are damped sooner or later with them
     float lead = 0.0f;               // seconds from the key to the hit
+    float weight = 0.0f;             // 0 as the chord is written .. 1 basses an octave under it, deeper drums, rounder low brass
+    float top = 0.0f;                // 0 as the chord is written .. 1 violins one and two octaves over it, and the high woodwinds
+    float left = 0.0f;               // 0 the strings sit as in the hall .. 1 all of them to the left
     bool  strikes() const noexcept { return strings + timpani + bassDrum + cymbals > 0.0f; }
     /** What a level knob says: nothing at nothing, 0 dB at 0.7, 6 dB more at 1. */
     static float gain (float knob) noexcept { return knob <= 0.0f ? 0.0f : knob >= 0.7f ? dbToGain (20.0f * (knob - 0.7f)) : dbToGain (40.0f * (knob - 0.7f)) * std::min (1.0f, knob * 10.0f); }
 };
 
 //==============================================================================
-/** Sixteen notes at most, each for five desks. A stroke is over by itself. */
+/** Forty-eight notes at most (four keys with everything on them), each for five desks, or for three where they double another. A stroke is over by itself. */
 class StringDesks
 {
 public:
-    static constexpr int kNotes = 16, kPlayers = 5;
+    static constexpr int kNotes = 48, kPlayers = 5;
 
     void prepare (float sampleRate)
     {
@@ -72,13 +75,13 @@ public:
         bodies.reset(); stage.reset(); quietFor = 1 << 20;
     }
 
-    void strike (NoteKey key, int midi, float velocity, float seconds, float in, float gain, float bend) noexcept
+    void strike (NoteKey key, int midi, float velocity, float seconds, float in, float gain, float bend, float side = 0.0f, int desks = kPlayers) noexcept
     {
         Note* note = nullptr;
         for (auto& x : notes) if (! x.sounds) { note = &x; break; }
         if (note == nullptr) { note = &notes[0]; for (auto& x : notes) if (x.age < note->age) note = &x; }
         auto& x = *note;
-        x.key = key; x.age = ++ages; x.sounds = true; x.pitch = (float) midi; x.bend = bend; x.velocity = velocity; x.quiet = 0;
+        x.key = key; x.age = ++ages; x.sounds = true; x.pitch = (float) midi; x.bend = bend; x.velocity = velocity; x.quiet = 0; x.desks = desks;
         // Who has the note: basses under C2, then cellos and violas, and violins from G3 on.
         const float place = midi <= 36 ? 0.0f : midi <= 48 ? ((float) midi - 36.0f) / 12.0f : midi <= 57 ? 1.0f + ((float) midi - 48.0f) / 9.0f : midi <= 66 ? 2.0f + ((float) midi - 57.0f) / 9.0f : 3.0f;
         x.family = std::clamp ((int) std::lround (place), 0, StrokeBus::kFamilies - 1);
@@ -88,13 +91,15 @@ public:
         const float loud = dbToGain (26.0f * (velocity - 0.9f));
         x.norm = 0.42f * gain * loud * StrokeBodies::noteLevels().gainFor (x.family, (float) midi, 0) / std::sqrt ((float) kPlayers);
         static constexpr float kSeat[4] = { 0.62f, 0.42f, 0.1f, -0.5f };                   // basses and cellos to the right, violins to the left
-        for (int i = 0; i < kPlayers; ++i)
+        static constexpr float kLeft[4] = { -0.55f, -0.7f, -0.78f, -0.88f };
+        const float chair = kSeat[x.family] + (kLeft[x.family] - kSeat[x.family]) * side, wide = 0.3f * (1.0f - 0.5f * side);
+        for (int i = 0; i < desks; ++i)
         {
             auto& p = x.players[(size_t) i];
             const float late = i == 0 ? 0.001f : 0.007f * rng.nextUnipolar();
             p.cents = i == 0 ? 0.0f : 7.0f * (rng.nextBipolar() + rng.nextBipolar()) * 0.7f;
             p.level = 1.0f + 0.16f * rng.nextBipolar();
-            const float seat = clampf (kSeat[x.family] + 0.3f * ((float) i / (float) (kPlayers - 1) - 0.5f) * 2.0f, -1.0f, 1.0f), angle = (seat + 1.0f) * kPi * 0.25f;
+            const float seat = clampf (chair + wide * ((float) i / (float) (kPlayers - 1) - 0.5f) * 2.0f, -1.0f, 1.0f), angle = (seat + 1.0f) * kPi * 0.25f;
             p.left = std::cos (angle) * 1.4142f; p.right = std::sin (angle) * 1.4142f;
             p.wire.makeRoom (sr / hz);
             const float up = std::max (3.0f, 4.0f + 6.0f * high);
@@ -117,6 +122,7 @@ public:
             plan.fade = clampf (0.25f + 1.2f * (plan.contact - 0.1f), 0.25f, 0.75f); plan.fadeFrom = 0.3f;      // (a longer stroke gives way as it goes)
             p.hand.begin (plan, hz, rng.nextUnipolar());
         }
+        for (int i = desks; i < kPlayers; ++i) { x.players[(size_t) i].wire.clear(); x.players[(size_t) i].hand.reset(); }
         quietFor = 0;
     }
     void bend (NoteKey key, float semis) noexcept { for (auto& x : notes) if (x.sounds && x.key == key) x.bend = semis; }
@@ -133,8 +139,10 @@ public:
             if (! x.sounds) continue;
             bus.open (x.family); quietFor = 0;
             float loudest = 0.0f; bool toCome = false;
-            for (auto& p : x.players)
+            for (int d = 0; d < x.desks; ++d)
             {
+                auto& p = x.players[(size_t) d];
+                if (p.hand.restsFor (n)) { toCome = true; continue; }
                 const float hz = midiNoteToHz (x.pitch + x.bend + 0.01f * p.cents);
                 if (! p.lies && p.hand.hasLeft()) { p.lies = true; StrokeBook::ring (p.wire, x.figures, hz, p.up, 1.0f, 1.0f, 60.0f / (hz * 0.11f), sr); }      // (the bow comes to rest on the string)
                 p.wire.setPeriod (sr / hz, -0.0004f, n);
@@ -164,7 +172,7 @@ public:
 
 private:
     struct Player { StrokeString wire; ShortStroke hand; float cents = 0.0f, level = 1.0f, left = 1.0f, right = 1.0f, up = 3.0f; bool lies = false; };
-    struct Note { NoteKey key = kInvalidNoteKey; std::array<Player, (size_t) kPlayers> players; StrokeBook::Row figures {}; float pitch = 60.0f, bend = 0.0f, velocity = 0.8f, norm = 1.0f; int family = 0, quiet = 0; uint32_t age = 0; bool sounds = false; };
+    struct Note { NoteKey key = kInvalidNoteKey; std::array<Player, (size_t) kPlayers> players; StrokeBook::Row figures {}; float pitch = 60.0f, bend = 0.0f, velocity = 0.8f, norm = 1.0f; int family = 0, quiet = 0, desks = kPlayers; uint32_t age = 0; bool sounds = false; };
 
     float sr = 48000.0f;
     std::vector<float> memory;
@@ -380,10 +388,17 @@ public:
     void noteOn (NoteKey key, int midi, float velocity, const OrchestraParams& p, float part, float bend, bool first) noexcept
     {
         const float lead = std::max (0.0f, p.lead);
-        if (p.strings > 0.0f) strings.strike (key, midi, velocity, 0.05f * std::exp2 (3.3f * p.length), lead + 0.001f * rng.nextUnipolar(), part * OrchestraParams::gain (p.strings), bend);
+        if (p.strings > 0.0f)
+        {
+            const float seconds = 0.05f * std::exp2 (3.3f * p.length), gain = part * OrchestraParams::gain (p.strings);
+            const auto bow = [&] (int at, float much, int desks) { strings.strike (key, at, velocity, seconds, lead + 0.001f * rng.nextUnipolar(), gain * much, bend, p.left, desks); };
+            bow (midi, 1.0f, StringDesks::kPlayers);
+            if (p.weight > 0.0f && midi <= 50 && midi >= 36) bow (midi - 12, 1.7f * p.weight, 3);           // the basses under the cellos, as nearly every score has them
+            if (p.top > 0.0f && midi >= 57) { bow (midi + 12, 2.4f * p.top, 3); if (midi >= 60 && midi <= 74) bow (midi + 24, 2.0f * p.top, 3); }
+        }
         if (! first) return;
-        if (p.timpani > 0.0f)  kettles.strike (key, midi, velocity, 0.002f + 0.003f * rng.nextUnipolar(), OrchestraParams::gain (p.timpani), p.length, bend, lead);
-        if (p.bassDrum > 0.0f) drum.strike (velocity, lead + 0.001f + 0.003f * rng.nextUnipolar(), 0.45f * OrchestraParams::gain (p.bassDrum), p.length);
+        if (p.timpani > 0.0f)  kettles.strike (key, midi, velocity, 0.002f + 0.003f * rng.nextUnipolar(), OrchestraParams::gain (p.timpani) * dbToGain (3.0f * p.weight), p.length, bend, lead);
+        if (p.bassDrum > 0.0f) drum.strike (velocity, lead + 0.001f + 0.003f * rng.nextUnipolar(), 0.45f * OrchestraParams::gain (p.bassDrum) * dbToGain (5.0f * p.weight), p.length);
         if (p.cymbals > 0.0f)  cymbals.strike (velocity, 0.002f + 0.003f * rng.nextUnipolar(), 2.2f * OrchestraParams::gain (p.cymbals), p.length, lead);
     }
     /** The key is up before its hit has come: there will be none. */

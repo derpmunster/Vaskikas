@@ -21,7 +21,7 @@ The Mac version is built and tested automatically, but nobody has tried it by ha
 
 - **The full orchestra on one key.** Brass in front, and behind it woodwinds, strings, timpani, bass drum and cymbals, each with a level of its own. Sixteen presets: chords for the concert hall, trailer hits with a synth edge, dark clusters, the sampled orchestra hit of the 80s and 90s built anew without a sample, and hits with a roll that leads up to them.
 - **Thirty more hits** of brass, woodwinds and organ, in the new category **Cinematic Hits**: jabs, hammers, stings, swells, rips and falls. That makes 401 presets.
-- **A tab Hits** beside the envelopes on the Synth page, for every sound: **One key strikes** puts octaves, a fifth, a minor or major chord or a cluster on each key, and all of its notes follow the bend of the key. **One shot** makes the sound end by itself, after Attack and Decay. **Tail** is a hall of its own behind the hit. The orchestra's levels are beside them.
+- **A tab Hits** beside the envelopes on the Synth page, for every sound: **One key strikes** puts octaves, a fifth, a minor or major chord or a cluster on each key, and all of its notes follow the bend of the key. **One shot** makes the sound end by itself, after Attack and Decay. **Tail** is a hall of its own behind the hit. The orchestra's levels are beside them, with **Weight** for fuller lows, **Top** for violins and woodwinds over the brass, and **Strings left**.
 - **Players no longer vanish under the synth when Cutoff closes,** in sounds that mix the two. With Cutoff where the preset has it, everything sounds as before.
 
 Songs and presets made with 0.1.0 sound as they did.

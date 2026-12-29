@@ -861,6 +861,8 @@ public:
         return ! rings;
     }
 
+    /** A stroke that is still far off, on a quiet string: only its time goes by. False when it is not. (The orchestra of Vaskikas, before a hit with a lead.) */
+    bool restsFor (int n) noexcept { if (! busy || age + 2 * kControlBlock + n >= 0 || loudest > 1.0e-6f) return false; age += n; return true; }
     /** The loudest moment of the string in the last block. */
     float loudness() const noexcept { return loudest; }
 

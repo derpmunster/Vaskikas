@@ -148,9 +148,11 @@ if __name__ == "__main__":
     before = dict(trims)
     last = int(sys.argv[sys.argv.index("--last") + 1]) if "--last" in sys.argv else 0
     if last:                     # levels only the newest ones: whatever is out already keeps its level
-        new = names[-last:]
+        new = names[-last:]; only = sys.argv[sys.argv.index("--only") + 1].split("; ") if "--only" in sys.argv else new      # (--only "One; Another": the rest of them keep theirs)
+        assert set(only) <= set(new), "not among the last ones"
+        new = only
         for turn in range(4):
-            write(trims, BANK[-last:], pathlib.Path("/tmp/new.jbank")); got = measured(pathlib.Path("/tmp/new.jbank"))
+            write(trims, [p for p in BANK if p["name"] in new], pathlib.Path("/tmp/new.jbank")); got = measured(pathlib.Path("/tmp/new.jbank"))
             for n in new: trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + min(TARGET - got[n]["loud"], -1.0 - got[n]["peak"]))), 2)
         TRIMS.write_text(json.dumps({n: trims[n] for n in names}, indent=0) + "\n")
         for n in new: print(f"{n:28s}", got[n], trims[n])
