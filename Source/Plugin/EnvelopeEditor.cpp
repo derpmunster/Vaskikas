@@ -424,9 +424,10 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
 
     auto& strikes = *extras[hits];
     strikes.choice (state, 984, 288, 240, ParamIDs::hitChord, "One key strikes", "The notes that sound with every key. The bend of the key moves all of them");
-    strikes.lamp (state, 984, 352, ParamIDs::hitOneShot, "One shot", "On: the key only strikes. The sound ends by itself, after Attack and Decay of the volume. Off: it lasts as long as the key");
-    strikes.fine (state, { 984, 392, 240, FineSetting::rowHeight }, ParamIDs::hitTail, "Tail", "A hall of its own behind the hit: how much of it there is, and how long it rings", FineSetting::Style::row);
-    strikes.lamp (state, 984, 432, ParamIDs::orcOnBeat, "Hit on the beat", "On: Lead becomes one, two, four or eight beats of the song, whichever is nearest. Press the key on a beat, and the hit lands on one");
+    strikes.lamp (state, 984, 344, ParamIDs::hitOneShot, "One shot", "On: the key only strikes. The sound ends by itself, after Attack and Decay of the volume. Off: it lasts as long as the key");
+    strikes.fine (state, { 984, 378, 240, FineSetting::rowHeight }, ParamIDs::hitTail, "Tail", "A hall of its own behind the hit: how much of it there is, and how long it rings", FineSetting::Style::row);
+    strikes.fine (state, { 984, 448, 240, FineSetting::rowHeight }, ParamIDs::orcLead, "Lead", "Cymbals and timpani roll for so long, and then everybody strikes. Press the key that much earlier", FineSetting::Style::row);
+    strikes.lamp (state, 984, 418, ParamIDs::orcOnBeat, "Hit on the beat", "On: Lead becomes one, two, four or eight beats of the song, whichever is nearest. Press the key on a beat, and the hit lands on one");
 
     orchestra = &extras[hits]->add<Page> (kWindow);
     orchestra->word (1280, 304, "The orchestra behind the players", Align::left, letters (Size::body, Weight::semibold), Colours::print);
@@ -437,12 +438,12 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         { ParamIDs::orcDrum,    "Bass drum", "The large concert drum. It has no pitch" },
         { ParamIDs::orcCymbals, "Cymbals",   "A pair struck together, and one that rings on behind it" },
         { ParamIDs::orcLength,  "Length",    "How long strings, drums and cymbals ring" },
-        { ParamIDs::orcLead,    "Lead",      "Cymbals and timpani roll for so long, and then everybody strikes. Press the key that much earlier" },
         { ParamIDs::orcWeight,  "Weight",    "Basses an octave under the chord, deeper drums, and rounder low brass" },
         { ParamIDs::orcTop,     "Top",       "Violins one and two octaves over the chord, and the woodwinds up there with them" },
         { ParamIDs::orcLeft,    "Strings left", "At nothing the strings sit as in the hall, low ones to the right. Turned up, all of them move to the left" },
         { ParamIDs::orcPlayers, "Players",   "How loud the players in front are beside the rest of the orchestra" },
-        { ParamIDs::orcTremble, "Tremolo",   "The strings tremble while the hit is on its way. Needs a Lead" } };
+        { ParamIDs::orcTremble, "Tremolo",   "The strings tremble while the hit is on its way. Needs a Lead" },
+        { ParamIDs::orcHeld,    "Held strings", "Violins and violas that keep their bows on the strings after the blow, with vibrato. Without them the winds are left alone in a long chord" } };
     for (int i = 0; i < 12; ++i)
         orchestra->fine (state, { 1280 + 280 * (i / 6), 318 + 26 * (i % 6), 240, FineSetting::rowHeight }, std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
 

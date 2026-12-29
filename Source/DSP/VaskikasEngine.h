@@ -325,7 +325,7 @@ private:
         const float velocity = clampf (velocity01, 0.0f, 1.0f);
         if (O.strikes())
         {
-            orchestra.noteOn (key, note, velocity, O, expr.part, expr.pitchBendSemis + targets.expression.masterTuneSemis, first);
+            orchestra.noteOn (key, note, velocity, O, expr.part, expr.pitchBendSemis + targets.expression.masterTuneSemis, first, expr.lasts);
             if (first) { leadKey = key; leadLeft = O.lead; }
         }
         // (the woodwinds stand an octave over the brass, and leave the basses to them)
@@ -338,6 +338,7 @@ private:
         w.stage = std::min (1.0f, w.stage + 0.15f); w.blow = breath; w.tune = targets.expression.masterTuneSemis;
         const auto& a = targets.engineA;
         w.filter = { a.filterType, a.cutoffHz, a.cutoffHomeHz, a.resonance, a.keyTrack, 0.0f, 0.0f };
+        if (targets.orchestra.held > 0.0f) w.vibrato = std::max (w.vibrato, 0.75f);         // (beside bows that swing nobody blows a straight pipe)
         woods.setParameters (w);
     }
     static constexpr int kWoodwinds = kWindFirstGroup + 8;                  // Orchestral Woodwinds

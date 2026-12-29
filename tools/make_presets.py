@@ -146,6 +146,7 @@ if __name__ == "__main__":
     carried(); phrases(); checked()
     trims = json.loads(TRIMS.read_text()) if TRIMS.exists() else {}
     before = dict(trims)
+    if any(q.startswith("-") and q not in ("--last", "--only", "--keep") for q in sys.argv[1:]): sys.exit("--last N, --only \"One; Another\" or --keep (without any of them the whole bank is leveled again)")
     last = int(sys.argv[sys.argv.index("--last") + 1]) if "--last" in sys.argv else 0
     if last:                     # levels only the newest ones: whatever is out already keeps its level
         new = names[-last:]; only = sys.argv[sys.argv.index("--only") + 1].split("; ") if "--only" in sys.argv else new      # (--only "One; Another": the rest of them keep theirs)

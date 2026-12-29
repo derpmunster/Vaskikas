@@ -191,6 +191,7 @@ namespace ParamIDs
     inline constexpr auto orcPlayers   = "orcPlayers";
     inline constexpr auto orcTremble   = "orcTremble";
     inline constexpr auto orcOnBeat    = "orcOnBeat";
+    inline constexpr auto orcHeld      = "orcHeld";
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
@@ -230,7 +231,7 @@ private:
                        *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
                        *synSection, *synBreath, *synVibrato, *filterType, *hitChord, *hitOneShot, *hitTail,
-                       *orcWoods, *orcStrings, *orcTimpani, *orcDrum, *orcCymbals, *orcLength, *orcLead, *orcWeight, *orcTop, *orcLeft, *orcPlayers, *orcTremble, *orcOnBeat;
+                       *orcWoods, *orcStrings, *orcTimpani, *orcDrum, *orcCymbals, *orcLength, *orcLead, *orcWeight, *orcTop, *orcLeft, *orcPlayers, *orcTremble, *orcOnBeat, *orcHeld;
     std::array<std::atomic<float>*, 16> windLane {};
     std::array<std::atomic<float>*, dsp::kOrganStops> orgStop {};
     std::array<std::array<std::atomic<float>*, 3>, 3> envCurve {};
