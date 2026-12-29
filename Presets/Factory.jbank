@@ -13702,7 +13702,7 @@
     <Param id="orcTremble" value="0.81"/>
     <Param id="orcOnBeat" value="1"/>
     <Param id="orcHeld" value="1"/>
-    <Param id="orcHigh" value="0.8"/>
+    <Param id="orcHigh" value="0.52"/>
     <Param id="modEnvA" value="0.001"/>
     <Param id="modEnvD" value="3.2"/>
     <Param id="modEnvS" value="0"/>

@@ -644,5 +644,5 @@ add("Cinematic Hits", "Pop", "Unique", group("brass", **LOUD), [
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
 ("Roll into the Hit", hit("minor", .55) | orchestra(timpani=.75, drum=.75, cymbals=.75, length=.45) | swells_to(1.6), "Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat."),
-("Long Road to the Hit", all_play("accented") | hit("fifth", .65) | orchestra(woods=.48, strings=.94, timpani=.74, drum=.78, cymbals=.45, length=.85, **wide(.85, 1, .85), players=.42, tremble=.81, onBeat=1, held=1, high=.8) | swells_to(3.2, .7, -.85, .6), "Violins tremble, flutes and brass climb, and everybody strikes on a beat of the song: about three seconds after the key, two bars at 150, one at 75."),
+("Long Road to the Hit", all_play("accented") | hit("fifth", .65) | orchestra(woods=.48, strings=.94, timpani=.74, drum=.78, cymbals=.45, length=.85, **wide(.85, 1, .85), players=.42, tremble=.81, onBeat=1, held=1, high=.52) | swells_to(3.2, .7, -.85, .6), "Violins tremble, flutes and brass climb, and everybody strikes on a beat of the song: about three seconds after the key, two bars at 150, one at 75."),
 ])
