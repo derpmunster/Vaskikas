@@ -104,6 +104,7 @@ struct WindParams
     float bright = 0.5f, air = 0.5f;     // 0.5: as the players have it
     float slur = 0.35f;                  // 0 the finger falls .. 0.35 as players do .. 1 the pitch slides over
     bool  overlap = true;                // notes that overlap are slurred
+    bool  strikes = false;               // cinematic hits (Hits.h): everybody is there on the beat
     float breathing = 0.5f;              // 0 nobody ever needs air
     float human = 0.5f, intonation = 0.5f;
     float players = 0.5f;                // 0 one to a row .. 0.5 as the group has it .. 1 twice as many
@@ -165,7 +166,7 @@ public:
     }
     void setParameters (const WindParams& p) noexcept
     {
-        want = p; OrganParams o = p.organ; o.bright = p.bright; o.stage = p.stage; o.tune = p.tune; o.blow = p.blow; o.filter = p.filter;
+        want = p; OrganParams o = p.organ; o.bright = p.bright; o.stage = p.stage; o.tune = p.tune; o.blow = p.blow; o.filter = p.filter; o.strikes = p.strikes;
         if (breathUsed) o.swell *= breath;                                                  // (the foot on the swell pedal)
         o.tremulant = std::min (1.0f, o.tremulant + wheel); organ.setParameters (o);
     }
@@ -372,6 +373,7 @@ private:
         // A long tube takes its time to fill: the lower and the louder, the later the note is all there. An accent does not wait for it. (The other players were approved without it.)
         if (! slurs && (want.choice < kWindFirstGroup || l.desks[0].front) && (first == idTuba || first == idBassoon))
             s.fills = (0.035f + 0.075f * clampf (((first == idTuba ? 44.0f : 55.0f) - (float) note) * (1.0f / 18.0f), 0.0f, 1.0f)) * (0.6f + 0.5f * velocity) * (lane == (int) WindLane::staccato ? 0.7f : lane == (int) WindLane::accented ? 0.0f : 1.0f);
+        s.strikes = want.strikes && ! slurs;
         const float level = levelOf (velocity);
         for (int i = 0; i < l.players; ++i)
         {
@@ -381,7 +383,7 @@ private:
             if (i > 0) { const auto keep = d.stroke; if (slurs) { d.stroke = windJoin (d.instrument, true, step, want.slur); d.stroke.trill = keep.trill; d.stroke.shake = keep.shake; d.stroke.fall = keep.fall; d.stroke.steps = keep.steps; } }
             if (! slurs) d.cents = crowd ? 3.0f * human * (rng.nextBipolar() + rng.nextBipolar()) : 0.0f;
             if (! d.live) { d.part.rest(); d.part.turnTo (rng.nextUnipolar()); }
-            d.wait = crowd ? human * (slurs ? 0.010f : 0.016f) * std::abs (rng.nextBipolar() + rng.nextBipolar()) : 0.0f; d.out = 0.0f; d.live = true;
+            d.wait = crowd ? human * (slurs ? 0.010f : want.strikes ? 0.005f : 0.016f) * std::abs (rng.nextBipolar() + rng.nextBipolar()) : 0.0f; d.out = 0.0f; d.live = true;
             if (crowd || since > 1.0f) d.air = windInstruments()[d.instrument].lungs * (0.55f + 0.6f * rng.nextUnipolar());
             if (d.wait <= 0.0f) { start (d); }
         }
@@ -433,7 +435,7 @@ private:
         static constexpr float just[12] { 0.0f, 6.0f, 3.9f, 12.0f, -13.7f, -2.0f, -8.0f, 2.0f, 12.0f, -13.0f, 0.0f, -11.7f };
         return want.intonation * just[(note - lowest) % 12];
     }
-    static float volumeDb (const NoteExpression& e) noexcept { return e.volume < 0.001f ? -60.0f : 20.0f * std::log10 (e.volume); }
+    static float volumeDb (const NoteExpression& e) noexcept { const float v = e.volume * e.part; return v < 0.001f ? -60.0f : 20.0f * std::log10 (v); }
 
     void letGo (Line& l) noexcept
     {

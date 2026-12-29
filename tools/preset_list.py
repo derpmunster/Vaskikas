@@ -546,3 +546,69 @@ add("Forgeruns", "Drum & Bass", "Unique", forge(both("street", **ROOM)), [
 add("Forgeruns", "Drum & Bass", "Unique", forge(both("quintet", **HALL)), [
 ("Liquid Forge", dict(xyY=.6, windBright=.5, windDynamics=.7, windStage=.3, windHuman=.65, windVibrato=.55, hybBreath=.5, sawLevel=.5, subLevel=.9, detune=9, cutoff=1200, synSection=1, ensMix=.45, **env(.03, .5, .85, .5), **echo(.16, 3, .4)), "Hold one key: soft reeds, a flute in the rain and a deep bass. Best at 168 to 176 BPM."),
 ])
+
+# ==== Cinematic hits ============================================================================================================
+# One key is a hit: the chord it plays (Hits.h), whether it ends by itself (Attack and Decay say when), and how long the hall rings.
+CHORD = {n: i for i, n in enumerate("one octaves fifth minor major cluster".split())}
+def hit(chord="one", tail=.45, last=.2, ends=.3): return dict(hitChord=CHORD[chord], hitTail=tail, hitOneShot=1, **env(.01, last, 1, ends))
+def goes_on(chord="one", tail=.5, ends=.35): return dict(hitChord=CHORD[chord], hitTail=tail, **env(.01, .3, 1, ends))
+def all_play(way): return {f"windLane{i}": LANE[way] for i in range(1, 17)}
+def drops(back, deep=-.5, struck=.3): return dict(modEnvA=struck, modEnvD=back, modEnvS=0, modEnvR=.4, modCurveA=-.7, modCurveD=-.5, **mods(("modenv", "blow", deep)))      # struck, at once soft, and back up after so many seconds
+def grows(over, deep=-.7): return drops(over, deep, .001)               # soft from the first moment, and up to full force
+LOUD = dict(windDynamics=.9, windBright=.74, windPlayers=.75, windStage=.45, windHuman=.45, windEnds=.1, windOverlap=0)
+
+add("Cinematic Hits", "Cinematic", "Acoustic", group("brass", **LOUD), [
+("Brass Hit in Octaves", all_play("accented") | hit("octaves"), "One key, tuba to trumpets in octaves, struck once."),
+("Brass Hit in Minor", all_play("accented") | hit("minor", .5), "A whole minor chord on one key. Each note goes to the players who would have it."),
+("Brass Hit in Major", all_play("accented") | hit("major", .45), "The bright one, for a logo or a victory."),
+("Brass Hammer", all_play("accented") | hit("fifth", .5, .34) | dict(windPlayers=.9, windBright=.8), "An open fifth, wide and very hard."),
+("Tight Brass Jab", all_play("staccato") | hit("octaves", .18, .1, .1) | dict(windStage=.2), "Short and close, for a fast cut."),
+("Brass Cluster Jab", all_play("staccato") | hit("cluster", .5, .14, .2) | dict(windBright=.8), "Neighboring notes all at once. Something is behind the door."),
+])
+add("Cinematic Hits", "Cinematic", "Acoustic", group("trombones", **LOUD), [
+("Low Brass Blow", all_play("accented") | hit("fifth", .55, .4) | dict(windChamber=.5), "Trombones and basses, one heavy blow. Play it low."),
+("Trombone Growl Hit", hit("octaves", .45, .45) | dict(windFrill=FRILL["growl"], windFrills=.4, windBright=.7), "Low brass with a tear in it."),
+])
+add("Cinematic Hits", "Cinematic", "Acoustic", group("horns", **LOUD), [
+("Horns Bells Up Hit", all_play("accented") | hit("fifth", .55, .3), "Horns with the bells in the air."),
+("Stopped Horn Sting", all_play("accented") | hit("cluster", .4, .25) | dict(windMute=MUTE["stopped"]), "A hand in the bell: metal and spite."),
+])
+add("Cinematic Hits", "Cinematic", "Acoustic", group("trumpets", **LOUD), [
+("Trumpet Alarm Hit", all_play("staccato") | hit("major", .4, .16) | dict(windBright=.8), "High, bright and gone. Play it high."),
+("Muted Trumpet Sting", all_play("accented") | hit("cluster", .38, .2) | dict(windMute=MUTE["straight"]), "Needles, for a fright."),
+])
+
+add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
+("Brass Strike and Swell", all_play("accented") | goes_on("minor") | drops(1.8), "Struck, at once soft, and back up. The top comes two seconds after the key."),
+("Brass Strike and Hold", all_play("accented") | goes_on("fifth"), "A hard start that stays for as long as the key is down."),
+("Brass Rise", goes_on("minor", .5, .12) | grows(2.4), "From almost nothing to everybody in two and a half seconds. Let go for the cut."),
+("Brass Rise in Fifths", goes_on("fifth", .55, .12) | grows(4.0), "A longer climb: four seconds to the top."),
+("Brass Hit and Fall", goes_on("octaves", .45) | dict(windFrill=FRILL["fall"], windFrills=.8), "Everybody slides off the note when the key comes up."),
+("Fluttering Cluster", goes_on("cluster", .5) | dict(windFrill=FRILL["flutter"], windFrills=.9, windBright=.8), "Flutter tongue on neighboring notes, held. Panic."),
+])
+add("Cinematic Hits", "Cinematic", "Morphing", group("horns", **LOUD), [
+("Horn Rip", goes_on("octaves", .5) | dict(windFrill=FRILL["scoop"], windFrills=1, windBright=.8), "The horns tear up into the note and hold it."),
+])
+add("Cinematic Hits", "Cinematic", "Morphing", group("trombones", **LOUD), [
+("Trombones Slide Away", goes_on("cluster", .55) | dict(windFrill=FRILL["fall"], windFrills=1, windBright=.8), "A low cluster that sinks into the floor when you let go."),
+])
+
+add("Cinematic Hits", "Cinematic", "Acoustic", group("winds", **LOUD), [
+("Woodwind Hit", all_play("staccato") | hit("minor", .4, .14), "Flutes to bassoons, short and together."),
+("Woodwind Shriek", hit("cluster", .5, .35) | dict(windFrill=FRILL["flutter"], windFrills=.8, windBright=.85), "High winds in a cluster, fluttering. Play it high."),
+("Woodwind Trill Hit", goes_on("fifth", .45) | dict(windFrill=FRILL["trill"], windFrills=.8, windBright=.7), "Struck and trilled for as long as the key is down."),
+("Woodwind Flick", all_play("staccato") | hit("octaves", .3, .08, .1) | dict(windStage=.3), "A light one: a raised eyebrow."),
+])
+add("Cinematic Hits", "Cinematic", "Acoustic", group("saxes", **LOUD), [
+("Growling Sax Hit", hit("minor", .3, .3) | dict(windFrill=FRILL["growl"], windFrills=.7, windStage=.25), "Five saxes and a bad mood."),
+])
+add("Cinematic Hits", "Cinematic", "Acoustic", solo("bassclarinet", **LOUD) | dict(windPlayers=.8), [
+("Low Reed Thud", all_play("accented") | hit("octaves", .45, .22) | dict(windChamber=.5), "Bass clarinets, dark and round. Play it low."),
+])
+
+add("Cinematic Hits", "Cinematic", "Acoustic", organ(windStage=.8), [
+("Organ Hit in Minor", hit("minor", .7, .35, .2) | stops(bourdon16=.7, principal8=1, octave4=1, quint=.6, octave2=.9, mixture=1, trumpet8=.9, subbass=1, trombone16=.9) | dict(orgChiff=.8, orgSpeech=.12), "Full organ, one chord, and the church answers."),
+("Organ Cluster", hit("cluster", .7, .5, .2) | stops(bourdon16=.8, principal8=1, octave4=1, octave2=.8, mixture=1, trumpet8=1, subbass=1, trombone16=1, open32=.6) | dict(orgChiff=.7, orgSpeech=.12), "Both arms on the keys."),
+("Organ Pedal Blow", hit("octaves", .6, .6, .2) | stops(bourdon16=1, subbass=1, open32=1, trombone16=1, principal8=.6) | dict(orgSpeech=.1, orgChiff=.6), "The large pipes alone. The floor feels it. Play it low."),
+("Organ Dread", goes_on("fifth", .7, .2) | stops(bourdon16=1, gamba8=.7, quint=.6, trumpet8=.7, subbass=1, trombone16=.8) | dict(orgMistuned=.8, orgTremulant=.3, orgTremRate=6), "Stays for as long as you hold it, a little out of tune."),
+])

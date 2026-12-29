@@ -35,15 +35,15 @@ inline void renderChord (VaskikasEngine& e, double seconds, std::vector<float>& 
     }
 }
 
-/** One chord, held for four seconds and let go. key: the first of its four notes. */
-inline Stats measureChord (VaskikasEngine& e, int octave, NoteKey key, double& beat)
+/** One chord, held for four seconds and let go. key: the first of its four notes. keys and force: a cinematic hit is one key, and a hard one. */
+inline Stats measureChord (VaskikasEngine& e, int octave, NoteKey key, double& beat, int keys = 4, float force = 0.7f)
 {
     std::vector<float> L, R;
     const int chord[4] = { 48, 51, 55, 60 };
-    for (int n = 0; n < 4; ++n) e.noteOn (key + (NoteKey) n, chord[n] + octave, 0.7f);
+    for (int n = 0; n < keys; ++n) e.noteOn (key + (NoteKey) n, chord[n] + octave, force);
     renderChord (e, 4.0, L, R, beat);
     const size_t held = L.size();
-    for (int n = 0; n < 4; ++n) e.noteOff (key + (NoteKey) n);
+    for (int n = 0; n < keys; ++n) e.noteOff (key + (NoteKey) n);
     renderChord (e, 1.0, L, R, beat);
 
     Stats s;
@@ -120,7 +120,11 @@ inline Stats measure (const BankPreset& bp)
     // (a soloist is measured where the instrument is at home)
     const auto& w = p.winds; const bool alone = w.on && w.choice >= 0 && w.choice < kWindInstruments;
     const int octave = alone ? 12 * (int) std::lround ((0.5 * (windInstruments()[w.choice].low + windInstruments()[w.choice].high) - 54.0) / 12.0) : 0;
-    return measureChord (*engine, octave, 1, beat);
+    if (! p.hits.oneShot && p.hits.chord == 0) return measureChord (*engine, octave, 1, beat);
+    Stats all = measureChord (*engine, octave, 1, beat, 1, 0.9f);                 // (six times: no two are the same)
+    for (int i = 1; i < 6; ++i) { const auto s = measureChord (*engine, octave, 1 + i, beat, 1, 0.9f); all.loudDb += s.loudDb; all.peakDb = std::max (all.peakDb, s.peakDb); all.finite = all.finite && s.finite; }
+    all.loudDb /= 6.0;
+    return all;
 }
 
 } // namespace vaskikas::presets

@@ -73,6 +73,7 @@ struct OrganParams
     float air = 0.4f;                    // the breath in the pipes
     float speech = 0.5f;                 // 0 at once .. 1 slowly
     float bright = 0.5f, stage = 0.5f, tune = 0.0f, blow = 0.0f;
+    bool  strikes = false;               // cinematic hits (Hits.h): the wind stands behind every pipe, and they speak at once
     FilterSetting filter;                // Cutoff and Type (a key of an organ has no velocity)
 };
 
@@ -106,7 +107,7 @@ public:
         int at = -1;
         for (int i = 0; i < kKeysDown; ++i) if (! keys[(size_t) i].used) { at = i; break; }
         if (at < 0) { at = 0; for (int i = 1; i < kKeysDown; ++i) if (keys[(size_t) i].held < keys[(size_t) at].held || (keys[(size_t) i].held == keys[(size_t) at].held && keys[(size_t) i].age < keys[(size_t) at].age)) at = i; cutKey (at); }
-        auto& k = keys[(size_t) at]; k = {}; k.used = k.held = true; k.id = id; k.note = note; k.age = ++ages; k.expression = e; k.volume = e.volume; k.bend = e.pitchBendSemis;
+        auto& k = keys[(size_t) at]; k = {}; k.used = k.held = true; k.id = id; k.note = note; k.age = ++ages; k.expression = e; k.volume = e.volume * e.part; k.bend = e.pitchBendSemis;
         for (int s = 0; s < kOrganStops; ++s) if (want.stops[(size_t) s] > 0.001f) pull (at, s);
     }
     void noteOff (NoteKey id) noexcept { for (auto& k : keys) if (k.used && k.held && k.id == id) k.held = false; }
@@ -186,11 +187,11 @@ private:
         }
         p->over = std::max (1, over);
         // How it starts: the higher overtones first, over their level; then the tone. Big pipes take their time.
-        const float slow = stop.speaks * (0.35f + 1.3f * want.speech), few = 1.0f + 0.25f * hash2 (who + 17);
+        const float slow = stop.speaks * (0.35f + 1.3f * want.speech) * (want.strikes ? 0.35f : 1.0f), few = 1.0f + 0.25f * hash2 (who + 17);
         p->riseFirst = slow * few * (stop.family == 3 ? 0.006f + 2.5f * period : 0.005f + 4.5f * period); p->riseRest = (stop.family == 3 ? 1.15f : stop.family == 2 ? 0.9f : 0.4f) * p->riseFirst; p->chiffFor = 0.012f + 7.0f * period;
         p->early = dbToGain (stop.chiff * 2.0f * want.chiff * (0.8f + 0.4f * hash (who + 23))) - 1.0f; p->fallFirst = 0.006f + 3.0f * period;
         p->noisy = stop.family == 3 ? 0.35f : stop.family == 2 ? 1.2f : 1.0f;
-        p->wait = 0.004f + (want.chiff > 0.6f ? 0.022f : 0.010f) * hash (who + 29) + std::min (0.012f, 0.6f * period); p->phase = rng.nextUnipolar();
+        p->wait = 0.004f + (want.chiff > 0.6f ? 0.022f : 0.010f) * hash (who + 29) + std::min (0.012f, 0.6f * period); p->phase = rng.nextUnipolar(); if (want.strikes) p->wait = 0.004f * hash (who + 29);
         // Its place: the pipes of a rank stand to the left and to the right in turns, the big ones outside.
         const float outside = clampf ((84.0f - pitch) / 60.0f, 0.1f, 1.0f), side = ((int) std::lround (pitch) & 1) ? 1.0f : -1.0f;
         p->place = std::clamp ((int) std::lround (3.0f * side * outside + 0.8f * hash2 (s * 37 + 2)) + kPlaces / 2, 0, kPlaces - 1);
@@ -222,7 +223,7 @@ private:
         for (int i = 0; i < kKeysDown; ++i)
         {
             auto& k = keys[(size_t) i]; if (! k.used) continue;
-            k.volume += (k.expression.volume - k.volume) * near; k.bend += (k.expression.pitchBendSemis - k.bend) * near;
+            k.volume += (k.expression.volume * k.expression.part - k.volume) * near; k.bend += (k.expression.pitchBendSemis - k.bend) * near;
             k.envelopeNow += (k.envelope - k.envelopeNow) * std::min (1.0f, near * 2.0f);
             k.filtered = k.filter.set (want.filter, { k.octaves, k.envelopeNow, 1.0f, (float) k.note + k.bend }, sr, dt);
             if (k.held) for (int s = 0; s < kOrganStops; ++s) if (want.stops[(size_t) s] > 0.001f) pull (i, s);          // (a stop that is drawn while the key is down)

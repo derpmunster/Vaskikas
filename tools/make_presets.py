@@ -2,6 +2,7 @@
 """Writes the factory bank, Presets/Factory.jbank.
 
     python3 tools/make_presets.py            writes it and levels every preset (needs g++; about a minute)
+    python3 tools/make_presets.py --last 30  the same, but only the last thirty move
     python3 tools/make_presets.py --keep     writes it with the trims of the last time (tools/preset_trims.json)
 
 A preset is one line: its name, what it changes against the sound it is made from, and what it is for. Only what differs from a
@@ -98,13 +99,13 @@ ORGAN = 3.0                      # dB that an organ gets more: it is low, it doe
 ROOM = {"Full Brass": -5, "Braam": -5, "Anthem Horn Pad": -4, "Sax Quartet": -2, "Breathing Brass Pad": -2, "Pastoral Quintet": -1, "Breathy Tenor Sax": -4, "Marching Tuba": -3, "Cool Alto Sax": -2, "Hero Horn": -2, "Brass Rubber Bass": -1, "Horn Choir": 1,
         "Swing Forge": -6, "Ska Forge": -5, "March Forge": -4, "Parade Forge": -3, "Doom Forge": -3, "Trance Forge": -3, "Polka Forge": -4, "Jungle Forge": -3, "Liquid Forge": -2, "Dawn Forge": -1, "Score Forge": -1, "Bass Trombone": -2}
 
-def write(trims):
+def write(trims, some=None, to=ROOT / "Presets/Factory.jbank"):
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- Vaskikas factory presets. Freeware - free to use, free to share. Written by tools/make_presets.py. -->', '<VaskikasBank name="Factory" version="1">']
-    for p in BANK:
+    for p in some or BANK:
         v = p["values"] | dict(outputGain=round(max(-24.0, min(6.0, p["values"].get("outputGain", 0) + trims.get(p["name"], 0))), 2))
         out.append(f'  <VaskikasPreset name={quoteattr(p["name"])} category={quoteattr(p["category"])} genre={quoteattr(p["genre"])} character={quoteattr(p["character"])} version="1"\n                   description={quoteattr(p["about"])}>')
         out += [f'    <Param id="{k}" value="{round(float(x), 5):g}"/>' for k, x in v.items()] + ["  </VaskikasPreset>"]
-    (ROOT / "Presets/Factory.jbank").write_text("\n".join(out + ["</VaskikasBank>", ""]))
+    to.write_text("\n".join(out + ["</VaskikasBank>", ""]))
 
 def checked():
     """Every name must be a parameter, and every value within its range."""
@@ -116,7 +117,7 @@ def checked():
     wrong = []
     for p in BANK:
         for k, x in p["values"].items():
-            if not (k in names or re.sub(r"\d+", "", k) in ("modSrc", "modDst", "modAmt", "gateStep", "orgStop", "windLane", "lfoRate", "lfoDiv", "lfoSync", "lfoShape")): wrong.append(f"{p['name']}: no parameter {k}")
+            if not (k in names or re.sub(r"\d+", "", k) in ("modSrc", "modDst", "modAmt", "gateStep", "orgStop", "windLane", "lfoRate", "lfoDiv", "lfoSync", "lfoShape") or k[:-1] in ("ampCurve", "fCurve", "modCurve")): wrong.append(f"{p['name']}: no parameter {k}")
             lo, hi = ranges.get(k, (-1e9, 1e9))
             if not lo <= x <= hi: wrong.append(f"{p['name']}: {k} = {x} is outside {lo} to {hi}")
     assert not wrong, "\n".join(wrong)
@@ -133,9 +134,9 @@ def with_its_phrase(trims):
         change = min(LIFT, max(0.0, QUIET - float(loud))); change = min(change, PEAK - float(peak))
         if change < 0 or change > 0: trims[name] = round(max(-24.0, min(6.0, trims[name] + change)), 2)
 
-def measured():
+def measured(bank=ROOT / "Presets/Factory.jbank"):
     subprocess.run(["g++", "-std=c++20", "-O2", str(ROOT / "tools/preset_stats.cpp"), "-o", "/tmp/preset_stats", "-lpthread"], check=True)
-    subprocess.run(["/tmp/preset_stats", str(ROOT / "Presets/Factory.jbank"), "/tmp/stats.csv"], check=True)
+    subprocess.run(["/tmp/preset_stats", str(bank), "/tmp/stats.csv"], check=True)
     rows = [l.split("\t") for l in open("/tmp/stats.csv").read().splitlines()][1:]
     return {r[0]: dict(peak=float(r[1]), loud=float(r[2]), low=float(r[3]), bright=float(r[4]), attack=float(r[5]), ok=r[7] == "1") for r in rows}
 
@@ -145,7 +146,15 @@ if __name__ == "__main__":
     carried(); phrases(); checked()
     trims = json.loads(TRIMS.read_text()) if TRIMS.exists() else {}
     before = dict(trims)
-    if "--keep" not in sys.argv:
+    last = int(sys.argv[sys.argv.index("--last") + 1]) if "--last" in sys.argv else 0
+    if last:                     # levels only the newest ones: whatever is out already keeps its level
+        new = names[-last:]
+        for turn in range(4):
+            write(trims, BANK[-last:], pathlib.Path("/tmp/new.jbank")); got = measured(pathlib.Path("/tmp/new.jbank"))
+            for n in new: trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + min(TARGET - got[n]["loud"], -1.5 - got[n]["peak"]))), 2)
+        TRIMS.write_text(json.dumps({n: trims[n] for n in names}, indent=0) + "\n")
+        for n in new: print(f"{n:28s}", got[n], trims[n])
+    elif "--keep" not in sys.argv:
         organs = {p["name"] for p in BANK if p["category"] == "Pipe Organ"}
         for turn in range(2 if len(trims) == len(BANK) else 4):
             write(trims); got = measured()

@@ -99,6 +99,7 @@ inline EngineParameters parametersFromValues (const std::map<std::string, float>
     a.detuneCents = value ("detune", a.detuneCents);     a.driftAmount = value ("drift", a.driftAmount);
     a.cutoffHz = value ("cutoff", a.cutoffHz);           a.resonance = value ("resonance", a.resonance);
     a.cutoffHomeHz = value ("cutoffHome", a.cutoffHz);   a.filterType = std::clamp (ivalue ("filterType", 0), 0, (int) FilterType::count - 1);
+    p.hits.chord = std::clamp (ivalue ("hitChord", 0), 0, (int) HitChord::count - 1);   p.hits.oneShot = value ("hitOneShot", 0.0f) > 0.5f;   p.hits.tail = value ("hitTail", 0.0f);
     a.keyTrack = value ("keyTrack", a.keyTrack);         a.filterEnvOctaves = value ("filterEnvAmt", a.filterEnvOctaves);
     a.filtAttack = value ("fAttack", a.filtAttack);      a.filtDecay = value ("fDecay", a.filtDecay);
     a.filtSustain = value ("fSustain", a.filtSustain);   a.filtRelease = value ("fRelease", a.filtRelease);

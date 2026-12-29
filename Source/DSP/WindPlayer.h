@@ -50,6 +50,7 @@ struct WindStroke
     float shake = 0.0f, shakeRate = 6.0f, shakeFrom = 0.1f;        // up to the next note of the lips and back
     float trill = 0.0f, trillRate = 7.5f;            // keys: at once there, at once back
     float flutter = 0.0f, growl = 0.0f;
+    bool  strikes = false;                           // a cinematic hit: the breath is there with the tongue
     float fills = 0.0f;                              // seconds until the tube is full: the note begins softer and is all there at the end of them
 };
 
@@ -153,7 +154,7 @@ public:
             const float stir = life * (my.slowDb * breathSlow.next (rng) + my.fastDb * breathFast.next (rng)) + ask.life * my.vibDb * vib + ask.vibDb * own;
             // How a tongued note comes in: a soft tongue lets it grow, a hard one throws it over its level.
             const float h = joined ? 0.0f : stroke.hard, under = h < 0.0f ? my.under + 7.0f * -h : my.under * (1.0f - h) - 3.5f * h, settle = my.settle * (h < 0.0f ? 1.0f - 0.6f * h : 1.0f - 0.2f * h);
-            const float rise = my.rise * (h < 0.0f ? 1.0f - 2.5f * h : 1.0f - 0.5f * h);
+            const float rise = my.rise * (h < 0.0f ? 1.0f - 2.5f * h : 1.0f - 0.5f * h) * (stroke.strikes && ! joined ? 0.35f : 1.0f);
             float target = wanted + ask.louder - under * std::exp (-age / settle) + leanDb * my.trendDb * held * 0.7f * ask.life + stir;
             b.stir = stir;
             // From one slurred note to the next.

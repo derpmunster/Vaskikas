@@ -30,6 +30,7 @@
 #include "FxSuite.h"
 #include "FxExtras.h"
 #include "Granular.h"
+#include "Hits.h"
 #include "MasterBus.h"
 #include "PerNoteVoice.h"
 #include "WindBand.h"
@@ -75,6 +76,7 @@ struct EngineParameters
     LayerParams      layers;
     WindParams       winds;
     HybridParams     hybrid;
+    HitParams        hits;
     TranceGateParams gate;
     BowSettings      bowshots;
     fx::FxParameters fx;
@@ -124,6 +126,9 @@ public:
         fxExtras.prepare (sr);
         effects.hooks = &fxExtras;
         gate.prepare (sr);
+        hall.prepare (sr);
+        sTail.prepare (controlRate, 0.05f);
+        sTail.reset (targets.hits.tail);
         bowshots.reset();
         bowMoveOfAll = {};
         bowMoves = false;
@@ -149,6 +154,8 @@ public:
         limiter.reset();
         fxExtras.reset();
         effects.flush();
+        hall.reset();
+        forgetStruck();
     }
 
     int getLatencySamples() const noexcept { return limiter.getLatencySamples(); }
@@ -158,6 +165,8 @@ public:
     void setParameters (const EngineParameters& p, bool snap = false) noexcept
     {
         targets = p;
+        targets.winds.strikes = p.hits.oneShot || p.hits.chord != 0;
+        if (p.hits.oneShot) targets.winds.overlap = false;                 // (keys that only strike are never slurred)
         applyTargets (snap);
     }
 
@@ -182,13 +191,13 @@ public:
         for (int i = 0; i < triedCount; ++i)
         {
             if (targets.bowshots.on) bowshots.keyDown (kTryKey - i, notes[i], 0.8f, false);
-            else                     startVoice (kTryKey - i, notes[i], 0.8f, {});
+            else                     strikeKey (kTryKey - i, notes[i], 0.8f, {});
         }
     }
     void stopTrying() noexcept
     {
         for (int i = 0; i < triedCount; ++i)                                    // (the phrase may have been switched on or off meanwhile)
-            if (! bowshots.keyUp (kTryKey - i, false)) releaseVoice (kTryKey - i, 0.5f);
+            if (! bowshots.keyUp (kTryKey - i, false)) letKeyGo (kTryKey - i, 0.5f);
         triedCount = 0;
         tried = 0.0f;
     }
@@ -213,14 +222,14 @@ public:
         }
         bowshots.hintKey (midiNote);
 
-        startVoice (key, midiNote, velocity01, expr);
+        strikeKey (key, midiNote, velocity01, expr);
     }
 
     void noteOff (NoteKey key, float releaseVelocity01 = 0.5f) noexcept
     {
         if (bowshots.keyUp (key, targets.bowshots.hold != 0))
             return;
-        releaseVoice (key, releaseVelocity01);
+        letKeyGo (key, releaseVelocity01);
     }
 
     // Per-note expression. The key that leads Bowshots (the lowest held key)
@@ -243,10 +252,10 @@ private:
         if (bowshots.isHeldKey (key))
         {
             if (bowshots.isLeaderKey (key))
-                bowshots.forEachSoundingKey ([&] (int32_t k) { if (auto* v = findVoice (k)) fn (*v); });
+                bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { if (auto* v = findVoice (own)) fn (*v); }); });
             return;
         }
-        if (auto* v = findVoice (key)) fn (*v);
+        forStruck (key, [&] (NoteKey own) { if (auto* v = findVoice (own)) fn (*v); });
     }
 
     /** The same for the players, with a guard: a value that is no number changes nothing. */
@@ -257,8 +266,62 @@ private:
             NoteExpression next = e; fn (next);
             if (std::isfinite (next.pitchBendSemis + next.pressure + next.timbre + next.pan + next.volume)) e = next;
         };
-        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { winds.forKey (k, safely); }); return; }
-        winds.forKey (key, safely);
+        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { winds.forKey (own, safely); }); }); return; }
+        forStruck (key, [&] (NoteKey own) { winds.forKey (own, safely); });
+    }
+
+    /** What a key has struck beside its own note (Hits.h): the rest of a chord, under keys that no host knows, and how long
+        it still lasts where a key only strikes. */
+    struct Struck { NoteKey key = kInvalidNoteKey, first = 0; int many = 0; float left = -1.0f; };      // many: notes beside its own; left: seconds, less than nothing where the key decides
+    static constexpr int     kStruckMost = 48;
+    static constexpr NoteKey kStruckKeys = -1000;
+    std::array<Struck, (size_t) kStruckMost> struck {};
+    int struckKeys = 0, struckNext = 0;
+    Struck* struckBy (NoteKey key) noexcept { if (struckKeys > 0) for (auto& s : struck) if (s.key == key) return &s; return nullptr; }
+    void forgetStruck() noexcept { for (auto& s : struck) s = {}; struckKeys = 0; }
+
+    /** The note of a key, and with it whatever else that key has struck. */
+    template <typename Fn> void forStruck (NoteKey key, Fn&& fn) noexcept
+    {
+        fn (key);
+        if (const auto* s = struckBy (key)) for (int i = 0; i < s->many; ++i) fn (s->first - i);
+    }
+
+    /** A key goes down: one note, or the chord it is asked for; and where a key only strikes, all of it ends by itself. */
+    void strikeKey (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
+    {
+        const auto& H = targets.hits;
+        if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, expr); return; }
+        if (auto* s = struckBy (key)) letGo (*s, 0.5f);                                  // (the same key again: its old notes end)
+        if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, expr); return; }
+        const auto chord = HitVoicing::of (H.chord);
+        const auto& a = targets.engineA;
+        auto& s = struck[(size_t) struckNext];
+        if (s.key != kInvalidNoteKey) letGo (s, 0.5f);
+        s = { key, kStruckKeys - struckNext * HitVoicing::kMost, chord.many - 1, H.oneShot ? std::max (0.05f, a.ampAttack + a.ampDecay) : -1.0f };
+        struckNext = (struckNext + 1) % kStruckMost;
+        ++struckKeys;
+        auto ofIt = expr;
+        ofIt.part = chord.level();
+        if (H.oneShot && ofIt.lasts <= 0.0f) ofIt.lasts = s.left;                        // (the players know how long they have)
+        for (int i = 0; i < chord.many; ++i)
+        {
+            const NoteKey own = i == 0 ? key : s.first - (i - 1);
+            startVoice (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, ofIt);
+        }
+    }
+    void letGo (Struck& s, float releaseVelocity01) noexcept
+    {
+        const auto was = s;
+        s = {}; --struckKeys;
+        releaseVoice (was.key, releaseVelocity01);
+        for (int i = 0; i < was.many; ++i) releaseVoice (was.first - i, releaseVelocity01);
+    }
+    void letKeyGo (NoteKey key, float releaseVelocity01) noexcept
+    {
+        auto* s = struckBy (key);
+        if (s == nullptr)          releaseVoice (key, releaseVelocity01);
+        else if (s->left < 0.0f)   letGo (*s, releaseVelocity01);                         // (else it plays to its end)
     }
 
     void startVoice (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
@@ -304,6 +367,7 @@ private:
 public:
     void allNotesOff() noexcept
     {
+        forgetStruck();
         int count = 0;
         bowshots.stopAll (bowEvents, count);
         for (auto& v : voices) if (v.isHeld()) v.release();
@@ -328,6 +392,8 @@ public:
         winds.reset();
         granular.reset(); horn.reset();
         gate.reset();
+        hall.reset();
+        forgetStruck();
     }
 
     /** Everything that keeps sound starts clean. Notes that sound stop; the settings stay. */
@@ -344,6 +410,8 @@ public:
         gate.reset();
         saturation.reset();
         limiter.reset();
+        hall.reset();
+        forgetStruck();
         toneEnv = 0.0f;
         applyTargets (true);
     }
@@ -377,6 +445,7 @@ public:
             auto startClean = [&] { recover(); std::fill (l, l + n, 0.0f); std::fill (r, r + n, 0.0f); };
 
             if (tried > 0.0f && (tried -= dt) <= 0.0f) stopTrying();
+            if (struckKeys > 0) for (auto& s : struck) if (s.left >= 0.0f && (s.left -= dt) < 0.0f) letGo (s, 0.5f);
 
             // ---- Global modulation -----------------------------------------------
             GlobalModState g;
@@ -403,13 +472,13 @@ public:
                             if (v.isActive() && v.isHeld() && v.getKey() >= 0 && v.getKey() < BowshotsPlayer::kKeyBase)
                             {
                                 bowshots.keyDown (v.getKey(), v.getNote(), 0.8f, false);
-                                winds.noteOff (v.getKey());
-                                v.release();
+                                if (auto* s = struckBy (v.getKey())) letGo (*s, 0.5f);
+                                else { winds.noteOff (v.getKey()); v.release(); }
                             }
                     }
                     else         // keys still down play as plain notes again
                     {
-                        bowshots.forEachDownKey ([this] (int32_t k, int note, float vel) { startVoice (k, note, vel, ofPhrase()); });
+                        bowshots.forEachDownKey ([this] (int32_t k, int note, float vel) { strikeKey (k, note, vel, ofPhrase()); });
                         int count = 0;
                         bowshots.keysOff (bowEvents, count);
                         performBowEvents (count);
@@ -579,6 +648,10 @@ public:
             // ---- Trance gate -------------------------------------------------------
             gate.process (targets.gate, l, r, n, gateBeatPos, bpm);
 
+            // ---- The hall behind a hit ---------------------------------------------
+            sTail.setTarget (targets.hits.tail);
+            hall.process (sTail.next(), l, r, n);
+
             // ---- FX suite (order chosen by the user) -------------------------------
             effects.order.store (targets.fx.order, std::memory_order_relaxed);
             effects.process (l, r, n, targets.fx.v.data(), (double) bpm);
@@ -735,12 +808,15 @@ private:
         for (int e = 0; e < numEvents; ++e)
         {
             const auto& ev = bowEvents[(size_t) e];
-            if (ev.type == BowEvent::Type::noteOn)       startVoice (ev.key, ev.note, ev.value, ofPhrase (ev));
-            else if (ev.type == BowEvent::Type::noteOff) releaseVoice (ev.key, ev.value);
+            if (ev.type == BowEvent::Type::noteOn)       strikeKey (ev.key, ev.note, ev.value, ofPhrase (ev));
+            else if (ev.type == BowEvent::Type::noteOff) letKeyGo (ev.key, ev.value);
             else
             {
-                if (auto* v = findVoice (ev.key)) v->setVolume (ev.value);
-                winds.forKey (ev.key, [&ev] (NoteExpression& x) { x.volume = ev.value; });
+                forStruck (ev.key, [&] (NoteKey own)
+                {
+                    if (auto* v = findVoice (own)) v->setVolume (ev.value);
+                    winds.forKey (own, [&ev] (NoteExpression& x) { x.volume = ev.value; });
+                });
             }
         }
     }
@@ -801,6 +877,8 @@ private:
     SoftLimiter limiter;
     std::array<Lfo, 2> lfos;
     TranceGate gate;
+    HitHall hall;
+    LinearSmoother sTail;
     BowshotsPlayer bowshots;
     int  phraseColour = -1;                  // the colour of the notes of a Bowshots phrase (see NoteExpression)
     BowshotsPlayer::Events bowEvents {};

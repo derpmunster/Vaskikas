@@ -36,6 +36,7 @@ struct NoteExpression
     float volume         = 1.0f;   // linear gain, 1 = unity (FL per-note volume, VST3 NE volume)
     int   colour         = -1;     // 0..15: the note's colour in FL Studio, or its MIDI channel (-1: nobody has said). It says which part of the music the note belongs to
     float lasts          = 0.0f;   // seconds the note will be held, where the host knows it when the note starts (0: it does not)
+    float part           = 1.0f;   // how much of its level the note has as one of a chord that a single key plays (Hits.h)
     bool  straight       = false;  // the players leave out every ornament here (a phrase of Bowshots says so)
     float swell          = 0.0f;   // dB: how much harder (or softer) the players blow this note at this moment, and ..
     float vibrato        = 1.0f;   // .. how much of their vibrato it has (both from a phrase of Bowshots in parts)
@@ -291,8 +292,8 @@ public:
         const float modVol  = clampf (1.0f + mod[(size_t) ModDest::volume], 0.0f, 2.0f) * (moved && moveNow.levelDb != 0.0f ? dbToGain (moveNow.levelDb) : 1.0f);
         float gl, gr;
         equalPowerPan (pan + spreadSide * ep.voiceSpread * 0.35f + mod[(size_t) ModDest::pan], gl, gr);
-        m.gainL = gl * velGain * volume * modVol;
-        m.gainR = gr * velGain * volume * modVol;
+        m.gainL = gl * velGain * volume * modVol * expression.part;
+        m.gainR = gr * velGain * volume * modVol * expression.part;
 
         EngineAParams a = p;
         a.resonance   = clampf (p.resonance + mod[(size_t) ModDest::resonance], 0.0f, 0.95f);

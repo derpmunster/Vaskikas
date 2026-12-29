@@ -433,6 +433,15 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { filterType, 1 }, "Filter Type", kinds, 0));
     }
 
+    // What makes a hit of one key (Hits.h)
+    {
+        juce::StringArray chords;
+        for (auto* n : dsp::kHitChordNames) chords.add (n);
+        p.push_back (std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { hitChord, 1 }, "Chord on a Key", chords, 0));
+        p.push_back (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { hitOneShot, 1 }, "One Shot", false));
+        addFloat (hitTail, "Tail", Range (0.0f, 1.0f), 0.0f, percent());
+    }
+
     return { p.begin(), p.end() };
 }
 
@@ -447,6 +456,7 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     sawLevel = get (s, ParamIDs::sawLevel);   subLevel = get (s, ParamIDs::subLevel);
     detune   = get (s, ParamIDs::detune);     drift    = get (s, ParamIDs::drift);
     cutoff   = get (s, ParamIDs::cutoff);     resonance = get (s, ParamIDs::resonance);   filterType = get (s, ParamIDs::filterType);
+    hitChord = get (s, ParamIDs::hitChord);   hitOneShot = get (s, ParamIDs::hitOneShot);   hitTail = get (s, ParamIDs::hitTail);
     keyTrack = get (s, ParamIDs::keyTrack);   filterEnvAmt = get (s, ParamIDs::filterEnvAmt);
     fAttack  = get (s, ParamIDs::fAttack);    fDecay   = get (s, ParamIDs::fDecay);
     fSustain = get (s, ParamIDs::fSustain);   fRelease = get (s, ParamIDs::fRelease);
@@ -566,6 +576,9 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     a.resonance        = resonance->load();
     a.filterType       = juce::jlimit (0, (int) dsp::FilterType::count - 1, juce::roundToInt (filterType->load()));
     a.keyTrack         = keyTrack->load();
+    out.hits.chord     = juce::jlimit (0, (int) dsp::HitChord::count - 1, juce::roundToInt (hitChord->load()));
+    out.hits.oneShot   = hitOneShot->load() > 0.5f;
+    out.hits.tail      = hitTail->load();
     a.filterEnvOctaves = filterEnvAmt->load();
     a.filtAttack       = fAttack->load();
     a.filtDecay        = fDecay->load();
