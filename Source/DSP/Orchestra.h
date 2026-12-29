@@ -51,6 +51,7 @@ struct OrchestraParams
     float tremble = 0.0f;            // the strings tremble while the hit is on its way: 0 they wait .. 1
     bool  onBeat = false;            // the hit is on its way for one, two, four, eight ... beats of the song: what comes nearest to lead
     float held = 0.0f;               // violins and violas that keep the bow on the string after the blow: 0 all strings let go .. 1
+    float high = 0.0f;               // trumpets and horns up to an octave over the chord, from the hit on: 0 they are not there .. 0.7 as in the hall .. 1
     /** How long the hit is on its way at a tempo. */
     float leadAt (float bpm) const noexcept { if (! onBeat || lead < 0.15f) return lead; const float beat = 60.0f / std::max (20.0f, bpm); return beat * std::exp2 (std::round (clampf (std::log2 (lead / beat), -2.0f, 4.0f))); }
     float playersGain() const noexcept { return std::abs (players - 0.7f) < 0.002f ? 1.0f : gain (players); }

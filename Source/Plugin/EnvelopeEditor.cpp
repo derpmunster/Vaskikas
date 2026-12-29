@@ -443,9 +443,10 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         { ParamIDs::orcLeft,    "Strings left", "At nothing the strings sit as in the hall, low ones to the right. Turned up, all of them move to the left" },
         { ParamIDs::orcPlayers, "Players",   "How loud the players in front are beside the rest of the orchestra" },
         { ParamIDs::orcTremble, "Tremolo",   "The strings tremble while the hit is on its way. Needs a Lead" },
-        { ParamIDs::orcHeld,    "Held strings", "Violins and violas that keep their bows on the strings after the blow, with vibrato. Without them the winds are left alone in a long chord" } };
-    for (int i = 0; i < 12; ++i)
-        orchestra->fine (state, { 1280 + 280 * (i / 6), 318 + 26 * (i % 6), 240, FineSetting::rowHeight }, std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
+        { ParamIDs::orcHeld,    "Held strings", "Violins and violas that keep their bows on the strings after the blow, with vibrato. Without them the winds are left alone in a long chord" },
+        { ParamIDs::orcHigh,    "High brass", "Trumpets and horns up to an octave over the chord, where the violins and flutes are. They come in with the hit" } };
+    for (int i = 0; i < 13; ++i)                                                          // (the last one stands beside the heading)
+        orchestra->fine (state, i == 12 ? juce::Rectangle<int> (1560, 292, 240, FineSetting::rowHeight) : juce::Rectangle<int> (1280 + 280 * (i / 6), 318 + 26 * (i % 6), 240, FineSetting::rowHeight), std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
 
     tabs[volume]->setToggleState (true, juce::dontSendNotification);
     showTab (volume);

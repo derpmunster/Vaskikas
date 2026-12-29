@@ -2064,7 +2064,7 @@ int main (int argc, char** argv)
             const std::map<std::string, float> dry { { "hitTail", 0.0f }, { "fxRvOn", 0.0f }, { "fxDlOn", 0.0f }, { "outputGain", -24.0f } };
             const char* desks[] = { "orcWoods", "orcStrings", "orcTimpani", "orcDrum", "orcCymbals" };
             const std::vector<Event> struckOnce { { 0.0, 1, 50, 0.9f }, { 0.1, 0, 50, 0.0f } };
-            auto alone = dry; for (auto* d : desks) alone[d] = 0.0f; alone["orcHeld"] = 0.0f; alone["orcPlayers"] = 0.7f;          // (each desk beside the brass alone, whatever the preset has of them)
+            auto alone = dry; for (auto* d : desks) alone[d] = 0.0f; alone["orcHeld"] = alone["orcHigh"] = 0.0f; alone["orcPlayers"] = 0.7f;          // (each desk beside the brass alone, whatever the preset has of them)
             const auto brass = strike ("Full Orchestra in Minor", alone, struckOnce, 3.0);
             bool heard = true;
             for (auto* d : desks)
@@ -2076,7 +2076,7 @@ int main (int argc, char** argv)
             }
             check (heard, "Orchestra: every desk is heard, and none covers the brass");
 
-            auto wide = dry; wide["windHuman"] = 0.0f; wide["orcTop"] = 0.0f; wide["orcHeld"] = 0.0f; wide["orcPlayers"] = 0.56f; wide["orcWoods"] = 1.0f; wide["ampDecay"] = 0.26f;      // (what plays high up keeps its treble longer: Cutoff follows the key)
+            auto wide = dry; wide["windHuman"] = 0.0f; wide["orcTop"] = 0.0f; wide["orcHeld"] = wide["orcHigh"] = 0.0f; wide["orcPlayers"] = 0.56f; wide["orcWoods"] = 1.0f; wide["ampDecay"] = 0.26f;      // (what plays high up keeps its treble longer: Cutoff follows the key)
             const auto played = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5); wide["cutoffHome"] = 3500.0f; wide["cutoff"] = 200.0f;
             const auto closed = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5);
             const auto highs = [&] (const Struck& t) { Struck h = t; for (auto* c : { &h.l, &h.r }) for (int turn = 0; turn < 4; ++turn) { float low = 0.0f; for (auto& x : *c) { low += 0.33f * (x - low); x -= low; } } return db (h, 0.0, 0.3); };      // (over 3 kHz)
@@ -2086,7 +2086,7 @@ int main (int argc, char** argv)
             // Weight, Top and Strings left
             {
                 const auto low = [&] (const Struck& t) { Struck h = t; for (auto* c : { &h.l, &h.r }) { float a = 0.0f, b = 0.0f; for (auto& x : *c) { a += 0.013f * (x - a); b += 0.013f * (a - b); x = b; } } return db (h, 0.0, 0.4) - db (t, 0.0, 0.4); };      // (the share under 100 Hz)
-                auto sets = dry; sets["windHuman"] = 0.0f; sets["orcWeight"] = sets["orcTop"] = sets["orcLeft"] = 0.0f; sets["orcDrum"] = sets["orcTimpani"] = 0.0f;
+                auto sets = dry; sets["windHuman"] = 0.0f; sets["orcWeight"] = sets["orcTop"] = sets["orcLeft"] = sets["orcHigh"] = 0.0f; sets["orcDrum"] = sets["orcTimpani"] = 0.0f;
                 const auto plain = strike ("Full Orchestra in Minor", sets, struckOnce, 1.5);
                 sets["orcWeight"] = 1.0f; const auto heavy = strike ("Full Orchestra in Minor", sets, struckOnce, 1.5); sets["orcWeight"] = 0.0f;
                 auto bows = sets; bows["orcCymbals"] = bows["orcWoods"] = 0.0f; bows["xyY"] = 1.0f;
@@ -2109,7 +2109,7 @@ int main (int argc, char** argv)
             check (db (free, 1.6, 1.8) < db (held, 1.6, 1.8) - 20.0 && free.voices == 0, "Orchestra: a key that is up before the hit calls it off");
             // Held strings: a second after the blow the bows are still there, over the winds (winds left alone are an organ), they close with Cutoff, and they end.
             {
-                auto winds = dry; winds["orcHeld"] = 0.0f; auto bows = dry; bows["orcWoods"] = 0.0f; bows["orcPlayers"] = 0.0f; auto dark = bows; dark["cutoffHome"] = 3500.0f; dark["cutoff"] = 200.0f;
+                auto winds = dry; winds["orcHeld"] = 0.0f; auto bows = dry; bows["orcWoods"] = bows["orcHigh"] = 0.0f; bows["orcPlayers"] = 0.0f; auto dark = bows; dark["cutoffHome"] = 3500.0f; dark["cutoff"] = 200.0f;
                 const auto w = strike ("Full Orchestra in Minor", winds, struckOnce, 5.0), b = strike ("Full Orchestra in Minor", bows, struckOnce, 5.0), c = strike ("Full Orchestra in Minor", dark, struckOnce, 5.0);
                 std::printf ("  after the blow: winds %.1f dB, held strings %.1f, their highs %.1f, with Cutoff closed %.1f\n", db (w, 0.5, 0.8), db (b, 0.5, 0.8), highs (b), highs (c));
                 check (db (b, 0.5, 0.8) > db (w, 0.5, 0.8) - 1.0 && highs (c) < highs (b) - 10.0 && whole (b) && b.voices == 0, "Orchestra: the held strings carry the end of the chord");
@@ -2119,10 +2119,23 @@ int main (int argc, char** argv)
             const auto onIt = strike ("Long Road to the Hit", {}, tapped, 8.0), offIt = strike ("Long Road to the Hit", { { "orcOnBeat", 0.0f } }, tapped, 8.0);
             std::printf ("  on the beat: %.1f dB before 4 s, %.1f after; off it %.1f before 3.2 s, %.1f after\n", db (onIt, 3.85, 3.99), db (onIt, 4.0, 4.1), db (offIt, 3.05, 3.19), db (offIt, 3.2, 3.3));
             check (db (onIt, 4.0, 4.1) > db (onIt, 3.85, 3.99) + 8.0 && db (offIt, 3.2, 3.3) > db (offIt, 3.05, 3.19) + 2.0 && whole (onIt) && onIt.voices == 0, "Orchestra: the hit lands on a beat of the song, clear of the way to it");
-            auto bowsOnly = dry; for (auto* d : { "orcWoods", "orcTimpani", "orcDrum", "orcCymbals", "orcPlayers" }) bowsOnly[d] = 0.0f;
+            auto bowsOnly = dry; for (auto* d : { "orcWoods", "orcTimpani", "orcDrum", "orcCymbals", "orcPlayers", "orcHigh" }) bowsOnly[d] = 0.0f;
             const auto trembles = strike ("Long Road to the Hit", bowsOnly, tapped, 5.0); bowsOnly["orcTremble"] = 0.0f; const auto waits = strike ("Long Road to the Hit", bowsOnly, tapped, 5.0);
             std::printf ("  tremolo: %.1f dB at 1 s, %.1f at 3.5 s; without it %.1f\n", db (trembles, 0.9, 1.1), db (trembles, 3.4, 3.6), db (waits, 3.4, 3.6));
             check (db (trembles, 3.4, 3.6) > db (trembles, 0.9, 1.1) + 3.0 && db (waits, 0.5, 3.6) < -80.0, "Orchestra: the strings tremble towards the hit, and wait without Tremolo");
+            // High brass: up to an octave over the chord, there with the hit and not on the way to it; it bends with the key, closes with Cutoff, and a key that is up in time calls it off.
+            {
+                auto only = dry; for (auto* d : { "orcWoods", "orcStrings", "orcHeld", "orcTimpani", "orcDrum", "orcCymbals", "orcPlayers", "orcTremble" }) only[d] = 0.0f; only["orcHigh"] = 0.7f;
+                const double d5 = 440.0 * std::exp2 (5.0 / 12.0), f5 = 440.0 * std::exp2 (8.0 / 12.0), e5 = 440.0 * std::exp2 (7.0 / 12.0);
+                const auto up = strike ("Full Orchestra in Minor", only, struckOnce, 4.0), over = strike ("Full Orchestra in Minor", only, { { 0.0, 1, 50, 0.9f }, { 0.01, 2, 50, 2.0f }, { 0.1, 0, 50, 0.0f } }, 4.0);
+                auto dark = only; dark["cutoffHome"] = 3500.0f; dark["cutoff"] = 200.0f; const auto closed2 = strike ("Full Orchestra in Minor", dark, struckOnce, 4.0);
+                const auto road = strike ("Long Road to the Hit", only, tapped, 8.0); only["hitOneShot"] = 0.0f; const auto off = strike ("Long Road to the Hit", only, { { 0.0, 1, 50, 0.95f }, { 3.95, 0, 50, 0.0f } }, 6.0);
+                std::printf ("  High brass: D5 %.1f dB, F5 %.1f, between them %.1f; bent by two keys, E5 %.1f; highs %.1f, with Cutoff closed %.1f; on the road %.1f before the hit, %.1f at it, %.1f where the key was up in time\n",
+                             at (up, 0.1, 0.4, d5), at (up, 0.1, 0.4, f5), at (up, 0.1, 0.4, e5), at (over, 0.1, 0.4, e5), highs (up), highs (closed2), db (road, 0.0, 3.95), db (road, 4.0, 4.3), db (off, 0.0, 5.0));
+                check (at (up, 0.1, 0.4, d5) > at (up, 0.1, 0.4, e5) + 12.0 && at (up, 0.1, 0.4, f5) > at (up, 0.1, 0.4, e5) + 12.0 && at (over, 0.1, 0.4, e5) > at (up, 0.1, 0.4, e5) + 12.0, "Orchestra: High brass stands an octave over the chord, and bends with the key");
+                check (highs (closed2) < highs (up) - 10.0 && whole (up) && up.voices == 0, "Orchestra: High brass closes with Cutoff, and ends");
+                check (db (road, 0.0, 3.95) < -80.0 && db (road, 4.0, 4.3) > -60.0 && db (off, 0.0, 5.0) < -80.0, "Orchestra: High brass comes in with the hit, and not at all when it is called off");
+            }
         }
     }
 

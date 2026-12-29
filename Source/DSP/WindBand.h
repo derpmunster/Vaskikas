@@ -81,6 +81,13 @@ inline const WindGroup* windGroups() noexcept
 }
 /** One list for the panel: the soloists, then room for more of them, then the groups. */
 inline constexpr int kWindFirstGroup = 40, kWindOrgan = 60, kWindChoices = 96;
+/** Trumpets and horns on top of a whole orchestra (Orchestra.h), at the heights that a loud chord of Beethoven has them. Nobody can choose them, so they are not in the list. */
+inline constexpr int kWindHigh = 59;
+inline const WindGroup& windGroupAt (int choice) noexcept
+{
+    static const WindGroup high { "High Brass", false, 2, { { idTrumpet, 2, 66, 84, 0, 0.7f }, { idHorn, 2, 57, 76, -1, -1.4f } } };
+    return choice == kWindHigh ? high : windGroups()[choice - kWindFirstGroup];
+}
 inline constexpr int kMachineFirst = 24;      // where the machine tones begin among the second instruments (WindParams::other)
 inline const char* windChoiceName (int choice) noexcept
 {
@@ -174,7 +181,8 @@ public:
     void setModWheel (float v) noexcept { wheel = clampf (v, 0.0f, 1.0f); }
 
     //==============================================================================
-    void noteOn (NoteKey key, int note, float velocity, const NoteExpression& e) noexcept
+    /** later: seconds until they come in. A key that is up before that calls them off. */
+    void noteOn (NoteKey key, int note, float velocity, const NoteExpression& e, float later = 0.0f) noexcept
     {
         if (want.choice == kWindOrgan) { organ.noteOn (key, note, e); return; }
         const int color = clampi (e.colour, 0, 15); auto& c = colors[(size_t) color];
@@ -199,6 +207,8 @@ public:
         const bool slurs = goesOn && lane != (int) WindLane::tongued && lane != (int) WindLane::staccato && lane != (int) WindLane::accented && lane != (int) WindLane::doubleTongue && lane != (int) WindLane::soft;
         line->expression = e; line->color = color; line->held = true; line->active = true; line->age = ++ages; line->velocity = velocity; line->lasts = e.lasts;
         play (*line, note, velocity, lane, slurs, c, e.lasts);
+        line->comesLater = later > kComesIn;
+        if (line->comesLater) for (int i = 0; i < line->players; ++i) { auto& d = line->desks[(size_t) i]; d.part.rest(); d.wait = later + std::max (0.0f, d.wait); }
         line->began = clock; c.last = clock; c.any = true;
     }
 
@@ -261,10 +271,11 @@ public:
 private:
     static constexpr double kTogether = 0.035;
     struct Key { NoteKey key; int note; float velocity; };
+    static constexpr float kComesIn = 0.1f;      // seconds: who waits longer than this is not late, but has not come in yet
     struct Desk { WindPart part; bool live = false, front = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f, thin = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
     struct Line
     {
-        std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
+        std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false, comesLater = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
         float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; OvertoneFilter filter; float octaves = 0.0f, envelope = 0.0f, envelopeNow = 0.0f; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f, swell = 0.0f, vibrato = 1.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
@@ -299,14 +310,14 @@ private:
         };
         const float size = want.players <= 0.5f ? 2.0f * want.players : 1.0f + 2.0f * (want.players - 0.5f);
         const auto count = [&] (int players) { return std::max (1, (int) std::lround (1.0f + (float) (players - 1) * size + (want.players > 0.5f && players == 1 ? size - 1.0f : 0.0f))); };
-        if (want.choice < kWindFirstGroup || want.choice >= kWindFirstGroup + kWindGroups)
+        if (want.choice != kWindHigh && (want.choice < kWindFirstGroup || want.choice >= kWindFirstGroup + kWindGroups))
         {
             const int players = want.players <= 0.5f ? 1 : clampi (1 + (int) std::lround (10.0f * (want.players - 0.5f)), 1, kDesks);
             add (clampi (want.choice, 0, kWindInstruments - 1), players, 0.0f, 0.0f);
         }
         else
         {
-            const auto& g = windGroups()[want.choice - kWindFirstGroup];
+            const auto& g = windGroupAt (want.choice);
             if (g.oneEach)
             {
                 int best = 0; float least = 1.0e9f;
@@ -441,7 +452,7 @@ private:
     {
         l.held = false;
         const float sounded = (float) (clock - l.began); const bool tap = l.lasts <= 0.0f && sounded < 0.16f;      // (nobody said how long it would be: a tap is a short note)
-        for (int i = 0; i < l.players; ++i) { auto& d = l.desks[(size_t) i]; if (d.wait >= 0.0f) { start (d); } d.part.end (tap); d.out = 0.0f; }
+        for (int i = 0; i < l.players; ++i) { auto& d = l.desks[(size_t) i]; if (l.comesLater && d.wait >= 0.0f) { d.wait = -1.0f; continue; } if (d.wait >= 0.0f) { start (d); } d.part.end (tap); d.out = 0.0f; }
     }
 
     //==============================================================================
@@ -471,6 +482,7 @@ private:
             for (int i = 0; i < kDesks; ++i)
             {
                 auto& d = l.desks[(size_t) i]; if (! d.live) continue;
+                if (d.wait > kComesIn) { d.wait -= dt; alive = true; continue; }
                 if (d.wait >= 0.0f && (d.wait -= dt) < 0.0f) start (d);
                 const auto& w = windInstruments()[d.instrument];
                 // Air: whoever holds a long note among others leaves it for a moment and comes back softly, one at a time.
@@ -496,7 +508,7 @@ private:
                 if (color.mute != nullptr && want.mute == (int) WindMute::stopped) color.bright += 8.0f * muted;
                 color.bright += 14.0f * (l.expression.timbre - 0.5f) + l.modBright;
                 // (The trombone and the large sections were approved as they are, 28 Dec 2026: they stay so, until they are given a ring.)
-                color.whole = (d.instrument != idTrombone || ring) && ! windInstruments()[d.instrument].asRecorded && (d.front || ring || want.choice < kWindFirstGroup || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet || want.choice == kWindFirstGroup + kStreetHorns);
+                color.whole = (d.instrument != idTrombone || ring) && ! windInstruments()[d.instrument].asRecorded && (d.front || ring || want.choice < kWindFirstGroup || want.choice == kWindHigh || want.choice == kWindFirstGroup + kPopHorns || want.choice == kWindFirstGroup + kSaxQuartet || want.choice == kWindFirstGroup + kStreetHorns);
                 color.rugged = (d.front || want.choice < kWindFirstGroup) && (d.instrument == idTuba || d.instrument == idBassoon || d.instrument == idAltoSax || d.instrument == idTenorSax || d.instrument == idBariSax || d.instrument == idSopranoSax || d.instrument == idFlugelhorn || d.instrument == idBaritone || d.instrument == idBassTrombone);
                 d.thin = l.held ? 0.0f : d.thin + (want.endsThin - d.thin) * std::min (1.0f, dt / 0.03f); color.thin = 20.0f * d.thin;
                 d.part.render (d.front ? front[d.place] : mono[d.place], gain, ask, color); l.loudest = std::max (l.loudest, d.part.getLevel());

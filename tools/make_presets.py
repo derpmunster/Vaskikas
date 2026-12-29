@@ -134,8 +134,9 @@ def with_its_phrase(trims):
         change = min(LIFT, max(0.0, QUIET - float(loud))); change = min(change, PEAK - float(peak))
         if change < 0 or change > 0: trims[name] = round(max(-24.0, min(6.0, trims[name] + change)), 2)
 
+built = []
 def measured(bank=ROOT / "Presets/Factory.jbank"):
-    subprocess.run(["g++", "-std=c++20", "-O2", str(ROOT / "tools/preset_stats.cpp"), "-o", "/tmp/preset_stats", "-lpthread"], check=True)
+    if not built: subprocess.run(["g++", "-std=c++20", "-O2", str(ROOT / "tools/preset_stats.cpp"), "-o", "/tmp/preset_stats", "-lpthread"], check=True); built.append(1)              # (once a run)
     subprocess.run(["/tmp/preset_stats", str(bank), "/tmp/stats.csv"], check=True)
     rows = [l.split("\t") for l in open("/tmp/stats.csv").read().splitlines()][1:]
     return {r[0]: dict(peak=float(r[1]), loud=float(r[2]), low=float(r[3]), bright=float(r[4]), attack=float(r[5]), ok=r[7] == "1") for r in rows}

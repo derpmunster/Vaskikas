@@ -621,7 +621,7 @@ def edge(saw=.7, sub=.6, much=.62, cutoff=1500): return dict(xyY=much, sawLevel=
 def swells_to(lead, last=.35, deep=-.72, ends=.3): return grows(lead, deep) | dict(modCurveD=-.85, orcLead=lead) | env(.01, lead + last, 1, ends)          # the brass climbs while cymbals and timpani roll, and everybody arrives together
 
 add("Cinematic Hits", "Orchestral", "Acoustic", group("brass", **LOUD), [
-("Full Orchestra in Minor", all_play("accented") | hit("minor", .6, .8, .5) | orchestra(woods=.68, strings=1, timpani=.72, drum=.66, cymbals=.36, length=.8, **wide(.9, 1, .75), players=.5, held=1) | gives(-.18) | dict(windBright=.6, windHuman=.7), "Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals."),
+("Full Orchestra in Minor", all_play("accented") | hit("minor", .6, .8, .5) | orchestra(woods=.68, strings=1, timpani=.72, drum=.66, cymbals=.36, length=.8, **wide(.9, 1, .75), players=.5, held=1, high=.8) | gives(-.18) | dict(windBright=.6, windHuman=.7), "Everybody on one key: trumpets and horns, woodwinds, strings, timpani, bass drum and cymbals."),
 ("Full Orchestra in Major", all_play("accented") | hit("major", .58, .5, .45) | orchestra(woods=.7, strings=.8, timpani=.76, drum=.78, cymbals=.68, length=.52, **wide(.9)) | dict(windBright=.7), "The same hall on its best day."),
 ("Orchestra in Octaves", all_play("accented") | hit("octaves", .52, .36) | orchestra(woods=.72, strings=.86, drum=.7, length=.42, **wide(.9, 1, .65)) | dict(windBright=.62), "One note from the basses to the piccolo. Fits any chord under it."),
 ("Short Tutti", all_play("staccato") | hit("major", .3, .1, .1) | orchestra(woods=.65, timpani=.68, drum=.4, cymbals=0, length=.12) | dict(windStage=.35), "Dry and quick, for the steps before the last chord."),
@@ -644,5 +644,5 @@ add("Cinematic Hits", "Pop", "Unique", group("brass", **LOUD), [
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
 ("Roll into the Hit", hit("minor", .55) | orchestra(timpani=.75, drum=.75, cymbals=.75, length=.45) | swells_to(1.6), "Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat."),
-("Long Road to the Hit", all_play("accented") | hit("fifth", .65) | orchestra(woods=.48, strings=1, timpani=.74, drum=.78, cymbals=.45, length=.85, **wide(.85, 1, .85), players=.42, tremble=.75, onBeat=1, held=1) | swells_to(3.2, .7, -.85, .6), "Violins tremble, flutes and brass climb, and everybody strikes on a beat of the song: about three seconds after the key, two bars at 150, one at 75."),
+("Long Road to the Hit", all_play("accented") | hit("fifth", .65) | orchestra(woods=.48, strings=.94, timpani=.74, drum=.78, cymbals=.45, length=.85, **wide(.85, 1, .85), players=.42, tremble=.81, onBeat=1, held=1, high=.8) | swells_to(3.2, .7, -.85, .6), "Violins tremble, flutes and brass climb, and everybody strikes on a beat of the song: about three seconds after the key, two bars at 150, one at 75."),
 ])

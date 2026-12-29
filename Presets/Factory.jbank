@@ -12839,7 +12839,7 @@
     <Param id="outputGain" value="0.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Orchestra in Minor" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
-                   description="Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals.">
+                   description="Everybody on one key: trumpets and horns, woodwinds, strings, timpani, bass drum and cymbals.">
     <Param id="windOn" value="1"/>
     <Param id="xyY" value="1"/>
     <Param id="filterEnvAmt" value="0"/>
@@ -12889,6 +12889,7 @@
     <Param id="orcLeft" value="0.75"/>
     <Param id="orcPlayers" value="0.5"/>
     <Param id="orcHeld" value="1"/>
+    <Param id="orcHigh" value="0.8"/>
     <Param id="modEnvA" value="0.4"/>
     <Param id="modEnvD" value="0.1"/>
     <Param id="modEnvS" value="1"/>
@@ -12897,7 +12898,7 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.18"/>
-    <Param id="outputGain" value="-16.06"/>
+    <Param id="outputGain" value="-16.47"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Orchestra in Major" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="The same hall on its best day.">
@@ -13688,7 +13689,7 @@
     <Param id="ampDecay" value="3.9"/>
     <Param id="ampSustain" value="1"/>
     <Param id="orcWoods" value="0.48"/>
-    <Param id="orcStrings" value="1"/>
+    <Param id="orcStrings" value="0.94"/>
     <Param id="orcTimpani" value="0.74"/>
     <Param id="orcDrum" value="0.78"/>
     <Param id="orcCymbals" value="0.45"/>
@@ -13698,9 +13699,10 @@
     <Param id="orcTop" value="1"/>
     <Param id="orcLeft" value="0.85"/>
     <Param id="orcPlayers" value="0.42"/>
-    <Param id="orcTremble" value="0.75"/>
+    <Param id="orcTremble" value="0.81"/>
     <Param id="orcOnBeat" value="1"/>
     <Param id="orcHeld" value="1"/>
+    <Param id="orcHigh" value="0.8"/>
     <Param id="modEnvA" value="0.001"/>
     <Param id="modEnvD" value="3.2"/>
     <Param id="modEnvS" value="0"/>
@@ -13710,6 +13712,6 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.85"/>
-    <Param id="outputGain" value="-12.42"/>
+    <Param id="outputGain" value="-12.69"/>
   </VaskikasPreset>
 </VaskikasBank>

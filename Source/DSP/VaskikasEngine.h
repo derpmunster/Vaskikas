@@ -119,7 +119,7 @@ public:
             voices[(size_t) i].prepare (sr, i);
 
         ensemble.prepare (sr);
-        winds.prepare (sr); woods.prepare (sr); orchestra.prepare (sr);
+        winds.prepare (sr); woods.prepare (sr); heights.prepare (sr); orchestra.prepare (sr);
         granular.prepare (sr, 0x6A0001u);
         horn.prepare (sr);
         saturation.prepare (sr);
@@ -150,7 +150,7 @@ public:
     {
         for (auto& v : voices) v.hardReset();
         ensemble.reset();
-        winds.reset(); woods.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         saturation.reset();
         limiter.reset();
@@ -270,8 +270,8 @@ private:
             NoteExpression next = e; fn (next);
             if (std::isfinite (next.pitchBendSemis + next.pressure + next.timbre + next.pan + next.volume)) e = next;
         };
-        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); }); }); return; }
-        forStruck (key, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); });
+        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); heights.forKey (own, safely); }); }); return; }
+        forStruck (key, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); heights.forKey (own, safely); });
     }
 
     /** What a key has struck beside its own note (Hits.h): the rest of a chord, under keys that no host knows, and how long
@@ -330,16 +330,21 @@ private:
         }
         // (the woodwinds stand an octave over the brass, and leave the basses to them)
         if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, O.top > 0.0f && note >= 60 && note < 72 ? note + 24 : note < 72 ? note + 12 : note, velocity, expr); }     // (Top: the high ones go up where nobody covers them)
+        // (trumpets and horns where a score has them in a tutti: up to an octave over the chord. They have nothing to do before the hit, and come in with it)
+        const int up = note < 72 ? note + 12 : note;
+        if (O.high > 0.0f && (first || note >= 48) && up >= 57 && up <= 84) { setHeights (0.0f); heights.noteOn (key, up, velocity, expr, O.lead); }
     }
-    void setWoods (float breath) noexcept
+    void setWoods (float breath) noexcept { woods.setParameters (behindThem (kWoodwinds, breath)); }
+    void setHeights (float breath) noexcept { auto w = behindThem (kWindHigh, breath); w.players = std::min (w.players, 0.5f); w.bright += 0.25f; heights.setParameters (w); }
+    WindParams behindThem (int who, float breath) const noexcept
     {
         WindParams w = targets.winds;
-        w.on = true; w.choice = kWoodwinds; w.other = -1; w.mute = 0; w.muteOpen = 0.0f; w.chamber = 0.0f;
+        w.on = true; w.choice = who; w.other = -1; w.mute = 0; w.muteOpen = 0.0f; w.chamber = 0.0f;
         w.stage = std::min (1.0f, w.stage + 0.15f); w.blow = breath; w.tune = targets.expression.masterTuneSemis;
         const auto& a = targets.engineA;
         w.filter = { a.filterType, a.cutoffHz, a.cutoffHomeHz, a.resonance, a.keyTrack, 0.0f, 0.0f };
         if (targets.orchestra.held > 0.0f) w.vibrato = std::max (w.vibrato, 0.75f);         // (beside bows that swing nobody blows a straight pipe)
-        woods.setParameters (w);
+        return w;
     }
     static constexpr int kWoodwinds = kWindFirstGroup + 8;                  // Orchestral Woodwinds
     void letGo (Struck& s, float releaseVelocity01) noexcept
@@ -392,7 +397,7 @@ private:
 
     void releaseVoice (NoteKey key, float releaseVelocity01) noexcept
     {
-        winds.noteOff (key); woods.noteOff (key);
+        winds.noteOff (key); woods.noteOff (key); heights.noteOff (key);
         if (auto* v = findVoice (key, true))
             v->release (releaseVelocity01);
     }
@@ -404,7 +409,7 @@ public:
         int count = 0;
         bowshots.stopAll (bowEvents, count);
         for (auto& v : voices) if (v.isHeld()) v.release();
-        winds.allNotesOff(); woods.allNotesOff();
+        winds.allNotesOff(); woods.allNotesOff(); heights.allNotesOff();
     }
 
     /** Bowshots Play / Pause / Stop (0 stop, 1 play, 2 pause). Audio thread. */
@@ -422,7 +427,7 @@ public:
         fxExtras.reset();
         for (auto& v : voices) v.kill();
         ensemble.reset();
-        winds.reset(); woods.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         gate.reset();
         hall.reset();
@@ -438,7 +443,7 @@ public:
         effects.flush();
         fxExtras.reset();
         ensemble.reset();
-        winds.reset(); woods.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         gate.reset();
         saturation.reset();
@@ -510,7 +515,7 @@ public:
                             {
                                 bowshots.keyDown (v.getKey(), v.getNote(), 0.8f, false);
                                 if (auto* s = struckBy (v.getKey())) letGo (*s, 0.5f);
-                                else { winds.noteOff (v.getKey()); woods.noteOff (v.getKey()); v.release(); }
+                                else { winds.noteOff (v.getKey()); woods.noteOff (v.getKey()); heights.noteOff (v.getKey()); v.release(); }
                             }
                     }
                     else         // keys still down play as plain notes again
@@ -659,6 +664,15 @@ public:
                 const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods) * dbToGain (4.0f * targets.orchestra.top) * onTheWay;
                 for (int i = 0; i < n; ++i) { wl[i] += g * bl[i]; wr[i] += g * br[i]; }
             }
+            if (heights.isActive())
+            {
+                setHeights (globalMod[(size_t) ModDest::breath]);
+                for (auto& v : voices) if (v.isActive() && v.isHeld()) { const auto& m = v.getAddedModulation(); heights.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]); }
+                float bl[kControlBlock] = {}, br[kControlBlock] = {};
+                heights.render (bl, br, n);
+                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.high);
+                for (int i = 0; i < n; ++i) { wl[i] += g * bl[i]; wr[i] += g * br[i]; }
+            }
             if (orchestra.isActive())
             {
                 for (auto& v : voices) if (v.isActive()) orchestra.bend (v.getKey(), v.getExpression().pitchBendSemis + v.getAddedModulation()[(size_t) ModDest::pitch] + targets.expression.masterTuneSemis);
@@ -783,7 +797,7 @@ public:
         holds it as a key. Wrappers that own their voices (FL Studio) hand a note back once false. */
     bool isKeyAlive (NoteKey key) const noexcept
     {
-        return getVoiceForKey (key) != nullptr || winds.isKeyAlive (key) || woods.isKeyAlive (key) || bowshots.isDownKey (key);
+        return getVoiceForKey (key) != nullptr || winds.isKeyAlive (key) || woods.isKeyAlive (key) || heights.isKeyAlive (key) || bowshots.isDownKey (key);
     }
 
     const std::array<PerNoteVoice, kNumVoices>& getVoices() const noexcept { return voices; }
@@ -858,7 +872,7 @@ private:
         for (size_t i = 0; i < count; ++i)
         {
             if (auto* v = findVoice (all[i].first)) v->setMoves (all[i].second);
-            for (auto* band : { &winds, &woods }) band->forKey (all[i].first, [&] (NoteExpression& x) { x.swell = blown[i]; x.vibrato = vibrato[i]; });
+            for (auto* band : { &winds, &woods, &heights }) band->forKey (all[i].first, [&] (NoteExpression& x) { x.swell = blown[i]; x.vibrato = vibrato[i]; });
         }
     }
 
@@ -874,7 +888,7 @@ private:
                 forStruck (ev.key, [&] (NoteKey own)
                 {
                     if (auto* v = findVoice (own)) v->setVolume (ev.value);
-                    for (auto* band : { &winds, &woods }) band->forKey (own, [&ev] (NoteExpression& x) { x.volume = ev.value; });
+                    for (auto* band : { &winds, &woods, &heights }) band->forKey (own, [&ev] (NoteExpression& x) { x.volume = ev.value; });
                 });
             }
         }
@@ -946,7 +960,7 @@ private:
     std::array<PerNoteVoice, kNumVoices> voices;
     PerNoteVoice* newestVoice = nullptr;
     Ensemble ensemble;
-    WindBand winds, woods;
+    WindBand winds, woods, heights;                     // the players, the woodwinds behind them, trumpets and horns over them
     Orchestra orchestra;
     ToneCurve orcCurve; ToneCurve::State orcState[2][2]; float orcFiltered = 0.0f;
     /** Hit on the beat: the whole way to it is as long as the song's beats say. */

@@ -458,6 +458,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         addFloat (orcTremble, "Orchestra Strings Tremble", Range (0.0f, 1.0f), 0.0f, percent());
         p.push_back (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { orcOnBeat, 1 }, "Orchestra Hit on the Beat", false));
         addFloat (orcHeld, "Orchestra Held Strings", Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcHigh, "Orchestra High Brass", Range (0.0f, 1.0f), 0.0f, percent());
     }
 
     return { p.begin(), p.end() };
@@ -483,7 +484,7 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     orcLength = get (s, ParamIDs::orcLength);
     orcLead = get (s, ParamIDs::orcLead);
     orcWeight = get (s, ParamIDs::orcWeight); orcTop = get (s, ParamIDs::orcTop); orcLeft = get (s, ParamIDs::orcLeft);
-    orcPlayers = get (s, ParamIDs::orcPlayers); orcTremble = get (s, ParamIDs::orcTremble); orcOnBeat = get (s, ParamIDs::orcOnBeat); orcHeld = get (s, ParamIDs::orcHeld);
+    orcPlayers = get (s, ParamIDs::orcPlayers); orcTremble = get (s, ParamIDs::orcTremble); orcOnBeat = get (s, ParamIDs::orcOnBeat); orcHeld = get (s, ParamIDs::orcHeld); orcHigh = get (s, ParamIDs::orcHigh);
     keyTrack = get (s, ParamIDs::keyTrack);   filterEnvAmt = get (s, ParamIDs::filterEnvAmt);
     fAttack  = get (s, ParamIDs::fAttack);    fDecay   = get (s, ParamIDs::fDecay);
     fSustain = get (s, ParamIDs::fSustain);   fRelease = get (s, ParamIDs::fRelease);
@@ -606,7 +607,7 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     out.hits.chord     = juce::jlimit (0, (int) dsp::HitChord::count - 1, juce::roundToInt (hitChord->load()));
     out.hits.oneShot   = hitOneShot->load() > 0.5f;
     out.hits.tail      = hitTail->load();
-    out.orchestra      = { orcWoods->load(), orcStrings->load(), orcTimpani->load(), orcDrum->load(), orcCymbals->load(), orcLength->load(), orcLead->load(), orcWeight->load(), orcTop->load(), orcLeft->load(), orcPlayers->load(), orcTremble->load(), orcOnBeat->load() > 0.5f, orcHeld->load() };
+    out.orchestra      = { orcWoods->load(), orcStrings->load(), orcTimpani->load(), orcDrum->load(), orcCymbals->load(), orcLength->load(), orcLead->load(), orcWeight->load(), orcTop->load(), orcLeft->load(), orcPlayers->load(), orcTremble->load(), orcOnBeat->load() > 0.5f, orcHeld->load(), orcHigh->load() };
     a.filterEnvOctaves = filterEnvAmt->load();
     a.filtAttack       = fAttack->load();
     a.filtDecay        = fDecay->load();
