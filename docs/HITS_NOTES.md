@@ -15,7 +15,7 @@
 - Held strings (from the notes of round 5: still an organ). There was none: the bows were off the strings after 0.4 s, and from there on the woodwinds stood alone, 30 dB over everything else. Pipes that hold a chord by themselves are an organ, whatever they are made of. `orcHeld` keeps violins and violas on the string to the end of the note (`sings` in `StringDesks::strike`: a slow start, vibrato, and a bow that gives way), one and two octaves up with Top. Measure a hit part by part after its blow, not only at it.
 - Cutoff and Type reach all of it, and rest where the preset has them.
 
-**Load,** 48 kHz: one key of a full hit 2 to 11 % of a core, four keys 7 to 35 % (the hits with a lead are the costly ones).
+**Load,** 48 kHz: one key of a full hit 2 to 10 % of a core, four keys 6 to 28 % (the hits with a lead are the costly ones: up to 43 wind players at once). Six tenths of it are the tones of those players: see "What a player costs" in `WIND_NOTES.md`.
 
 **Beside a recording:** the first chord of Beethoven's Seventh in the PHENICX set (zenodo 840025, a file for every player) has its strength in the same bands within a few dB. The players of that recording begin up to a tenth of a second apart; ours land within a few milliseconds, since a hit has to sit on the beat with a drum.
 

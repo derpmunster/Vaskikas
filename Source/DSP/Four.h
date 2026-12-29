@@ -17,6 +17,9 @@
 */
 #pragma once
 
+#include <cstdint>
+#include <cstring>
+
 #if defined (__SSE2__) || defined (_M_X64) || (defined (_M_IX86_FP) && _M_IX86_FP >= 2)
  #define VASKIKAS_FOUR_SSE 1
  #include <emmintrin.h>
@@ -41,6 +44,12 @@ struct Four
     Four (float x) noexcept : v (_mm_set1_ps (x)) {}
     static Four of (float a, float b, float c, float d) noexcept { return _mm_setr_ps (a, b, c, d); }
     static Four from (const float* p) noexcept { return _mm_loadu_ps (p); }
+    /** Four small whole numbers of a table. */
+    static Four fromBytes (const std::int8_t* p) noexcept
+    {
+        int all; std::memcpy (&all, p, 4); __m128i x = _mm_cvtsi32_si128 (all); x = _mm_unpacklo_epi8 (x, x); x = _mm_unpacklo_epi16 (x, x);
+        return _mm_cvtepi32_ps (_mm_srai_epi32 (x, 24));
+    }
     void to (float* p) const noexcept          { _mm_storeu_ps (p, v); }
     friend Four operator+ (Four a, Four b) noexcept { return _mm_add_ps (a.v, b.v); }
     friend Four operator- (Four a, Four b) noexcept { return _mm_sub_ps (a.v, b.v); }
@@ -71,6 +80,7 @@ struct Four
     Four (float x) noexcept : v (vdupq_n_f32 (x)) {}
     static Four of (float a, float b, float c, float d) noexcept { const float x[4] { a, b, c, d }; return vld1q_f32 (x); }
     static Four from (const float* p) noexcept { return vld1q_f32 (p); }
+    static Four fromBytes (const std::int8_t* p) noexcept { return of ((float) p[0], (float) p[1], (float) p[2], (float) p[3]); }
     void to (float* p) const noexcept          { vst1q_f32 (p, v); }
     friend Four operator+ (Four a, Four b) noexcept { return vaddq_f32 (a.v, b.v); }
     friend Four operator- (Four a, Four b) noexcept { return vsubq_f32 (a.v, b.v); }
@@ -92,6 +102,7 @@ struct Four
     Four (float a, float b, float c, float d) noexcept : v { a, b, c, d } {}
     static Four of (float a, float b, float c, float d) noexcept { return { a, b, c, d }; }
     static Four from (const float* p) noexcept { return { p[0], p[1], p[2], p[3] }; }
+    static Four fromBytes (const std::int8_t* p) noexcept { return { (float) p[0], (float) p[1], (float) p[2], (float) p[3] }; }
     void to (float* p) const noexcept          { for (int i = 0; i < 4; ++i) p[i] = v[i]; }
     friend Four operator+ (Four a, Four b) noexcept { return { a.v[0] + b.v[0], a.v[1] + b.v[1], a.v[2] + b.v[2], a.v[3] + b.v[3] }; }
     friend Four operator- (Four a, Four b) noexcept { return { a.v[0] - b.v[0], a.v[1] - b.v[1], a.v[2] - b.v[2], a.v[3] - b.v[3] }; }

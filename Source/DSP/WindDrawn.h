@@ -54,6 +54,26 @@ struct WindColor
     }
 };
 
+/** What is the same for every player and at every moment, worked out once: where an overtone stands, and the heights of an uneven tube. */
+struct WindLadder
+{
+    static constexpr int kOver = windtone::kOvertones, kGroups = 11, kUnder = 64, kSteps = 200;
+    alignas (16) float high[kOver], in[kOver], out[kOver];      // how high it is (1: the tenth), and how much it has of the second and of the first of two groups that wander together
+    int   group[kOver];                                          // the first of the two
+    float height[kSteps];                                        // step i - kUnder of the tube
+    WindLadder() noexcept
+    {
+        for (int k = 0; k < kOver; ++k)
+        {
+            high[k] = std::min (1.6f, (float) k * (1.0f / 9.0f)); const float g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f));
+            group[k] = (int) g; in[k] = g - (float) group[k]; out[k] = 1.0f - in[k];
+        }
+        for (int i = 0; i < kSteps; ++i) height[i] = 5.5556f * hash ((i - kUnder) * 7 + 3);
+    }
+    static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 4.1f) * 43758.547f; return 0.18f * (v - std::floor (v)); }
+};
+inline const WindLadder windLadder;
+
 class DrawnWind
 {
 public:
@@ -65,7 +85,7 @@ public:
         for (int i = 0; i < 4; ++i) hiss.setSeed (i, seed * (2u * (uint32_t) i + 3u) + 0x51ED27u);
         for (auto& w : slow) { w.prepare (sr / (float) block, 0.30f); w.start (rng); }
         for (auto& w : quick) { w.prepare (sr / (float) block, 0.030f); w.start (rng); }
-        for (int k = 0; k < kOver; ++k) { const float a = 6.2831853f * hash (k); turnC[k] = std::cos (a); turnS[k] = std::sin (a); amp[k] = 0.0f; }
+        for (int k = 0; k < kOver; ++k) { const float a = 6.2831853f * WindLadder::hash (k); turnC[k] = std::cos (a); turnS[k] = std::sin (a); amp[k] = 0.0f; }
         for (int b = 0; b < kBands; ++b)
         {
             const float g = std::tan (3.14159265f * std::min (kCentre[b], 0.45f * sr) / sr), k = 0.65f;
@@ -100,25 +120,39 @@ public:
         const float whole = 0.1f * gain * dbToGain (b.level + 0.9f * strain * shiver), lively = b.lively * (1.0f + 0.5f * strain);
         const float calm = color.rugged ? 1.0f - 0.6f * clampf (0.1f * (b.level + 4.0f), 0.0f, 1.0f) : 1.0f;      // (measured, 28 Dec 2026: loud overtones of a sax wander by 1 to 3 dB, not by 5)
         for (int g = 0; g < kGroups; ++g) { slowNow[g] = slow[g].next (rng); quickNow[g] = quick[g].next (rng); }
-        // Every overtone's level: the table, the loudness, and its own wandering.
-        alignas (16) float next[kOver];
-        const int count = std::min (kOver, (int) (0.46f / dp));
-        for (int k = 0; k < kOver; ++k)
+        // Every overtone's level: the table, the loudness, and its own wandering. Four at a time, and every sum in the order that it always had: not a sample is different.
+        alignas (16) float next[kOver], level[kOver], rises[kOver];
+        const int count = std::min (kOver, (int) (0.46f / dp)), drawn = overtones ? count : 0;
+        const Four third (1.0f / 1.5f), quarter (0.25f), upper (f), lower4 (1.0f - f), upper1 (f1), lower1 (1.0f - f1), morph (color.morph);
+        for (int k = 0; k < drawn; k += 4)
         {
-            if (k >= count) { next[k] = 0.0f; continue; }
-            float base = ((1.0f - f) * (float) b0[k] + f * (float) b0[k + kRow]) * (1.0f / 1.5f), slope = ((1.0f - f) * (float) s0[k] + f * (float) s0[k + kRow]) * 0.25f;
-            mixed (base, slope, k);
-            if (color.mute != nullptr) base += color.muted * WindColor::along (color.mute, hz * (float) (k + 1));
-            if (color.thin > 0.0f && hz * (float) (k + 1) < WindColor::kThinUnder) base -= color.thin * std::log2 (WindColor::kThinUnder / (hz * (float) (k + 1)));
-            const float high = std::min (1.6f, (float) k * (1.0f / 9.0f)), g = std::min ((float) (kGroups - 1) - 0.01f, 2.2f * std::log2 ((float) k + 1.0f)); const int j = (int) g; const float h = g - (float) j;
-            if (loud > 0.0f) base += loud * WindColor::along (life.blare, hz * (float) (k + 1));
-            if (color.rugged && k > 0) base += uneven (hz * (float) (k + 1), k);
-            const float own = calm * lively * ((life.lowSlow + (life.highSlow - life.lowSlow) * high) * ((1.0f - h) * slowNow[j] + h * slowNow[j + 1])
-                            + (life.lowFast + (life.highFast - life.lowFast) * high) * ((1.0f - h) * quickNow[j] + h * quickNow[j + 1])) + life.follow * high * b.stir;
-            const float kept = kMostWander * std::tanh (own / kMostWander);      // (a player's tone moves, but no part of it ever breaks out)
-            const float wide = calm * lively * (life.lowSlow + (life.highSlow - life.lowSlow) * high);
-            next[k] = ! overtones ? 0.0f : whole * std::exp (0.115129f * (base + slope * x + kept - 0.0133f * wide * wide - (late + b.dark - color.bright) * high));
+            Four base = (lower4 * Four::fromBytes (b0 + k) + upper * Four::fromBytes (b0 + k + kRow)) * third, slope = (lower4 * Four::fromBytes (s0 + k) + upper * Four::fromBytes (s0 + k + kRow)) * quarter;
+            if (to != nullptr)
+            {
+                base  = base  + morph * ((lower1 * Four::fromBytes (b1 + k) + upper1 * Four::fromBytes (b1 + k + kRow)) * third - base);
+                slope = slope + morph * ((lower1 * Four::fromBytes (s1Row + k) + upper1 * Four::fromBytes (s1Row + k + kRow)) * quarter - slope);
+            }
+            base.to (level + k); slope.to (rises + k);
         }
+        if (color.mute != nullptr) for (int k = 0; k < drawn; ++k) level[k] += color.muted * WindColor::along (color.mute, hz * (float) (k + 1));
+        if (color.thin > 0.0f)     for (int k = 0; k < drawn && hz * (float) (k + 1) < WindColor::kThinUnder; ++k) level[k] -= color.thin * std::log2 (WindColor::kThinUnder / (hz * (float) (k + 1)));
+        if (loud > 0.0f)           for (int k = 0; k < drawn; ++k) level[k] += loud * WindColor::along (life.blare, hz * (float) (k + 1));
+        if (color.rugged)          for (int k = 1; k < drawn; ++k) level[k] += uneven (hz * (float) (k + 1), k);
+        {
+            const Four restless (calm * lively), slow0 (life.lowSlow), slow1 (life.highSlow - life.lowSlow), fast0 (life.lowFast), fast1 (life.highFast - life.lowFast), follow (life.follow), stir (b.stir);
+            const Four x4 (x), most (kMostWander), part (1.0f / kMostWander), spread (0.0133f), dull (late + b.dark - color.bright), toNeper (0.115129f);
+            for (int k = 0; k < drawn; k += 4)
+            {
+                const Four high = Four::from (windLadder.high + k), in = Four::from (windLadder.in + k), out4 = Four::from (windLadder.out + k); const int* j = windLadder.group + k;
+                const Four slowly  = out4 * Four::of (slowNow[j[0]], slowNow[j[1]], slowNow[j[2]], slowNow[j[3]]) + in * Four::of (slowNow[j[0] + 1], slowNow[j[1] + 1], slowNow[j[2] + 1], slowNow[j[3] + 1]);
+                const Four quickly = out4 * Four::of (quickNow[j[0]], quickNow[j[1]], quickNow[j[2]], quickNow[j[3]]) + in * Four::of (quickNow[j[0] + 1], quickNow[j[1] + 1], quickNow[j[2] + 1], quickNow[j[3] + 1]);
+                const Four reach = slow0 + slow1 * high, own = restless * (reach * slowly + (fast0 + fast1 * high) * quickly) + follow * high * stir, wide = restless * reach;
+                const Four kept = most * bent (own * part);      // (a player's tone moves, but no part of it ever breaks out)
+                (toNeper * (Four::from (level + k) + Four::from (rises + k) * x4 + kept - spread * wide * wide - dull * high)).to (level + k);
+            }
+        }
+        for (int k = 0; k < drawn; ++k) next[k] = whole * std::exp (level[k]);
+        for (int k = drawn; k < kOver; ++k) next[k] = 0.0f;
         float back = 1.0f;
         if (color.filter != nullptr)
         {
@@ -136,16 +170,40 @@ public:
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
         alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];
         const float a = 6.2831853f * phase, w = 6.2831853f * (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp);
-        powers (std::cos (a), std::sin (a), c, s); powers (std::cos (w), std::sin (w), wc, ws);
-        for (int k = 0; k < kOver; ++k) { const float t = c[k] * turnC[k] - s[k] * turnS[k]; s[k] = s[k] * turnC[k] + c[k] * turnS[k]; c[k] = t; }
         const int groups = (std::max (count, before) + 3) / 4; const float per = 1.0f / (float) size;
-        for (int g = 0; g < groups; ++g)
+        const float ca = std::cos (a), sa = std::sin (a), cw = std::cos (w), sw = std::sin (w);
         {
-            Four co = Four::from (c + 4 * g), si = Four::from (s + 4 * g), am = Four::from (amp + 4 * g); const Four tc = Four::from (wc + 4 * g), ts = Four::from (ws + 4 * g), step = (Four::from (next + 4 * g) - am) * Four (per);
+            float x1 = ca, y1 = sa, x2 = cw, y2 = sw; c[0] = x1; s[0] = y1; wc[0] = x2; ws[0] = y2;
+            for (int k = 1; k < 4 * groups; ++k)              // (the first, turned k + 1 times)
+            {
+                const float t1 = x1 * ca - y1 * sa, t2 = x2 * cw - y2 * sw; y1 = y1 * ca + x1 * sa; y2 = y2 * cw + x2 * sw; x1 = t1; x2 = t2;
+                c[k] = x1; s[k] = y1; wc[k] = x2; ws[k] = y2;
+            }
+        }
+        for (int k = 0; k < 4 * groups; k += 4)
+        {
+            const Four c0 = Four::from (c + k), sn = Four::from (s + k), tc = Four::from (turnC + k), ts = Four::from (turnS + k);
+            (c0 * tc - sn * ts).to (c + k); (sn * tc + c0 * ts).to (s + k);
+        }
+        if (groups == 0) for (int n = 0; n < size; ++n) sum[n] = Four (0.0f);
+        for (int g = 0; g < groups; g += 2)                       // (two rows of four side by side: while one waits for its result, the other is worked out)
+        {
+            const int k = 4 * g; const Four slope4 (per);
+            Four co = Four::from (c + k), si = Four::from (s + k), am = Four::from (amp + k); const Four tc = Four::from (wc + k), ts = Four::from (ws + k), step = (Four::from (next + k) - am) * slope4;
+            if (g + 1 == groups)
+            {
+                for (int n = 0; n < size; ++n)
+                {
+                    am = am + step; sum[n] = (g == 0 ? Four (0.0f) : sum[n]) + am * si;
+                    const Four t = co * tc - si * ts; si = si * tc + co * ts; co = t;
+                }
+                break;
+            }
+            Four co2 = Four::from (c + k + 4), si2 = Four::from (s + k + 4), am2 = Four::from (amp + k + 4); const Four tc2 = Four::from (wc + k + 4), ts2 = Four::from (ws + k + 4), step2 = (Four::from (next + k + 4) - am2) * slope4;
             for (int n = 0; n < size; ++n)
             {
-                am = am + step; sum[n] = (g == 0 ? Four (0.0f) : sum[n]) + am * si;
-                const Four t = co * tc - si * ts; si = si * tc + co * ts; co = t;
+                am = am + step; am2 = am2 + step2; sum[n] = (g == 0 ? Four (0.0f) : sum[n]) + am * si + am2 * si2;
+                const Four t = co * tc - si * ts, t2 = co2 * tc2 - si2 * ts2; si = si * tc + co * ts; si2 = si2 * tc2 + co2 * ts2; co = t; co2 = t2;
             }
         }
         // Over the last of them: a low note has many more than are in the table, and without them it sounds as if it came through a filter. They go on as the last ones fall, by 10 dB in every 1,000 Hz at least.
@@ -158,8 +216,8 @@ public:
         if (over > 1.0e-7f || above > 1.0e-7f)
         {
             if (more32 < 2) more32 = std::max (2, (int) (most / hz) - kOver);
-            float zc = std::cos (a), zs = std::sin (a), pc = std::cos (33.0f * a), ps = std::sin (33.0f * a), qc = std::cos ((float) more32 * a), qs = std::sin ((float) more32 * a);
-            const float zwc = std::cos (w), zws = std::sin (w), pwc = std::cos (33.0f * w), pws = std::sin (33.0f * w), qwc = std::cos ((float) more32 * w), qws = std::sin ((float) more32 * w);
+            float zc = ca, zs = sa, pc = std::cos (33.0f * a), ps = std::sin (33.0f * a), qc = std::cos ((float) more32 * a), qs = std::sin ((float) more32 * a);
+            const float zwc = cw, zws = sw, pwc = std::cos (33.0f * w), pws = std::sin (33.0f * w), qwc = std::cos ((float) more32 * w), qws = std::sin ((float) more32 * w);
             float g = above, r = ratio, rm = std::pow (ratio, (float) more32); const float dg = (over - g) * per, dr = (fallTo - r) * per, drm = (std::pow (fallTo, (float) more32) - rm) * per;
             for (int n = 0; n < size; ++n)                       // a row that falls evenly, summed at once: z^33 (1 - (r z)^m) / (1 - r z)
             {
@@ -188,7 +246,7 @@ public:
         const Four A0 = Four::from (fa), G0 = Four::from (fg), A1 = Four::from (fa + 4), G1 = Four::from (fg + 4), K (fk[0]);
         Four z1 = Four::from (s1), z2 = Four::from (s2), y1 = Four::from (s1 + 4), y2 = Four::from (s2 + 4), h0 = Four::from (hissAmp), h1 = Four::from (hissAmp + 4);
         Four p1 = Four::from (q1), p2 = Four::from (q2), r1 = Four::from (q1 + 4), r2 = Four::from (q2 + 4);
-        const float turnIn = std::cos (w), turnOut = std::sin (w), even1 = 1.0f / std::sqrt (1.0f + 0.5f * life.pulse * life.pulse), deep = life.pulse * even1; float px = std::cos (a), py = std::sin (a);
+        const float turnIn = cw, turnOut = sw, even1 = 1.0f / std::sqrt (1.0f + 0.5f * life.pulse * life.pulse), deep = life.pulse * even1; float px = ca, py = sa;
         const Four d0 = (Four::from (ng) - h0) * Four (per), d1 = (Four::from (ng + 4) - h1) * Four (per), two (2.0f);
         const auto band = [two] (Four v, Four& z, Four& y, Four A, Four G) { const Four mid = A * (z + G * (v - y)), l = y + G * mid; z = two * mid - z; y = two * l - y; return mid; };
         for (int n = 0; n < size; ++n)
@@ -202,23 +260,18 @@ public:
     }
 
 private:
-    static constexpr int kRow = windtone::kOvertones + windtone::kNoiseBands, kGroups = 11, kMost = 64;
+    static constexpr int kRow = windtone::kOvertones + windtone::kNoiseBands, kGroups = WindLadder::kGroups, kMost = 64;
     static constexpr float kMostWander = 8.0f;      // dB
     static constexpr float kCentre[kBands] { 180.0f, 370.0f, 740.0f, 1500.0f, 2500.0f, 3700.0f, 5400.0f, 7700.0f };
     /** The heights of neighboring overtones differ by 3 to 5 dB in recorded saxes, bassoons and horns, and smooth ones are heard as a filter. What
         makes them uneven is the tube and its holes, so it stays at its frequency when the pitch moves. dB, about 3.4 either way. */
     static float uneven (float hz, int k) noexcept
     {
-        const float at = 9.0f * std::log2 (hz * 0.02f), i = std::floor (at), f = at - i, a = 5.5556f * hash ((int) i * 7 + 3), b = 5.5556f * hash ((int) i * 7 + 10), u = f * f * (3.0f - 2.0f * f);
+        const float at = 9.0f * std::log2 (hz * 0.02f), i = std::floor (at), f = at - i; const int step = std::clamp ((int) i + WindLadder::kUnder, 0, WindLadder::kSteps - 2);
+        const float a = windLadder.height[step], b = windLadder.height[step + 1], u = f * f * (3.0f - 2.0f * f);
         return 12.0f * (a + (b - a) * u - 0.5f) * std::min (1.0f, 0.4f * (float) k);
     }
-    static float hash (int k) noexcept { const float v = std::sin ((float) k * 12.9898f + 4.1f) * 43758.547f; return 0.18f * (v - std::floor (v)); }
-    /** out k = the first turned k + 1 times. */
-    static void powers (float c1, float s1In, float* c, float* s) noexcept
-    {
-        c[0] = c1; s[0] = s1In;
-        for (int k = 1; k < kOver; ++k) { c[k] = c[k - 1] * c1 - s[k - 1] * s1In; s[k] = s[k - 1] * c1 + c[k - 1] * s1In; }
-    }
+    static Four bent (Four x) noexcept { alignas (16) float v[4]; x.to (v); for (auto& y : v) y = std::tanh (y); return Four::from (v); }
 
     const windtone::Tone* tone = &windtone::clarinet; WindLife life;
     float sr = 48000.0f, lower = 0.0f; int size = 32, before = 0; Random rng; FourRandom hiss;

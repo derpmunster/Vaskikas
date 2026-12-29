@@ -103,3 +103,16 @@ Sounds that were approved before have none of the four; proven by comparing the 
 - "Stilll a bit faster attack": an accented tuba does not wait to fill (`WindStroke::fills`): its bright part is there after 26 ms instead of 72.
 
 The same cure went to Growling Horn Bass, Bari Bass and Dirty Bari Bass: with one saw their lowest overtone differs about a decibel less from note to note, and the second one fills up by 2 to 4 dB. Brass Edge Bass and Round Horn Bass gained nothing from it and keep the pair.
+
+## What a player costs (29 Dec 2026)
+
+A full orchestra on one key is some eleven wind players, four keys are 43, and two thirds of all the work was in `DrawnWind::render`. What
+never changes (where an overtone stands, the heights of an uneven tube) is worked out once now, in `WindLadder`; the levels are worked out
+four at a time (`Four.h`), and the waves in two rows side by side, because one row spends half its time waiting for its own last result.
+A player takes 37 % less, four keys of Long Road to the Hit 28 % of a core in place of 36.
+
+Every sum is made in the order it always had, so not a sample is different: 112 million samples of random players, mutes, filters and
+sample rates against the old code, and all 401 presets. A way to work out `std::tanh` four at a time was tried too: the same to the last
+bit, but no faster that could be measured, so it is not in.
+
+Measure with the `cpu` mode of the bench and take the best of eight runs: on a machine that others share, single runs were off by half.
