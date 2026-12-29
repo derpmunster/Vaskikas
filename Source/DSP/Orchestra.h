@@ -84,10 +84,11 @@ public:
         bodies.reset(); stage.reset(); quietFor = 1 << 20;
     }
 
-    void strike (NoteKey key, int midi, float velocity, float seconds, float in, float gain, float bend, float side = 0.0f, int desks = kPlayers, bool sings = false) noexcept
+    void strike (NoteKey key, int midi, float velocity, float seconds, float in, float gain, float bend, float side = 0.0f, int desks = kPlayers, bool sings = false, bool few = false) noexcept
     {
         Note* note = nullptr;
         for (auto& x : notes) if (! x.sounds) { note = &x; break; }
+        if (note == nullptr && few) return;                                                  // (nobody of the first key gets up for one that shares)
         if (note == nullptr) { note = &notes[0]; for (auto& x : notes) if (x.age < note->age) note = &x; }
         auto& x = *note;
         x.key = key; x.age = ++ages; x.sounds = true; x.pitch = (float) midi; x.bend = bend; x.velocity = velocity; x.quiet = 0; x.desks = desks; x.sings = sings;
@@ -401,14 +402,14 @@ public:
     void prepare (float sampleRate) { sr = sampleRate; strings.prepare (sampleRate); trembling.prepare (sampleRate); holding.prepare (sampleRate); shaking.setSeed (0x7E3Bu); kettles.prepare (sampleRate); drum.prepare (sampleRate); cymbals.prepare (sampleRate); rng.setSeed (0x0C4Eu); }
     void reset() noexcept { strings.reset(); trembling.reset(); holding.reset(); for (auto& t : trembles) t.left = 0.0f; kettles.reset(); drum.reset(); cymbals.reset(); }
 
-    /** One note of a key's chord. first: the key's own note, with which the drums strike. */
-    void noteOn (NoteKey key, int midi, float velocity, const OrchestraParams& p, float part, float bend, bool first, float lasts = 0.0f) noexcept
+    /** One note of a key's chord. first: the key's own note, with which the drums strike. few: a desk or two for every line of it, as loud as all of them. */
+    void noteOn (NoteKey key, int midi, float velocity, const OrchestraParams& p, float part, float bend, bool first, float lasts = 0.0f, bool few = false) noexcept
     {
         const float lead = std::max (0.0f, p.lead);
         if (p.strings > 0.0f)
         {
             const float seconds = 0.05f * std::exp2 (3.3f * p.length), gain = part * OrchestraParams::gain (p.strings);
-            const auto bow = [&] (int at, float much, int desks) { strings.strike (key, at, velocity, seconds, lead + 0.001f * rng.nextUnipolar(), gain * much, bend, p.left, desks); };
+            const auto bow = [&] (int at, float much, int desks) { const int n = few ? desks / 2 : desks; strings.strike (key, at, velocity, seconds, lead + 0.001f * rng.nextUnipolar(), few ? gain * much * std::sqrt ((float) desks / (float) n) : gain * much, bend, p.left, n, false, few); };
             bow (midi, 1.0f, StringDesks::kPlayers);
             if (p.weight > 0.0f && midi <= 50 && midi >= 36) bow (midi - 12, 1.7f * p.weight, 3);           // the basses under the cellos, as nearly every score has them
             if (p.top > 0.0f && midi >= 57) { bow (midi + 12, 2.4f * p.top, 3); if (midi >= 60 && midi <= 74) bow (midi + 24, 2.0f * p.top, 3); }
@@ -416,7 +417,7 @@ public:
         if (p.held > 0.0f && midi >= 50)                                                             // the bows that stay: without them only the winds were left of a long chord, which is an organ
         {
             const float much = part * OrchestraParams::gain (p.held), seconds = clampf (lasts - lead, 0.5f, 4.0f) + 0.35f;
-            const auto sing = [&] (int at, float by, int desks) { if (at <= 100) holding.strike (key, at, velocity, seconds, lead + 0.004f, much * by, bend, p.left, desks, true); };
+            const auto sing = [&] (int at, float by, int desks) { const int n = few ? desks / 2 : desks; if (at <= 100) holding.strike (key, at, velocity, seconds, lead + 0.004f, few ? much * by * std::sqrt ((float) desks / (float) n) : much * by, bend, p.left, n, true, few); };
             sing (midi, 0.8f, 2);
             if (midi >= 57) { sing (midi + 12, 1.1f * (1.0f + p.top), 4); if (midi >= 60) sing (midi + 24, 1.8f * p.top, 2); }
         }

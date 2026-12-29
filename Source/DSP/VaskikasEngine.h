@@ -150,7 +150,7 @@ public:
     {
         for (auto& v : voices) v.hardReset();
         ensemble.reset();
-        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset(); blowAge = 1.0e9f;
         granular.reset(); horn.reset();
         saturation.reset();
         limiter.reset();
@@ -295,6 +295,9 @@ private:
     void strikeKey (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
     {
         const auto& H = targets.hits;
+        // Keys struck together are one blow of one orchestra: the first has all of its players, the others share the rest of them. (Four whole orchestras took up to twice a core.)
+        shares = blowAge < kBlow && (H.chord != 0 || targets.orchestra.strikes() || targets.orchestra.woods > 0.0f || targets.orchestra.high > 0.0f);
+        if (! shares) blowAge = 0.0f;
         if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, rounded (expr, midiNote)); behind (key, midiNote, velocity01, expr, true); return; }
         if (auto* s = struckBy (key)) letGo (*s, 0.5f);                                  // (the same key again: its old notes end)
         if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, rounded (expr, midiNote)); behind (key, midiNote, velocity01, expr, true); return; }
@@ -325,14 +328,14 @@ private:
         const float velocity = clampf (velocity01, 0.0f, 1.0f);
         if (O.strikes())
         {
-            orchestra.noteOn (key, note, velocity, O, expr.part, expr.pitchBendSemis + targets.expression.masterTuneSemis, first, expr.lasts);
+            orchestra.noteOn (key, note, velocity, O, expr.part, expr.pitchBendSemis + targets.expression.masterTuneSemis, first, expr.lasts, shares);
             if (first) { leadKey = key; leadLeft = O.lead; }
         }
         // (the woodwinds stand an octave over the brass, and leave the basses to them)
-        if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, O.top > 0.0f && note >= 60 && note < 72 ? note + 24 : note < 72 ? note + 12 : note, velocity, expr); }     // (Top: the high ones go up where nobody covers them)
+        if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, O.top > 0.0f && note >= 60 && note < 72 ? note + 24 : note < 72 ? note + 12 : note, velocity, expr, 0.0f, shares); }     // (Top: the high ones go up where nobody covers them)
         // (trumpets and horns where a score has them in a tutti: up to an octave over the chord. They have nothing to do before the hit, and come in with it)
         const int up = note < 72 ? note + 12 : note;
-        if (O.high > 0.0f && (first || note >= 48) && up >= 57 && up <= 84) { setHeights (0.0f); heights.noteOn (key, up, velocity, expr, O.lead); }
+        if (O.high > 0.0f && (first || note >= 48) && up >= 57 && up <= 84) { setHeights (0.0f); heights.noteOn (key, up, velocity, expr, O.lead, shares); }
     }
     void setWoods (float breath) noexcept { woods.setParameters (behindThem (kWoodwinds, breath)); }
     void setHeights (float breath) noexcept { auto w = behindThem (kWindHigh, breath); w.players = std::min (w.players, 0.5f); w.bright += 0.25f; heights.setParameters (w); }
@@ -365,7 +368,7 @@ private:
     void startVoice (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
     {
         ++ageCounter;
-        if (targets.winds.on) winds.noteOn (key, midiNote, clampf (velocity01, 0.0f, 1.0f), expr);
+        if (targets.winds.on) winds.noteOn (key, midiNote, clampf (velocity01, 0.0f, 1.0f), expr, 0.0f, shares);
 
         PerNoteVoice* chosen = findVoice (key);   // same key re-used: retrigger in place
         if (chosen == nullptr)
@@ -427,7 +430,7 @@ public:
         fxExtras.reset();
         for (auto& v : voices) v.kill();
         ensemble.reset();
-        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset(); blowAge = 1.0e9f;
         granular.reset(); horn.reset();
         gate.reset();
         hall.reset();
@@ -443,7 +446,7 @@ public:
         effects.flush();
         fxExtras.reset();
         ensemble.reset();
-        winds.reset(); woods.reset(); heights.reset(); orchestra.reset();
+        winds.reset(); woods.reset(); heights.reset(); orchestra.reset(); blowAge = 1.0e9f;
         granular.reset(); horn.reset();
         gate.reset();
         saturation.reset();
@@ -483,6 +486,7 @@ public:
             auto startClean = [&] { recover(); std::fill (l, l + n, 0.0f); std::fill (r, r + n, 0.0f); };
 
             if (tried > 0.0f && (tried -= dt) <= 0.0f) stopTrying();
+            blowAge += dt;
             if (leadLeft > 0.0f) leadLeft -= dt;
             // On the beat: whoever blows holds back on the way, takes a breath in the last moment, and is there with everybody else.
             const float holds = targets.orchestra.onBeat && leadLeft > 0.004f ? (leadLeft < 0.09f ? 0.12f : 0.36f) : 1.0f;
@@ -778,6 +782,8 @@ public:
 
     //==============================================================================
     // Introspection (UI, tests).
+    /** Everybody who blows right now: the brass in front, the woodwinds and the high brass behind it. */
+    int countPlayers() const noexcept { return winds.countPlayers() + woods.countPlayers() + heights.countPlayers(); }
     int getNumActiveVoices() const noexcept
     {
         int count = 0;
@@ -973,6 +979,7 @@ private:
     }
     struct { float lead = 0.0f, ampDecay = 0.0f, modEnvDecay = 0.0f; } asked;
     NoteKey leadKey = kInvalidNoteKey; float leadLeft = 0.0f, onTheWay = 1.0f;
+    static constexpr float kBlow = 0.06f; float blowAge = 1.0e9f; bool shares = false;      // seconds since the first key of a blow, and whether this one shares its players (strikeKey)
     GranularLayer granular;
     SynthHorn horn;
     std::array<EnvelopeView, 3> envelopeViews;

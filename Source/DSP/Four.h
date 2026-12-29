@@ -64,6 +64,8 @@ struct Four
     friend Four lesser (Four a, Four b) noexcept  { return _mm_min_ps (a.v, b.v); }
     friend Four greater (Four a, Four b) noexcept { return _mm_max_ps (a.v, b.v); }
     friend Four root (Four a) noexcept { return _mm_sqrt_ps (a.v); }
+    /** Every one of a is under b. */
+    friend bool allUnder (Four a, Four b) noexcept { return _mm_movemask_ps (_mm_cmplt_ps (a.v, b.v)) == 15; }
     /** x where a is under b, nothing elsewhere. */
     friend Four whereUnder (Four a, Four b, Four x) noexcept { return _mm_and_ps (_mm_cmplt_ps (a.v, b.v), x.v); }
     /** The sum of each: the first of the four is that of a. */
@@ -92,6 +94,7 @@ struct Four
     friend Four lesser (Four a, Four b) noexcept  { return vminq_f32 (a.v, b.v); }
     friend Four greater (Four a, Four b) noexcept { return vmaxq_f32 (a.v, b.v); }
     friend Four root (Four a) noexcept { return vsqrtq_f32 (a.v); }
+    friend bool allUnder (Four a, Four b) noexcept { return vminvq_u32 (vcltq_f32 (a.v, b.v)) != 0u; }
     friend Four whereUnder (Four a, Four b, Four x) noexcept { return vbslq_f32 (vcltq_f32 (a.v, b.v), x.v, vdupq_n_f32 (0.0f)); }
     static Four sums (Four a, Four b, Four c, Four d) noexcept { return vpaddq_f32 (vpaddq_f32 (a.v, b.v), vpaddq_f32 (c.v, d.v)); }
 
@@ -118,6 +121,7 @@ struct Four
     friend Four lesser (Four a, Four b) noexcept  { for (int i = 0; i < 4; ++i) if (b.v[i] < a.v[i]) a.v[i] = b.v[i]; return a; }
     friend Four greater (Four a, Four b) noexcept { for (int i = 0; i < 4; ++i) if (b.v[i] > a.v[i]) a.v[i] = b.v[i]; return a; }
     friend Four root (Four a) noexcept { return { std::sqrt (a.v[0]), std::sqrt (a.v[1]), std::sqrt (a.v[2]), std::sqrt (a.v[3]) }; }
+    friend bool allUnder (Four a, Four b) noexcept { return a.v[0] < b.v[0] && a.v[1] < b.v[1] && a.v[2] < b.v[2] && a.v[3] < b.v[3]; }
     friend Four whereUnder (Four a, Four b, Four x) noexcept { for (int i = 0; i < 4; ++i) if (! (a.v[i] < b.v[i])) x.v[i] = 0.0f; return x; }
     static Four sums (Four a, Four b, Four c, Four d) noexcept
     {

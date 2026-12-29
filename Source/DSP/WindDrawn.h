@@ -167,6 +167,7 @@ public:
             }
             for (int k = 0; k < count; ++k) next[k] *= back;
         }
+        Four sum[kMost];                                          // (every player writes the same place in memory: with a band of its own for each, 200 of them would push each other out of the cache)
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.
         alignas (16) float c[kOver], s[kOver], wc[kOver], ws[kOver];
         const float a = 6.2831853f * phase, w = 6.2831853f * (lastDp > 0.0f ? 0.5f * (lastDp + dp) : dp);
@@ -271,14 +272,26 @@ private:
         const float a = windLadder.height[step], b = windLadder.height[step + 1], u = f * f * (3.0f - 2.0f * f);
         return 12.0f * (a + (b - a) * u - 0.5f) * std::min (1.0f, 0.4f * (float) k);
     }
-    static Four bent (Four x) noexcept { alignas (16) float v[4]; x.to (v); for (auto& y : v) y = std::tanh (y); return Four::from (v); }
+    /** std::tanh of four numbers. Under 0.52 (nearly always) it takes the steps that a C library takes, e^-2x - 1 as a fraction, four at a time: for each of the
+        1.06 billion numbers there the last bit is that of glibc. */
+    static Four bent (Four x) noexcept
+    {
+        const Four large = abs (x);
+        if (! allUnder (large, Four (0.5198603f))) { alignas (16) float v[4]; x.to (v); for (auto& y : v) y = std::tanh (y); return Four::from (v); }
+        const Four size = large * Four (2.0f), half (0.5f), one (1.0f), two (2.0f), near0 (0.34657359f);                 // (from ln 2 / 2 up one ln 2 is taken off first, in two parts)
+        const Four hi = whereUnder (near0, size, Four (6.9313812256e-01f)) - size, lo = whereUnder (near0, size, Four (9.0580006145e-06f));
+        const Four r = hi + lo, c = (hi - r) + lo, hfx = half * r, hxs = r * hfx;
+        const Four r1 = one + hxs * (Four (-3.3333335072e-02f) + hxs * (Four (1.5873016091e-03f) + hxs * (Four (-7.9365076090e-05f) + hxs * (Four (4.0082177293e-06f) + hxs * Four (-2.0109921195e-07f)))));
+        const Four t = Four (3.0f) - r1 * hfx, e0 = hxs * ((r1 - t) / (Four (6.0f) - r * t)), e = (r * (e0 - c) - c) - hxs, halves = whereUnder (near0, size, half);
+        const Four m = (one - halves) * (r - e) - halves, z = (Four (0.0f) - m) / (m + two);
+        return z * (one - whereUnder (x, Four (0.0f), two));
+    }
 
     const windtone::Tone* tone = &windtone::clarinet; WindLife life;
     float sr = 48000.0f, lower = 0.0f; int size = 32, before = 0; Random rng; FourRandom hiss;
     Wander slow[kGroups + 1], quick[kGroups + 1]; float slowNow[kGroups + 1] {}, quickNow[kGroups + 1] {};
     float turnC[kOver], turnS[kOver], phase = 0.0f, lastDp = 0.0f, above = 0.0f, ratio = 0.7f, shiver = 0.0f;
     alignas (16) float amp[kOver] {}, fa[kBands], fg[kBands], fk[kBands], s1[kBands], s2[kBands], q1[kBands], q2[kBands], even[kBands], hissAmp[kBands];
-    Four sum[kMost];
 };
 
 } // namespace vaskikas::dsp

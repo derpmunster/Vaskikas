@@ -1910,7 +1910,7 @@ int main (int argc, char** argv)
     {
         const auto& bank = factoryBank();
         constexpr size_t kBefore = 355, kHits = 46;
-        struct Struck { std::vector<float> l, r; int voices = 0, most = 0, restarts = 0; };
+        struct Struck { std::vector<float> l, r; int voices = 0, most = 0, restarts = 0, players = 0; };          // players: who blew at most since the last key went down
         struct Event { double at; int what; int key; float value; };          // what: 0 up, 1 down, 2 bend
         const auto valuesFor = [&] (const std::string& name) { for (const auto& b : bank) if (b.name == name) return std::make_pair (presets::valuesOf (b.text), presets::fxOrderOf (b.text)); return decltype (std::make_pair (presets::valuesOf (bank[0].text), presets::fxOrderOf (bank[0].text))) {}; };
         const auto strike = [&] (const std::string& name, std::map<std::string, float> sets, const std::vector<Event>& events, double seconds, int block = 480)
@@ -1927,12 +1927,12 @@ int main (int argc, char** argv)
                 while (next < events.size() && events[next].at * kSampleRate <= pos + 0.5)
                 {
                     const auto& x = events[next++];
-                    if (x.what == 1) e->noteOn ((NoteKey) x.key, x.key, x.value); else if (x.what == 0) e->noteOff ((NoteKey) x.key); else e->setNotePitchBend ((NoteKey) x.key, x.value);
+                    if (x.what == 1) { e->noteOn ((NoteKey) x.key, x.key, x.value); t.players = 0; } else if (x.what == 0) e->noteOff ((NoteKey) x.key); else e->setNotePitchBend ((NoteKey) x.key, x.value);
                 }
                 int n = std::min (block, total - pos);
                 if (next < events.size()) n = std::max (1, std::min (n, (int) std::lround (events[next].at * kSampleRate) - pos));
                 e->render (t.l.data() + pos, t.r.data() + pos, n);
-                t.most = std::max (t.most, e->getNumActiveVoices());
+                t.most = std::max (t.most, e->getNumActiveVoices()); t.players = std::max (t.players, e->countPlayers());
                 pos += n;
             }
             t.voices = e->getNumActiveVoices(); t.restarts = e->getRecoveryCount();
@@ -2135,6 +2135,26 @@ int main (int argc, char** argv)
                 check (at (up, 0.1, 0.4, d5) > at (up, 0.1, 0.4, e5) + 12.0 && at (up, 0.1, 0.4, f5) > at (up, 0.1, 0.4, e5) + 12.0 && at (over, 0.1, 0.4, e5) > at (up, 0.1, 0.4, e5) + 12.0, "Orchestra: High brass stands an octave over the chord, and bends with the key");
                 check (highs (closed2) < highs (up) - 10.0 && whole (up) && up.voices == 0, "Orchestra: High brass closes with Cutoff, and ends");
                 check (db (road, 0.0, 3.95) < -80.0 && db (road, 4.0, 4.3) > -60.0 && db (off, 0.0, 5.0) < -80.0, "Orchestra: High brass comes in with the hit, and not at all when it is called off");
+            }
+            // Keys struck together are one orchestra: the first has all of its players and the others share, as loud as if they did not. A key that comes later has all of them again.
+            {
+                const int keys[] = { 50, 54, 57, 62 }; double worst = 0.0; bool fewer = true, later = true;
+                for (const char* name : { "Full Orchestra in Minor", "Brass Hit in Major", "Woodwind Hit", "Stopped Horn Sting" })
+                {
+                    auto quiet = dry; quiet["outputGain"] = -36.0f; std::vector<Event> down, up; double sum = 0.0; int one = 0;      // (far under the limiter)
+                    for (const int k : keys)
+                    {
+                        down.push_back ({ 0.0, 1, k, 0.6f }); up.push_back ({ 0.4, 0, k, 0.0f });
+                        const auto t = strike (name, quiet, { { 0.0, 1, k, 0.6f }, { 0.4, 0, k, 0.0f } }, 2.0); sum += std::pow (10.0, 0.1 * db (t, 0.0, 1.0)); one = std::max (one, t.players);
+                    }
+                    down.insert (down.end(), up.begin(), up.end());
+                    const auto t = strike (name, quiet, down, 2.0), two = strike (name, quiet, { { 0.0, 1, 50, 0.6f }, { 0.3, 0, 50, 0.0f }, { 1.5, 1, 57, 0.6f }, { 1.8, 0, 57, 0.0f } }, 3.0), alone = strike (name, quiet, { { 0.0, 1, 57, 0.6f }, { 0.3, 0, 57, 0.0f } }, 1.5);
+                    const double off = db (t, 0.0, 1.0) - 10.0 * std::log10 (sum); worst = std::max (worst, std::abs (off)); fewer = fewer && t.players <= (int) (2.6 * one) && t.players > one && whole (t);
+                    later = later && two.players == alone.players;
+                    std::printf ("  four keys of %s: %d players, one has %d; %+.1f dB against four that were struck alone\n", name, t.players, one, off);
+                }
+                check (fewer && worst < 3.0, "Hits: keys struck together share one orchestra, and are as loud as four");
+                check (later, "Hits: a key that comes later has all of its players");
             }
         }
     }

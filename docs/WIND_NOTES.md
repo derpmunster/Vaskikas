@@ -106,13 +106,16 @@ The same cure went to Growling Horn Bass, Bari Bass and Dirty Bari Bass: with on
 
 ## What a player costs (29 Dec 2026)
 
-A full orchestra on one key is some eleven wind players, four keys are 43, and two thirds of all the work was in `DrawnWind::render`. What
+A full orchestra on one key is up to 58 wind players at the blow (eleven on average over the ten seconds of `bench cpu`, which is why that
+figure flatters a hit: see "Load" in `HITS_NOTES.md`), and two thirds of all the work was in `DrawnWind::render`. What
 never changes (where an overtone stands, the heights of an uneven tube) is worked out once now, in `WindLadder`; the levels are worked out
 four at a time (`Four.h`), and the waves in two rows side by side, because one row spends half its time waiting for its own last result.
 A player takes 37 % less, four keys of Long Road to the Hit 28 % of a core in place of 36.
 
 Every sum is made in the order it always had, so not a sample is different: 112 million samples of random players, mutes, filters and
-sample rates against the old code, and all 401 presets. A way to work out `std::tanh` four at a time was tried too: the same to the last
-bit, but no faster that could be measured, so it is not in.
+sample rates against the old code, and all 401 presets. `std::tanh` was 28 % of a player and is worked out four at a time as well (`bent`, the
+steps of a C library: the last bit is right for each of the 1.06 billion numbers under 0.53). Timed with the processor's own clock inside
+the loop a player takes 13 to 21 % less by it; in the plugin as a whole it is 5 % of a hit. What is left has no large piece: the levels of
+the overtones 22 %, the waves 22 %, the breath 21 %, exp 8 %, the start of the waves 7 %, the breath's levels 7 %.
 
-Measure with the `cpu` mode of the bench and take the best of eight runs: on a machine that others share, single runs were off by half.
+Measure hits with the `blow` mode of the bench, held notes with `cpu`, and take the best of eight runs: on a machine that others share, single runs were off by half.

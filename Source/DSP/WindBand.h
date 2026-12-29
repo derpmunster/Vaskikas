@@ -181,8 +181,8 @@ public:
     void setModWheel (float v) noexcept { wheel = clampf (v, 0.0f, 1.0f); }
 
     //==============================================================================
-    /** later: seconds until they come in. A key that is up before that calls them off. */
-    void noteOn (NoteKey key, int note, float velocity, const NoteExpression& e, float later = 0.0f) noexcept
+    /** later: seconds until they come in. A key that is up before that calls them off. few: one player to a row, as loud as all of them. */
+    void noteOn (NoteKey key, int note, float velocity, const NoteExpression& e, float later = 0.0f, bool few = false) noexcept
     {
         if (want.choice == kWindOrgan) { organ.noteOn (key, note, e); return; }
         const int color = clampi (e.colour, 0, 15); auto& c = colors[(size_t) color];
@@ -198,14 +198,15 @@ public:
             float best = 1.0e9f;
             for (auto& l : *lines) if (l.active && ! l.held && l.color == color && sameChoice (l)) { const float far = std::abs ((float) (l.note - note)) + (clock - l.began < kTogether ? 100.0f : 0.0f); if (far < best) { best = far; line = &l; } }
         }
-        if (line == nullptr) line = freeLine();
+        if (line == nullptr) line = freeLine (few);
+        if (line == nullptr) return;                                                        // (no chair left in this blow, and nobody of the first key gets up for it)
         const bool fresh = ! goesOn;
         if (! line->active) { line->filter.rest(); line->octaves = line->envelope = line->envelopeNow = 0.0f; }
         if (fresh) { line->count = 0; }
         else if (line->count == kKeys) { std::copy (line->keys + 1, line->keys + kKeys, line->keys); --line->count; }
         line->keys[line->count++] = { key, note, velocity }; line->last = key; if (fresh) line->modBend = line->modDb = line->modBright = 0.0f;
         const bool slurs = goesOn && lane != (int) WindLane::tongued && lane != (int) WindLane::staccato && lane != (int) WindLane::accented && lane != (int) WindLane::doubleTongue && lane != (int) WindLane::soft;
-        line->expression = e; line->color = color; line->held = true; line->active = true; line->age = ++ages; line->velocity = velocity; line->lasts = e.lasts;
+        line->few = few; line->expression = e; line->color = color; line->held = true; line->active = true; line->age = ++ages; line->velocity = velocity; line->lasts = e.lasts;
         play (*line, note, velocity, lane, slurs, c, e.lasts);
         line->comesLater = later > kComesIn;
         if (line->comesLater) for (int i = 0; i < line->players; ++i) { auto& d = line->desks[(size_t) i]; d.part.rest(); d.wait = later + std::max (0.0f, d.wait); }
@@ -275,7 +276,7 @@ private:
     struct Desk { WindPart part; bool live = false, front = false; int instrument = 0, place = 0; float db = 0.0f, cents = 0.0f, wait = -1.0f, air = 9.0f, out = 0.0f, thin = 0.0f; float key = 60.0f, level = 0.0f; WindStroke stroke; };
     struct Line
     {
-        std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false, comesLater = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
+        std::array<Desk, kDesks> desks; Key keys[kKeys] {}; int count = 0; bool active = false, held = false, comesLater = false, few = false; int color = 0, choice = -1, note = 60, row = 0, players = 0; uint64_t age = 0; double began = -10.0;
         float velocity = 0.7f, lasts = 0.0f, loudest = -100.0f, sways = 0.0f; double tongued = -10.0; OvertoneFilter filter; float octaves = 0.0f, envelope = 0.0f, envelopeNow = 0.0f; float volume = 0.0f, bend = 0.0f, pressure = 0.0f, tuned = 0.0f, modBend = 0.0f, modDb = 0.0f, modBright = 0.0f, swell = 0.0f, vibrato = 1.0f; NoteKey last = kInvalidNoteKey; NoteExpression expression;
         void drop (NoteKey k) noexcept { for (int i = 0; i < count; ++i) if (keys[i].key == k) { std::copy (keys + i + 1, keys + count, keys + i); --count; return; } }
     };
@@ -285,12 +286,14 @@ private:
     bool sameChoice (const Line& l) const noexcept { return l.choice == want.choice; }
     bool anyone() const noexcept { for (const auto& l : *lines) if (l.active) return true; return false; }
     Line* find (NoteKey key) noexcept { for (auto& l : *lines) if (l.active && l.held) for (int i = 0; i < l.count; ++i) if (l.keys[i].key == key) return &l; return nullptr; }
-    Line* freeLine() noexcept
+    /** few: only from who does not strike in the same blow. */
+    Line* freeLine (bool few) noexcept
     {
-        Line* best = nullptr;
+        Line* best = nullptr; const auto may = [&] (const Line& l) { return ! few || clock - l.began > 0.1; };
         for (auto& l : *lines) if (! l.active) return &l;
-        for (auto& l : *lines) if (! l.held && (best == nullptr || l.age < best->age)) best = &l;
-        if (best == nullptr) for (auto& l : *lines) if (best == nullptr || l.age < best->age) best = &l;
+        for (auto& l : *lines) if (! l.held && may (l) && (best == nullptr || l.age < best->age)) best = &l;
+        if (best == nullptr) for (auto& l : *lines) if (may (l) && (best == nullptr || l.age < best->age)) best = &l;
+        if (best == nullptr) return nullptr;
         for (auto& d : best->desks) d.part.end (true);
         return best;
     }
@@ -298,9 +301,14 @@ private:
     /** Which rows of a group play this note. */
     void seat (Line& l, int note) noexcept
     {
-        int n = 0; l.choice = want.choice;
+        int n = 0, chairs = 0; l.choice = want.choice;
         const auto add = [&] (int instrument, int players, float db, float x, bool front = false)
         {
+            if (l.few)                                                                       // (one of them, as loud as all who would have found a chair)
+            {
+                const int there = std::min (players, kDesks - chairs); if (there <= 0) return;
+                chairs += there; db += 10.0f * std::log10 ((float) there) - 8.0f * std::log10 ((float) players); players = 1;
+            }
             for (int p = 0; p < players && n < kDesks; ++p, ++n)
             {
                 auto& d = l.desks[(size_t) n]; const float spread = 3.3f * l.expression.pan + (players > 1 ? 1.1f * ((float) p / (float) (players - 1) - 0.5f) : 0.0f);
