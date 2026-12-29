@@ -12,6 +12,8 @@ Status: **version 0.2.0**. Installers and zips for Windows and Mac are on the [R
 - **Nineteen instruments**, piccolo to tuba, and eleven sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;
   the color of a note says how it is played.
 - **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.
+- **Cinematic hits**: one key strikes a whole orchestra, brass in front of woodwinds, strings, timpani, bass drum and cymbals. The tab
+  Hits on the Synth page makes a hit of any sound.
 - **Hybrids**: the synth breathes with the player, is blown through a horn, or takes over where the tongue leaves off.
 - **401 presets**, and **1,308 phrases** on the Forgeruns page, 108 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
 - **One filter for everybody**: Cutoff darkens and brightens players, organ and synth, with five types to choose from (low-pass with 24 or 12 dB, band-pass, high-pass, notch).

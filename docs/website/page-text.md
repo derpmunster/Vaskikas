@@ -2,9 +2,9 @@
 
 *The home of Vaskikas is eetusalin.fi: anything that says where to find it names the site, and never points to GitHub alone. Where the files themselves are kept does not matter.*
 
-**One line:** Free brass, woodwinds and pipe organ for Windows and Mac, made by synthesis alone.
+**One line:** Free brass, woodwinds, pipe organ and full orchestra hits for Windows and Mac, made by synthesis alone.
 
-**Short:** Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. There are no samples in it: every note is made while you play. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone.
+**Short:** Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. There are no samples in it: every note is made while you play. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone. And one key can strike a whole orchestra.
 
 **The name:** *Vaski* is an old Finnish word for copper and brass.
 
@@ -13,8 +13,9 @@
 - **Eleven sections**, where the players share out the notes of a chord by themselves.
 - **A pipe organ** with sixteen stops, a tremulant and a swell box.
 - **Hybrids and pads:** the synth takes its breath from the player, or is blown through a horn.
+- **Cinematic hits:** 46 sounds that strike from one key, sixteen of them with a full orchestra: brass, woodwinds, strings, timpani, bass drum and cymbals, each with a level of its own. A tab in the window makes a hit of any other sound.
 - **Forgeruns:** 1,308 phrases to play from one key, 108 of them in parts for the players.
-- **355 presets**, for scores, bands, church and club, in a browser that plays each one as you click it.
+- **401 presets**, for scores, trailers, bands, church and club, in a browser that plays each one as you click it.
 - **One filter for everybody:** Cutoff darkens and brightens players, organ and synth alike, with five types to choose from.
 - **Three looks:** a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
 - **Every note for itself:** pitch, pressure, slide, pan and volume per note, in FL Studio and in every MPE host.
@@ -43,7 +44,8 @@ The installers are the main downloads, the zips are for installing by hand. The 
 In `docs/website/pictures`, each 3680 x 1760. The first two are the best ones to begin with.
 
 - `night-shift-2-synth.jpg`: the Synth page, with the fire that answers the pad.
-- `night-shift-1-browser.jpg`: the Browser, with all 355 presets.
+- `night-shift-1-browser.jpg`: the Browser, with all 401 presets.
+- `night-shift-5-hits.jpg`: the Synth page with a full orchestra on one key, its groups in the tab Hits.
 - `night-shift-3-fx.jpg`: the seven effects.
 - `night-shift-4-forgeruns.jpg`: the phrases.
 - `dark-1-browser.jpg`, `dark-2-synth.jpg`: the plain dark look.
