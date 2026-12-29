@@ -1,5 +1,7 @@
 # Vaskikas: text for the project page
 
+*Links in anything made for the plugin (page, guide, reel, texts) go to eetusalin.fi. A direct link to a file on GitHub is fine, one to the project or the release page is not.*
+
 **One line:** Free brass, woodwinds and pipe organ for Windows and Mac, made by synthesis alone.
 
 **Short:** Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. There are no samples in it: every note is made while you play. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone.
@@ -24,7 +26,7 @@ FL Studio's own plugin format, VST3 and a standalone app on Windows. VST3, Audio
 None. No key, no account, no trial, and it never goes online.
 
 ## Downloads of 0.1.0
-From the release [v0.1.0](https://github.com/derpmunster/Vaskikas/releases/tag/v0.1.0):
+Each is at `https://github.com/derpmunster/Vaskikas/releases/download/v0.1.0/` and its name:
 
 | File | Size in bytes |
 | --- | --- |

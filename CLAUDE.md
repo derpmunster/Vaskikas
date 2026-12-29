@@ -29,6 +29,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 - Only MIT / BSD / JUCE-licence-compatible code (fonts: SIL OFL). Keep LICENSE.txt's third-party list current.
 - Look (`docs/FORGE_LOOK_NOTES.md`): three of them, picked in the header: Scene (a brassworks at night, rendered rooms in `Resources/Look`), Dark and Light (flat, checked by `tools/bench/contrast.py`). No color or letter size outside `VaskikasLookAndFeel.h`. Knobs are part of the rooms' pictures: move a control, and `tools/look/hall.py` has to render its room again.
 - Text that anybody reads is in US English.
+- Links in anything made for the plugin (guide, page, reel, texts) go to the owner's site, eetusalin.fi. A direct link to a file on GitHub is fine, one to the project or the release page is not.
 - The repository is public: no secrets or personal details. Recordings are measured, never committed.
 - Every build the owner gets has Windows, Mac and the standalone app, and an installer for both systems. Nothing is released without the owner's yes.
 - A new version number goes into `CMakeLists.txt`, `kVersionString` (`PluginProcessor.h`), `docs/INSTALL.txt`, `docs/INSTALL-MAC.txt`, `docs/RELEASE_NOTES.md` and `README.md`.
