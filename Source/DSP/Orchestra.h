@@ -31,6 +31,7 @@
 #include "Bronze.h"
 #include "DspUtils.h"
 #include "PerNoteVoice.h"
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <vector>
@@ -46,6 +47,12 @@ struct OrchestraParams
     float weight = 0.0f;             // 0 as the chord is written .. 1 basses an octave under it, deeper drums, rounder low brass
     float top = 0.0f;                // 0 as the chord is written .. 1 violins one and two octaves over it, and the high woodwinds
     float left = 0.0f;               // 0 the strings sit as in the hall .. 1 all of them to the left
+    float players = 0.7f;            // the players in front of it: 0 they are not there .. 0.7 as they are .. 1
+    float tremble = 0.0f;            // the strings tremble while the hit is on its way: 0 they wait .. 1
+    bool  onBeat = false;            // the hit is on its way for one, two, four, eight ... beats of the song: what comes nearest to lead
+    /** How long the hit is on its way at a tempo. */
+    float leadAt (float bpm) const noexcept { if (! onBeat || lead < 0.15f) return lead; const float beat = 60.0f / std::max (20.0f, bpm); return beat * std::exp2 (std::round (clampf (std::log2 (lead / beat), -2.0f, 4.0f))); }
+    float playersGain() const noexcept { return std::abs (players - 0.7f) < 0.002f ? 1.0f : gain (players); }
     bool  strikes() const noexcept { return strings + timpani + bassDrum + cymbals > 0.0f; }
     /** What a level knob says: nothing at nothing, 0 dB at 0.7, 6 dB more at 1. */
     static float gain (float knob) noexcept { return knob <= 0.0f ? 0.0f : knob >= 0.7f ? dbToGain (20.0f * (knob - 0.7f)) : dbToGain (40.0f * (knob - 0.7f)) * std::min (1.0f, knob * 10.0f); }
@@ -233,7 +240,7 @@ public:
     /** The root of the key, in the octave that timpani have (D2 to C sharp 3 and a little around it). */
     static float noteFor (int midi) noexcept { int m = midi; while (m < 38) m += 12; while (m > 53) m -= 12; return (float) m; }
 
-    void strike (NoteKey key, int midi, float velocity, float in, float gain, float length, float bend, float lead) noexcept
+    void strike (NoteKey key, int midi, float velocity, float in, float gain, float length, float bend, float lead, bool gently) noexcept
     {
         Drum* drum = nullptr; const float note = noteFor (midi);
         for (auto& d : drums) if (d.rings && d.note == note) { drum = &d; break; }                          // (the same kettle again)
@@ -242,7 +249,7 @@ public:
         auto& d = *drum;
         if (! d.rings || d.note != note) build (d, note, length);
         d.key = key; d.age = ++ages; d.rings = true; d.note = note; d.bend = bend; d.gain = gain; d.velocity = velocity;
-        d.wait = (int) ((in + lead) * sr); d.rollFor = lead; d.rolled = 0.0f; d.nextTap = 0.0f; d.since = 0.0f;
+        d.wait = (int) ((in + lead) * sr); d.rollFor = lead; d.gently = gently; d.rolled = 0.0f; d.nextTap = 0.0f; d.since = 0.0f;
         d.tones.tune (midiNoteToHz (note + bend), sr);
     }
     void bend (NoteKey key, float semis) noexcept { for (auto& d : drums) if (d.rings && d.key == key && d.bend != semis) { d.bend = semis; d.tones.tune (midiNoteToHz (d.note + semis), sr); } }
@@ -261,7 +268,7 @@ public:
                 if ((d.nextTap -= dt) <= 0.0f)
                 {
                     const float x = clampf (d.rolled / d.rollFor, 0.0f, 1.0f);
-                    blow (d, d.velocity * (0.42f + 0.46f * x) * (1.0f + 0.12f * rng.nextBipolar()), 0.45f);
+                    blow (d, d.velocity * (d.gently ? 0.34f + 0.36f * x : 0.42f + 0.46f * x) * (1.0f + 0.12f * rng.nextBipolar()), 0.45f);
                     d.nextTap += 1.0f / ((11.0f + 3.0f * x) * (1.0f + 0.08f * rng.nextBipolar()));
                 }
             }
@@ -274,7 +281,7 @@ public:
     }
 
 private:
-    struct Drum { NoteKey key = kInvalidNoteKey; Ringing<kTones> tones; FeltNoise felt; float note = 45.0f, bend = 0.0f, gain = 1.0f, velocity = 0.8f, rollFor = 0.0f, rolled = 0.0f, nextTap = 0.0f, since = 0.0f; int wait = -1; uint32_t age = 0; bool rings = false; };
+    struct Drum { NoteKey key = kInvalidNoteKey; Ringing<kTones> tones; FeltNoise felt; float note = 45.0f, bend = 0.0f, gain = 1.0f, velocity = 0.8f, rollFor = 0.0f, rolled = 0.0f, nextTap = 0.0f, since = 0.0f; int wait = -1; uint32_t age = 0; bool gently = false, rings = false; };
     static constexpr struct { float times, level, ring; } kModes[11] = { { 1.0f, 1.0f, 1.0f }, { 1.504f, 0.95f, 1.15f }, { 1.98f, 0.72f, 1.05f }, { 2.44f, 0.5f, 0.8f }, { 2.89f, 0.34f, 0.6f }, { 3.34f, 0.22f, 0.44f }, { 3.78f, 0.15f, 0.33f }, { 4.21f, 0.11f, 0.26f }, { 4.65f, 0.08f, 0.2f }, { 5.09f, 0.06f, 0.16f }, { 5.52f, 0.05f, 0.13f } };
     static constexpr float kDead[5][2] = { { 0.85f, 1.0f }, { 1.73f, 0.5f }, { 2.36f, 0.35f }, { 2.77f, 0.3f }, { 3.3f, 0.2f } };      // those that push the air in the kettle, which soon eats them
 
@@ -381,8 +388,8 @@ private:
 class Orchestra
 {
 public:
-    void prepare (float sampleRate) { strings.prepare (sampleRate); kettles.prepare (sampleRate); drum.prepare (sampleRate); cymbals.prepare (sampleRate); rng.setSeed (0x0C4Eu); }
-    void reset() noexcept { strings.reset(); kettles.reset(); drum.reset(); cymbals.reset(); }
+    void prepare (float sampleRate) { sr = sampleRate; strings.prepare (sampleRate); trembling.prepare (sampleRate); shaking.setSeed (0x7E3Bu); kettles.prepare (sampleRate); drum.prepare (sampleRate); cymbals.prepare (sampleRate); rng.setSeed (0x0C4Eu); }
+    void reset() noexcept { strings.reset(); trembling.reset(); for (auto& t : trembles) t.left = 0.0f; kettles.reset(); drum.reset(); cymbals.reset(); }
 
     /** One note of a key's chord. first: the key's own note, with which the drums strike. */
     void noteOn (NoteKey key, int midi, float velocity, const OrchestraParams& p, float part, float bend, bool first) noexcept
@@ -396,18 +403,47 @@ public:
             if (p.weight > 0.0f && midi <= 50 && midi >= 36) bow (midi - 12, 1.7f * p.weight, 3);           // the basses under the cellos, as nearly every score has them
             if (p.top > 0.0f && midi >= 57) { bow (midi + 12, 2.4f * p.top, 3); if (midi >= 60 && midi <= 74) bow (midi + 24, 2.0f * p.top, 3); }
         }
+        if (p.strings > 0.0f && p.tremble > 0.0f && lead > 0.3f)
+        {
+            const float much = part * OrchestraParams::gain (p.strings) * OrchestraParams::gain (p.tremble);
+            if (midi >= 50) tremble (key, midi, velocity, lead, much, bend, p.left);              // (violas and violins: low strings would only rumble)
+            if (midi >= 57) tremble (key, midi + 12, velocity, lead, much * (1.0f + p.top), bend, p.left);
+        }
         if (! first) return;
-        if (p.timpani > 0.0f)  kettles.strike (key, midi, velocity, 0.002f + 0.003f * rng.nextUnipolar(), OrchestraParams::gain (p.timpani) * dbToGain (3.0f * p.weight), p.length, bend, lead);
+        if (p.timpani > 0.0f)  kettles.strike (key, midi, velocity, 0.002f + 0.003f * rng.nextUnipolar(), OrchestraParams::gain (p.timpani) * dbToGain (3.0f * p.weight), p.length, bend, lead, p.onBeat);
         if (p.bassDrum > 0.0f) drum.strike (velocity, lead + 0.001f + 0.003f * rng.nextUnipolar(), 0.45f * OrchestraParams::gain (p.bassDrum) * dbToGain (5.0f * p.weight), p.length);
         if (p.cymbals > 0.0f)  cymbals.strike (velocity, 0.002f + 0.003f * rng.nextUnipolar(), 2.2f * OrchestraParams::gain (p.cymbals), p.length, lead);
     }
     /** The key is up before its hit has come: there will be none. */
-    void callOff() noexcept { strings.stop(); kettles.stopRolls(); drum.stop(); cymbals.stop(); }
-    void bend (NoteKey key, float semis) noexcept { strings.bend (key, semis); kettles.bend (key, semis); }
-    bool isActive() const noexcept { return strings.isActive() || kettles.isActive() || drum.isActive() || cymbals.isActive(); }
-    void render (float* l, float* r, int n) noexcept { strings.render (l, r, n); kettles.render (l, r, n); drum.render (l, r, n); cymbals.render (l, r, n); }
+    void callOff() noexcept { strings.stop(); trembling.stop(); for (auto& t : trembles) t.left = 0.0f; kettles.stopRolls(); drum.stop(); cymbals.stop(); }
+    void bend (NoteKey key, float semis) noexcept { strings.bend (key, semis); trembling.bend (key, semis); for (auto& t : trembles) if (t.key == key) t.bend = semis; kettles.bend (key, semis); }
+    bool isActive() const noexcept { return strings.isActive() || std::any_of (trembles.begin(), trembles.end(), [] (const Tremble& t) { return t.left > 0.0f; }) || trembling.isActive() || kettles.isActive() || drum.isActive() || cymbals.isActive(); }
+    void render (float* l, float* r, int n) noexcept { shake (n); strings.render (l, r, n); trembling.render (l, r, n); kettles.render (l, r, n); drum.render (l, r, n); cymbals.render (l, r, n); }
 
 private:
+    // Tremolo: for every note two bows, up and down some twelve times a second, nobody with anybody else, louder and louder until the hit.
+    struct Tremble { NoteKey key = kInvalidNoteKey; int midi = 60; float velocity = 0.8f, gain = 1.0f, bend = 0.0f, side = 0.0f, all = 1.0f, left = 0.0f; std::array<float, 2> next {}; };
+    void tremble (NoteKey key, int midi, float velocity, float lead, float gain, float bend, float side) noexcept
+    {
+        Tremble* free = &trembles[0]; for (auto& t : trembles) if (t.left < free->left) free = &t;
+        *free = { key, midi, velocity, gain, bend, side, lead, lead, { 0.05f * shaking.nextUnipolar(), 0.05f + 0.05f * shaking.nextUnipolar() } };
+    }
+    void shake (int n) noexcept
+    {
+        const float dt = (float) n / sr;
+        for (auto& t : trembles)
+        {
+            if (t.left <= 0.0f) continue;
+            if ((t.left -= dt) < 0.06f) { t.left = 0.0f; continue; }                     // (the bows leave the string, and strike)
+            const float x = 1.0f - t.left / t.all;
+            for (auto& next : t.next) if ((next -= dt) <= 0.0f)
+            {
+                trembling.strike (t.key, t.midi, clampf (t.velocity * (0.3f + 0.55f * x) * (1.0f + 0.07f * shaking.nextBipolar()), 0.05f, 1.0f), 0.075f, 0.0f, t.gain, t.bend, t.side, 1);
+                next += (1.0f / (11.0f + 2.5f * x)) * (1.0f + 0.12f * shaking.nextBipolar());
+            }
+        }
+    }
+    float sr = 48000.0f; std::array<Tremble, 12> trembles; StringDesks trembling; Random shaking;
     StringDesks strings; Kettles kettles; GreatDrum drum; Cymbals cymbals; Random rng;
 };
 

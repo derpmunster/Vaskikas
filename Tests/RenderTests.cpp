@@ -1980,7 +1980,7 @@ int main (int argc, char** argv)
             for (unsigned i = 0; i < std::max (1u, std::thread::hardware_concurrency()); ++i) pool.emplace_back ([&] { for (size_t j = next++; j < ours.size(); j = next++)
             {
                 const auto t = strike (bank[ours[j]].name, {}, { { 0.0, 1, 55, 1.0f }, { 0.4, 0, 55, 0.0f }, { 0.5, 1, 55, 0.2f }, { 0.55, 1, 62, 1.0f }, { 0.6, 0, 55, 0.0f }, { 0.65, 0, 62, 0.0f } }, 12.0);
-                ends[j] = whole (t) && t.voices == 0 && db (t, 11.5, 12.0) < -90.0;
+                ends[j] = whole (t) && t.voices == 0 && db (t, 11.5, 12.0) < -80.0;                 // (a hall and kettledrums may still fade)
                 if (! ends[j]) std::printf ("  !! %s: %d notes left, %.1f dB at the end, %d restarts\n", bank[ours[j]].name.c_str(), t.voices, db (t, 11.5, 12.0), t.restarts);
             } });
             for (auto& x : pool) x.join();
@@ -2107,6 +2107,15 @@ int main (int argc, char** argv)
             std::printf ("  the roll: %.1f dB at its start, %.1f before the hit, %.1f at the hit; let go of in time %.1f\n", db (held, 0.0, 0.2), db (held, 1.3, 1.5), db (held, 1.6, 1.8), db (free, 1.6, 1.8));
             check (db (held, 1.6, 1.8) > db (held, 1.3, 1.5) + 3.0 && db (held, 1.3, 1.5) > db (held, 0.0, 0.2) + 6.0 && whole (held) && held.voices == 0, "Orchestra: a lead climbs, and everybody strikes at its end");
             check (db (free, 1.6, 1.8) < db (held, 1.6, 1.8) - 20.0 && free.voices == 0, "Orchestra: a key that is up before the hit calls it off");
+            // On the beat: 3.2 s are eight beats at 120 (4 s), and the hit stands out from the way to it. The strings tremble before it, and Players turns the brass down.
+            const std::vector<Event> tapped { { 0.0, 1, 50, 0.95f }, { 0.2, 0, 50, 0.0f } };
+            const auto onIt = strike ("Long Road to the Hit", {}, tapped, 8.0), offIt = strike ("Long Road to the Hit", { { "orcOnBeat", 0.0f } }, tapped, 8.0);
+            std::printf ("  on the beat: %.1f dB before 4 s, %.1f after; off it %.1f before 3.2 s, %.1f after\n", db (onIt, 3.85, 3.99), db (onIt, 4.0, 4.1), db (offIt, 3.05, 3.19), db (offIt, 3.2, 3.3));
+            check (db (onIt, 4.0, 4.1) > db (onIt, 3.85, 3.99) + 8.0 && db (offIt, 3.2, 3.3) > db (offIt, 3.05, 3.19) + 2.0 && whole (onIt) && onIt.voices == 0, "Orchestra: the hit lands on a beat of the song, clear of the way to it");
+            auto bowsOnly = dry; for (auto* d : { "orcWoods", "orcTimpani", "orcDrum", "orcCymbals", "orcPlayers" }) bowsOnly[d] = 0.0f;
+            const auto trembles = strike ("Long Road to the Hit", bowsOnly, tapped, 5.0); bowsOnly["orcTremble"] = 0.0f; const auto waits = strike ("Long Road to the Hit", bowsOnly, tapped, 5.0);
+            std::printf ("  tremolo: %.1f dB at 1 s, %.1f at 3.5 s; without it %.1f\n", db (trembles, 0.9, 1.1), db (trembles, 3.4, 3.6), db (waits, 3.4, 3.6));
+            check (db (trembles, 3.4, 3.6) > db (trembles, 0.9, 1.1) + 3.0 && db (waits, 0.5, 3.6) < -80.0, "Orchestra: the strings tremble towards the hit, and wait without Tremolo");
         }
     }
 

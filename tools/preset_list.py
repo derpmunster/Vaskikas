@@ -614,13 +614,14 @@ add("Cinematic Hits", "Cinematic", "Acoustic", organ(windStage=.8), [
 ])
 
 # ---- The full orchestra on one key (Orchestra.h): brass in front, and behind it woodwinds, strings, timpani, bass drum and cymbals ----
-def orchestra(woods=.6, strings=.7, timpani=.7, drum=.65, cymbals=.62, length=.35, lead=0, **more): return dict(orcWoods=woods, orcStrings=strings, orcTimpani=timpani, orcDrum=drum, orcCymbals=cymbals, orcLength=length, orcLead=lead) | {"orc" + k.title(): v for k, v in more.items()}
+def orchestra(woods=.6, strings=.7, timpani=.7, drum=.65, cymbals=.62, length=.35, lead=0, **more): return dict(orcWoods=woods, orcStrings=strings, orcTimpani=timpani, orcDrum=drum, orcCymbals=cymbals, orcLength=length, orcLead=lead) | {"orc" + k[0].upper() + k[1:]: v for k, v in more.items()}
 def wide(weight=.75, top=.85, left=.6): return dict(weight=weight, top=top, left=left)          # (the user's notes of round 3: body in the lows, strings and woodwinds over the brass, the strings to the left)
+def gives(deep=-.35, over=.4): return dict(modEnvA=over, modEnvD=.1, modEnvS=1, modEnvR=.4, modCurveA=.4, **mods(("modenv", "blow", deep)))          # struck, and then the players give way as people do: a chord that stands still is an organ
 def edge(saw=.7, sub=.6, much=.62, cutoff=1500): return dict(xyY=much, sawLevel=saw, subLevel=sub, detune=9, ensMix=.3, cutoff=cutoff, **fenv(1.6, .005, .35, .25))
-def swells_to(lead, last=.35): return grows(lead, -.72) | dict(modCurveD=-.85, orcLead=lead) | env(.01, lead + last, 1, .3)          # the brass climbs while cymbals and timpani roll, and everybody arrives together
+def swells_to(lead, last=.35, deep=-.72, ends=.3): return grows(lead, deep) | dict(modCurveD=-.85, orcLead=lead) | env(.01, lead + last, 1, ends)          # the brass climbs while cymbals and timpani roll, and everybody arrives together
 
 add("Cinematic Hits", "Orchestral", "Acoustic", group("brass", **LOUD), [
-("Full Orchestra in Minor", all_play("accented") | hit("minor", .6, .5, .45) | orchestra(woods=.66, strings=.8, timpani=.76, drum=.78, length=.52, **wide(.9)) | dict(windBright=.68), "Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals."),
+("Full Orchestra in Minor", all_play("accented") | hit("minor", .6, .5, .45) | orchestra(woods=1, strings=1, timpani=.72, drum=.66, cymbals=.36, length=.8, **wide(.9, 1, .75), players=.56) | gives(-.18) | dict(windBright=.6, windHuman=.7), "Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals."),
 ("Full Orchestra in Major", all_play("accented") | hit("major", .58, .5, .45) | orchestra(woods=.7, strings=.8, timpani=.76, drum=.78, cymbals=.68, length=.52, **wide(.9)) | dict(windBright=.7), "The same hall on its best day."),
 ("Orchestra in Octaves", all_play("accented") | hit("octaves", .52, .36) | orchestra(woods=.72, strings=.86, drum=.7, length=.42, **wide(.9, 1, .65)) | dict(windBright=.62), "One note from the basses to the piccolo. Fits any chord under it."),
 ("Short Tutti", all_play("staccato") | hit("major", .3, .1, .1) | orchestra(woods=.65, timpani=.68, drum=.4, cymbals=0, length=.12) | dict(windStage=.35), "Dry and quick, for the steps before the last chord."),
@@ -643,5 +644,5 @@ add("Cinematic Hits", "Pop", "Unique", group("brass", **LOUD), [
 ])
 add("Cinematic Hits", "Cinematic", "Morphing", group("brass", **LOUD), [
 ("Roll into the Hit", hit("minor", .55) | orchestra(timpani=.75, drum=.75, cymbals=.75, length=.45) | swells_to(1.6), "Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat."),
-("Long Road to the Hit", hit("fifth", .65) | orchestra(woods=.68, strings=.9, timpani=.78, drum=.82, cymbals=.78, length=.68, **wide(.85, 1, .85)) | swells_to(3.2, .5), "Rising weather, and the blow 3.2 seconds after the key."),
+("Long Road to the Hit", all_play("accented") | hit("fifth", .65) | orchestra(woods=.95, strings=1, timpani=.74, drum=.78, cymbals=.45, length=.85, **wide(.85, 1, .85), players=.5, tremble=.75, onBeat=1) | swells_to(3.2, .16, -.85, .6), "Violins tremble, flutes and brass climb, and everybody strikes on a beat of the song: about three seconds after the key, two bars at 150, one at 75."),
 ])

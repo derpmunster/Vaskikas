@@ -167,6 +167,7 @@ public:
     void setParameters (const EngineParameters& p, bool snap = false) noexcept
     {
         targets = p;
+        asked = { p.orchestra.lead, p.engineA.ampDecay, p.modulation.modEnvDecay }; onBeat();
         targets.winds.strikes = p.hits.oneShot || p.hits.chord != 0;
         if (p.hits.oneShot) targets.winds.overlap = false;                 // (keys that only strike are never slurred)
         applyTargets (snap);
@@ -176,6 +177,7 @@ public:
     void setTransport (double bpmIn, double ppqAtBlockStart, bool isPlaying) noexcept
     {
         bpm = (float) std::min (999.0, std::max (20.0, bpmIn));          // (a tempo that is no number is 20 here)
+        onBeat();
         ppq = std::isfinite (ppqAtBlockStart) ? ppqAtBlockStart : 0.0;   // (and a place in the song that is none is its beginning)
         if (playing && ! isPlaying) bowshots.stopWithSong();
         if (isPlaying) stopTrying();
@@ -476,6 +478,9 @@ public:
 
             if (tried > 0.0f && (tried -= dt) <= 0.0f) stopTrying();
             if (leadLeft > 0.0f) leadLeft -= dt;
+            // On the beat: whoever blows holds back on the way, takes a breath in the last moment, and is there with everybody else.
+            const float holds = targets.orchestra.onBeat && leadLeft > 0.004f ? (leadLeft < 0.09f ? 0.12f : 0.36f) : 1.0f;
+            onTheWay = holds == 1.0f && onTheWay > 0.999f ? 1.0f : onTheWay + (holds - onTheWay) * (1.0f - std::exp (-dt * (holds == 1.0f ? 250.0f : 60.0f)));
             if (struckKeys > 0) for (auto& s : struck) if (s.left >= 0.0f && (s.left -= dt) < 0.0f) letGo (s, 0.5f);
 
             // ---- Global modulation -----------------------------------------------
@@ -638,6 +643,7 @@ public:
                     }
                 for (auto& v : voices) if (v.isActive()) winds.filterWith (v.getKey(), v.getPlayersOctaves(), v.getFilterEnvLevel());
                 winds.render (wl, wr, n);
+                if (const float g = targets.orchestra.playersGain() * onTheWay; g != 1.0f) for (int i = 0; i < n; ++i) { wl[i] *= g; wr[i] *= g; }
                 if (! clean (wl, wr, n)) { startClean(); continue; }
             }
             else currentToneMorph = clampf (morph, 0.0f, 1.0f);
@@ -649,7 +655,7 @@ public:
                 for (auto& v : voices) if (v.isActive() && v.isHeld()) { const auto& m = v.getAddedModulation(); woods.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]); }
                 float bl[kControlBlock] = {}, br[kControlBlock] = {};
                 woods.render (bl, br, n);
-                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods) * dbToGain (4.0f * targets.orchestra.top);
+                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods) * dbToGain (4.0f * targets.orchestra.top) * onTheWay;
                 for (int i = 0; i < n; ++i) { wl[i] += g * bl[i]; wr[i] += g * br[i]; }
             }
             if (orchestra.isActive())
@@ -942,7 +948,16 @@ private:
     WindBand winds, woods;
     Orchestra orchestra;
     ToneCurve orcCurve; ToneCurve::State orcState[2][2]; float orcFiltered = 0.0f;
-    NoteKey leadKey = kInvalidNoteKey; float leadLeft = 0.0f;
+    /** Hit on the beat: the whole way to it is as long as the song's beats say. */
+    void onBeat() noexcept
+    {
+        auto& O = targets.orchestra;
+        if (! O.onBeat || asked.lead < 0.15f) return;
+        O.lead = asked.lead; O.lead = O.leadAt (bpm);
+        targets.engineA.ampDecay = asked.ampDecay + O.lead - asked.lead; targets.modulation.modEnvDecay = asked.modEnvDecay * O.lead / asked.lead;
+    }
+    struct { float lead = 0.0f, ampDecay = 0.0f, modEnvDecay = 0.0f; } asked;
+    NoteKey leadKey = kInvalidNoteKey; float leadLeft = 0.0f, onTheWay = 1.0f;
     GranularLayer granular;
     SynthHorn horn;
     std::array<EnvelopeView, 3> envelopeViews;
