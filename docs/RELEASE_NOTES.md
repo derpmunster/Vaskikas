@@ -1,16 +1,30 @@
-# Release notes
+Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone. Everything is synthesis, there are no samples. No activation, no account, and it never goes online.
 
-## 0.1.0 (in the making)
+This is the first public version.
 
-The first version. Nothing has been released yet.
+## Download and install
 
-- Nineteen brass and woodwind instruments, eleven sections and a pipe organ, all synthesized
-- Hybrids and pads: players and synth on one breath
-- 355 presets and 1,308 phrases, 108 of them in parts for the players; every preset opens with one that suits it
-- Fifteen Forges: presets with their Forgerun switched on. Hold one key and the whole band plays
-- Phrases for drum and bass and jungle, beside classical, film, jazz, soul, gospel, trance, house, hip-hop, pop, folk and ambient
-- Smoke, a chorus type of its own: a small, late room heard from an old record
-- Stop in the host stops the Forgeruns as well
-- A Browser: every preset from A to Z with counts, letters to jump by, Recent, a sound on every click, Hear it and More like this. Small pictures mark the presets that play by themselves: a trance gate, a filter that moves in time, a phrase of Forgeruns. A menu shows only those
-- Cutoff for everybody, players, organ and synth, and five types of filter: low-pass with 24 or 12 dB, band-pass, high-pass and notch
-- Three looks, under Look in the header: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily
+- **Windows, the quick way:** `Vaskikas-0.1.0-Windows-Installer.exe`. It finds your FL Studio and puts in the FL Studio plugin, the VST3 plugin and the standalone app, whichever you want. Close FL Studio first. Vaskikas is not signed by a company, so Windows may show a blue box the first time: click More info, then Run anyway. A virus scanner may look at it for a minute before it starts.
+- **Windows, by hand:** `Vaskikas-0.1.0-Windows.zip`. Nothing has to be installed and the app runs from anywhere, also from a USB stick.
+- **Mac, the quick way:** `Vaskikas-0.1.0-Mac-Installer.pkg`, for Intel and Apple Silicon: the VST3 plugin, the Audio Unit and the standalone app, whichever you want, for everybody on the Mac or only for you. macOS stops it the first time, because Vaskikas is not sold through Apple: click Done, open System Settings > Privacy & Security, scroll down and click Open Anyway. What it has put in opens without a question.
+- **Mac, by hand:** `Vaskikas-0.1.0-Mac.zip`, with the same three.
+
+The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.txt` in the zips has the steps. On Windows by hand, in short:
+
+- **FL Studio (recommended there):** copy the folder `FL Studio\Vaskikas` into `...\Image-Line\FL Studio <version>\Plugins\Fruity\Generators\`, then scan for plugins. Only this native version gets FL Studio's slide notes and per-note pitch, pan, volume, Mod X and Mod Y.
+- **VST3:** copy `VST3\Vaskikas.vst3` to `C:\Program Files\Common Files\VST3\`.
+- **Standalone:** run `Standalone\Vaskikas.exe`. It can be played from the computer keyboard.
+
+The Mac version is built and tested automatically, but nobody has tried it by hand in a music program yet.
+
+## What is in 0.1.0
+
+- **Nineteen instruments, eleven sections:** piccolo to tuba. They tongue, slur, breathe, scoop, fall and shake, and the brass takes mutes. The color of a note says how it is played.
+- **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.
+- **Hybrids and pads:** the synth takes its breath from the player, is blown through a horn, or goes on where the tongue leaves off.
+- **355 presets**, in a Browser that lists them from A to Z and plays each one as you click it. Small pictures mark those that play by themselves.
+- **Forgeruns:** 1,308 phrases to play from one key, 108 of them in parts for the players: classical, film, jazz, soul, gospel, folk, pop, hip-hop, house, trance, drum and bass, jungle and ambient. Every preset has one that suits it. Fifteen presets, the Forges, have theirs switched on: hold one key and the whole band plays.
+- **One filter for everybody:** Cutoff darkens and brightens players, organ and synth, with five types to choose from: low-pass with 24 or 12 dB, band-pass, high-pass and notch.
+- **Seven effects** in any order, among them Smoke, a chorus type of its own: a small, late room heard from an old record.
+- **Three looks**, under Look in the header: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
+- **Every note for itself:** pitch, pressure, slide, pan and volume per note, in FL Studio and in every MPE host.
