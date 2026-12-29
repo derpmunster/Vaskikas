@@ -177,6 +177,14 @@ namespace ParamIDs
     inline constexpr auto hitChord     = "hitChord";
     inline constexpr auto hitOneShot   = "hitOneShot";
     inline constexpr auto hitTail      = "hitTail";
+    // Who strikes behind the brass (Orchestra.h)
+    inline constexpr auto orcWoods     = "orcWoods";
+    inline constexpr auto orcStrings   = "orcStrings";
+    inline constexpr auto orcTimpani   = "orcTimpani";
+    inline constexpr auto orcDrum      = "orcDrum";
+    inline constexpr auto orcCymbals   = "orcCymbals";
+    inline constexpr auto orcLength    = "orcLength";
+    inline constexpr auto orcLead      = "orcLead";
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
@@ -215,7 +223,8 @@ private:
                        *hybBreath, *hybHorn, *hybBell, *hybBrass, *hybStart, *hybStartTime, *granFrom,
                        *orgSplit, *orgSwell, *orgTremulant, *orgTremRate, *orgWind, *orgChiff, *orgMistuned, *orgAir, *orgSpeech,
                        *xyX, *xyY, *modEnvA, *modEnvD, *modEnvS, *modEnvR,
-                       *synSection, *synBreath, *synVibrato, *filterType, *hitChord, *hitOneShot, *hitTail;
+                       *synSection, *synBreath, *synVibrato, *filterType, *hitChord, *hitOneShot, *hitTail,
+                       *orcWoods, *orcStrings, *orcTimpani, *orcDrum, *orcCymbals, *orcLength, *orcLead;
     std::array<std::atomic<float>*, 16> windLane {};
     std::array<std::atomic<float>*, dsp::kOrganStops> orgStop {};
     std::array<std::array<std::atomic<float>*, 3>, 3> envCurve {};

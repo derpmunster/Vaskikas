@@ -442,6 +442,17 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         addFloat (hitTail, "Tail", Range (0.0f, 1.0f), 0.0f, percent());
     }
 
+    // Who strikes behind the brass (Orchestra.h)
+    {
+        addFloat (orcWoods,   "Orchestra Woodwinds", Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcStrings, "Orchestra Strings",   Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcTimpani, "Orchestra Timpani",   Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcDrum,    "Orchestra Bass Drum", Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcCymbals, "Orchestra Cymbals",   Range (0.0f, 1.0f), 0.0f, percent());
+        addFloat (orcLength,  "Orchestra Length",    Range (0.0f, 1.0f), 0.35f, percent());
+        addFloat (orcLead,    "Orchestra Lead",      Range (0.0f, 4.0f), 0.0f, seconds());
+    }
+
     return { p.begin(), p.end() };
 }
 
@@ -457,6 +468,13 @@ ParameterReader::ParameterReader (juce::AudioProcessorValueTreeState& s)
     detune   = get (s, ParamIDs::detune);     drift    = get (s, ParamIDs::drift);
     cutoff   = get (s, ParamIDs::cutoff);     resonance = get (s, ParamIDs::resonance);   filterType = get (s, ParamIDs::filterType);
     hitChord = get (s, ParamIDs::hitChord);   hitOneShot = get (s, ParamIDs::hitOneShot);   hitTail = get (s, ParamIDs::hitTail);
+    orcWoods = get (s, ParamIDs::orcWoods);
+    orcStrings = get (s, ParamIDs::orcStrings);
+    orcTimpani = get (s, ParamIDs::orcTimpani);
+    orcDrum = get (s, ParamIDs::orcDrum);
+    orcCymbals = get (s, ParamIDs::orcCymbals);
+    orcLength = get (s, ParamIDs::orcLength);
+    orcLead = get (s, ParamIDs::orcLead);
     keyTrack = get (s, ParamIDs::keyTrack);   filterEnvAmt = get (s, ParamIDs::filterEnvAmt);
     fAttack  = get (s, ParamIDs::fAttack);    fDecay   = get (s, ParamIDs::fDecay);
     fSustain = get (s, ParamIDs::fSustain);   fRelease = get (s, ParamIDs::fRelease);
@@ -579,6 +597,7 @@ void ParameterReader::read (dsp::EngineParameters& out) const noexcept
     out.hits.chord     = juce::jlimit (0, (int) dsp::HitChord::count - 1, juce::roundToInt (hitChord->load()));
     out.hits.oneShot   = hitOneShot->load() > 0.5f;
     out.hits.tail      = hitTail->load();
+    out.orchestra      = { orcWoods->load(), orcStrings->load(), orcTimpani->load(), orcDrum->load(), orcCymbals->load(), orcLength->load(), orcLead->load() };
     a.filterEnvOctaves = filterEnvAmt->load();
     a.filtAttack       = fAttack->load();
     a.filtDecay        = fDecay->load();

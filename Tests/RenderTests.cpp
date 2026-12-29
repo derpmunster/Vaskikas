@@ -1908,7 +1908,7 @@ int main (int argc, char** argv)
     if (section ("21", "Cinematic hits: a chord on a key, one shot and the tail"))
     {
         const auto& bank = factoryBank();
-        constexpr size_t kBefore = 355, kHits = 30;
+        constexpr size_t kBefore = 355, kHits = 46;
         struct Struck { std::vector<float> l, r; int voices = 0, most = 0, restarts = 0; };
         struct Event { double at; int what; int key; float value; };          // what: 0 up, 1 down, 2 bend
         const auto valuesFor = [&] (const std::string& name) { for (const auto& b : bank) if (b.name == name) return std::make_pair (presets::valuesOf (b.text), presets::fxOrderOf (b.text)); return decltype (std::make_pair (presets::valuesOf (bank[0].text), presets::fxOrderOf (bank[0].text))) {}; };
@@ -1966,7 +1966,7 @@ int main (int argc, char** argv)
             std::vector<size_t> ours;
             bool last = bank.size() >= kBefore + kHits;
             for (size_t i = 0; i < bank.size(); ++i) if (bank[i].category == "Cinematic Hits") { ours.push_back (i); last = last && i >= kBefore; }
-            check (last && ours.size() == kHits, "Hits: 30 Cinematic Hits stand behind the 355 presets before them");
+            check (last && ours.size() == kHits, "Hits: 46 Cinematic Hits stand behind the 355 presets before them");
             std::atomic<size_t> to { 0 }; std::atomic<int> level { 0 }; std::vector<std::thread> scales;
             for (unsigned i = 0; i < std::max (1u, std::thread::hardware_concurrency()); ++i) scales.emplace_back ([&] { for (size_t j = to++; j < ours.size(); j = to++)
             {
@@ -1978,9 +1978,9 @@ int main (int argc, char** argv)
             std::atomic<size_t> next { 0 }; std::vector<char> ends (ours.size(), 0); std::vector<std::thread> pool;
             for (unsigned i = 0; i < std::max (1u, std::thread::hardware_concurrency()); ++i) pool.emplace_back ([&] { for (size_t j = next++; j < ours.size(); j = next++)
             {
-                const auto t = strike (bank[ours[j]].name, {}, { { 0.0, 1, 55, 1.0f }, { 0.4, 0, 55, 0.0f }, { 0.5, 1, 55, 0.2f }, { 0.55, 1, 62, 1.0f }, { 0.6, 0, 55, 0.0f }, { 0.65, 0, 62, 0.0f } }, 8.0);
-                ends[j] = whole (t) && t.voices == 0 && db (t, 7.5, 8.0) < -90.0;
-                if (! ends[j]) std::printf ("  !! %s: %d notes left, %.1f dB at the end, %d restarts\n", bank[ours[j]].name.c_str(), t.voices, db (t, 7.5, 8.0), t.restarts);
+                const auto t = strike (bank[ours[j]].name, {}, { { 0.0, 1, 55, 1.0f }, { 0.4, 0, 55, 0.0f }, { 0.5, 1, 55, 0.2f }, { 0.55, 1, 62, 1.0f }, { 0.6, 0, 55, 0.0f }, { 0.65, 0, 62, 0.0f } }, 12.0);
+                ends[j] = whole (t) && t.voices == 0 && db (t, 11.5, 12.0) < -90.0;
+                if (! ends[j]) std::printf ("  !! %s: %d notes left, %.1f dB at the end, %d restarts\n", bank[ours[j]].name.c_str(), t.voices, db (t, 11.5, 12.0), t.restarts);
             } });
             for (auto& x : pool) x.join();
             check (std::all_of (ends.begin(), ends.end(), [] (char c) { return c != 0; }), "Hits: each of them comes to its end, struck soft and hard and over itself, and leaves no note behind");
@@ -2057,6 +2057,41 @@ int main (int argc, char** argv)
             std::printf ("  the short hits land %.0f to %.0f ms after the key\n", first, lastOne);
             check (differ, "Hits: no two strikes are the same take");
             check (lastOne - first <= 12.0, "Hits: the short hits land together");
+        }
+        // f) the full orchestra: every desk is heard and none covers the rest, strings and kettles follow the key's bend, Cutoff reaches them, and a lead arrives when it says
+        {
+            const std::map<std::string, float> dry { { "hitTail", 0.0f }, { "fxRvOn", 0.0f }, { "fxDlOn", 0.0f }, { "outputGain", -24.0f } };
+            const char* desks[] = { "orcWoods", "orcStrings", "orcTimpani", "orcDrum", "orcCymbals" };
+            const std::vector<Event> struckOnce { { 0.0, 1, 50, 0.9f }, { 0.1, 0, 50, 0.0f } };
+            auto alone = dry; for (auto* d : desks) alone[d] = 0.0f;
+            const auto brass = strike ("Full Orchestra in Minor", alone, struckOnce, 3.0);
+            bool heard = true;
+            for (auto* d : desks)
+            {
+                auto sets = alone; sets[d] = 0.7f;
+                const double less = apart (strike ("Full Orchestra in Minor", sets, struckOnce, 3.0), brass, 0.5);
+                std::printf ("  %-12s %.1f dB beside the brass\n", d, less);
+                heard = heard && less > -16.0 && less < 1.0;
+            }
+            check (heard, "Orchestra: every desk is heard, and none covers the brass");
+
+            auto wide = dry; wide["windHuman"] = 0.0f;
+            const auto played = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5); wide["cutoffHome"] = 3500.0f; wide["cutoff"] = 200.0f;
+            const auto closed = strike ("Full Orchestra in Minor", wide, struckOnce, 1.5);
+            const auto highs = [&] (const Struck& t) { Struck h = t; for (auto* c : { &h.l, &h.r }) for (int turn = 0; turn < 4; ++turn) { float low = 0.0f; for (auto& x : *c) { low += 0.33f * (x - low); x -= low; } } return db (h, 0.0, 0.3); };      // (over 3 kHz)
+            std::printf ("  the highs with Cutoff closed: %.1f dB, from %.1f\n", highs (closed), highs (played));
+            check (highs (closed) < highs (played) - 15.0, "Orchestra: Cutoff closes over all of it");
+
+            auto kettle = alone; kettle["orcTimpani"] = 1.0f; kettle["orcStrings"] = 0.0f; kettle["xyY"] = 1.0f; kettle["windChamber"] = 0.0f;
+            const double low = 440.0 * std::exp2 ((38 - 69) / 12.0), up = low * std::exp2 (3.0 / 12.0);
+            const auto rings = [&] (float bend) { return strike ("Tight Brass Jab", kettle, { { 0.0, 1, 38, 0.9f }, { 0.01, 2, 38, bend }, { 1.5, 0, 38, 0.0f } }, 1.6); };
+            const auto still = rings (0.0f), bent = rings (3.0f);
+            check (at (still, 0.6, 0.8, low) > at (still, 0.6, 0.8, up) + 6.0 && at (bent, 0.6, 0.8, up) > at (bent, 0.6, 0.8, low) + 6.0, "Orchestra: the timpani stand on the root, and follow the bend of the key");
+
+            const auto held = strike ("Roll into the Hit", {}, { { 0.0, 1, 50, 0.9f }, { 0.05, 0, 50, 0.0f } }, 7.0), free = strike ("Roll into the Hit", { { "hitOneShot", 0.0f } }, { { 0.0, 1, 50, 0.9f }, { 0.8, 0, 50, 0.0f } }, 7.0);
+            std::printf ("  the roll: %.1f dB at its start, %.1f before the hit, %.1f at the hit; let go of in time %.1f\n", db (held, 0.0, 0.2), db (held, 1.3, 1.5), db (held, 1.6, 1.8), db (free, 1.6, 1.8));
+            check (db (held, 1.6, 1.8) > db (held, 1.3, 1.5) + 3.0 && db (held, 1.3, 1.5) > db (held, 0.0, 0.2) + 6.0 && whole (held) && held.voices == 0, "Orchestra: a lead climbs, and everybody strikes at its end");
+            check (db (free, 1.6, 1.8) < db (held, 1.6, 1.8) - 20.0 && free.voices == 0, "Orchestra: a key that is up before the hit calls it off");
         }
     }
 

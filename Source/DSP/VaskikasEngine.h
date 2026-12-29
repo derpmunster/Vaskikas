@@ -31,6 +31,7 @@
 #include "FxExtras.h"
 #include "Granular.h"
 #include "Hits.h"
+#include "Orchestra.h"
 #include "MasterBus.h"
 #include "PerNoteVoice.h"
 #include "WindBand.h"
@@ -75,6 +76,7 @@ struct EngineParameters
     EnsembleParams   ensemble;
     LayerParams      layers;
     WindParams       winds;
+    OrchestraParams  orchestra;
     HybridParams     hybrid;
     HitParams        hits;
     TranceGateParams gate;
@@ -117,7 +119,7 @@ public:
             voices[(size_t) i].prepare (sr, i);
 
         ensemble.prepare (sr);
-        winds.prepare (sr);
+        winds.prepare (sr); woods.prepare (sr); orchestra.prepare (sr);
         granular.prepare (sr, 0x6A0001u);
         horn.prepare (sr);
         saturation.prepare (sr);
@@ -148,7 +150,7 @@ public:
     {
         for (auto& v : voices) v.hardReset();
         ensemble.reset();
-        winds.reset();
+        winds.reset(); woods.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         saturation.reset();
         limiter.reset();
@@ -266,8 +268,8 @@ private:
             NoteExpression next = e; fn (next);
             if (std::isfinite (next.pitchBendSemis + next.pressure + next.timbre + next.pan + next.volume)) e = next;
         };
-        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { winds.forKey (own, safely); }); }); return; }
-        forStruck (key, [&] (NoteKey own) { winds.forKey (own, safely); });
+        if (bowshots.isHeldKey (key)) { if (bowshots.isLeaderKey (key)) bowshots.forEachSoundingKey ([&] (int32_t k) { forStruck (k, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); }); }); return; }
+        forStruck (key, [&] (NoteKey own) { winds.forKey (own, safely); woods.forKey (own, safely); });
     }
 
     /** What a key has struck beside its own note (Hits.h): the rest of a chord, under keys that no host knows, and how long
@@ -291,9 +293,9 @@ private:
     void strikeKey (NoteKey key, int midiNote, float velocity01, const NoteExpression& expr) noexcept
     {
         const auto& H = targets.hits;
-        if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, expr); return; }
+        if (H.chord == 0 && ! H.oneShot && struckKeys == 0) { startVoice (key, midiNote, velocity01, expr); behind (key, midiNote, velocity01, expr, true); return; }
         if (auto* s = struckBy (key)) letGo (*s, 0.5f);                                  // (the same key again: its old notes end)
-        if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, expr); return; }
+        if (H.chord == 0 && ! H.oneShot) { startVoice (key, midiNote, velocity01, expr); behind (key, midiNote, velocity01, expr, true); return; }
         const auto chord = HitVoicing::of (H.chord);
         const auto& a = targets.engineA;
         auto& s = struck[(size_t) struckNext];
@@ -308,8 +310,33 @@ private:
         {
             const NoteKey own = i == 0 ? key : s.first - (i - 1);
             startVoice (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, ofIt);
+            behind (own, std::clamp (midiNote + chord.semis[i], 0, 127), velocity01, ofIt, i == 0);
         }
     }
+
+    /** Who strikes behind the brass (Orchestra.h). first: the key's own note, not one of its chord. */
+    void behind (NoteKey key, int note, float velocity01, const NoteExpression& expr, bool first) noexcept
+    {
+        const auto& O = targets.orchestra;
+        const float velocity = clampf (velocity01, 0.0f, 1.0f);
+        if (O.strikes())
+        {
+            orchestra.noteOn (key, note, velocity, O, expr.part, expr.pitchBendSemis + targets.expression.masterTuneSemis, first);
+            if (first) { leadKey = key; leadLeft = O.lead; }
+        }
+        // (the woodwinds stand an octave over the brass, and leave the basses to them)
+        if (O.woods > 0.0f && (first || note >= 48)) { setWoods (0.0f); woods.noteOn (key, note < 72 ? note + 12 : note, velocity, expr); }
+    }
+    void setWoods (float breath) noexcept
+    {
+        WindParams w = targets.winds;
+        w.on = true; w.choice = kWoodwinds; w.other = -1; w.mute = 0; w.muteOpen = 0.0f; w.chamber = 0.0f;
+        w.stage = std::min (1.0f, w.stage + 0.15f); w.blow = breath; w.tune = targets.expression.masterTuneSemis;
+        const auto& a = targets.engineA;
+        w.filter = { a.filterType, a.cutoffHz, a.cutoffHomeHz, a.resonance, a.keyTrack, 0.0f, 0.0f };
+        woods.setParameters (w);
+    }
+    static constexpr int kWoodwinds = kWindFirstGroup + 8;                  // Orchestral Woodwinds
     void letGo (Struck& s, float releaseVelocity01) noexcept
     {
         const auto was = s;
@@ -320,6 +347,7 @@ private:
     void letKeyGo (NoteKey key, float releaseVelocity01) noexcept
     {
         auto* s = struckBy (key);
+        if (leadLeft > 0.0f && key == leadKey && (s == nullptr || s->left < 0.0f)) { leadLeft = 0.0f; orchestra.callOff(); }       // (up before the hit has come: there is none)
         if (s == nullptr)          releaseVoice (key, releaseVelocity01);
         else if (s->left < 0.0f)   letGo (*s, releaseVelocity01);                         // (else it plays to its end)
     }
@@ -359,7 +387,7 @@ private:
 
     void releaseVoice (NoteKey key, float releaseVelocity01) noexcept
     {
-        winds.noteOff (key);
+        winds.noteOff (key); woods.noteOff (key);
         if (auto* v = findVoice (key, true))
             v->release (releaseVelocity01);
     }
@@ -371,7 +399,7 @@ public:
         int count = 0;
         bowshots.stopAll (bowEvents, count);
         for (auto& v : voices) if (v.isHeld()) v.release();
-        winds.allNotesOff();
+        winds.allNotesOff(); woods.allNotesOff();
     }
 
     /** Bowshots Play / Pause / Stop (0 stop, 1 play, 2 pause). Audio thread. */
@@ -389,7 +417,7 @@ public:
         fxExtras.reset();
         for (auto& v : voices) v.kill();
         ensemble.reset();
-        winds.reset();
+        winds.reset(); woods.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         gate.reset();
         hall.reset();
@@ -405,7 +433,7 @@ public:
         effects.flush();
         fxExtras.reset();
         ensemble.reset();
-        winds.reset();
+        winds.reset(); woods.reset(); orchestra.reset();
         granular.reset(); horn.reset();
         gate.reset();
         saturation.reset();
@@ -445,6 +473,7 @@ public:
             auto startClean = [&] { recover(); std::fill (l, l + n, 0.0f); std::fill (r, r + n, 0.0f); };
 
             if (tried > 0.0f && (tried -= dt) <= 0.0f) stopTrying();
+            if (leadLeft > 0.0f) leadLeft -= dt;
             if (struckKeys > 0) for (auto& s : struck) if (s.left >= 0.0f && (s.left -= dt) < 0.0f) letGo (s, 0.5f);
 
             // ---- Global modulation -----------------------------------------------
@@ -473,7 +502,7 @@ public:
                             {
                                 bowshots.keyDown (v.getKey(), v.getNote(), 0.8f, false);
                                 if (auto* s = struckBy (v.getKey())) letGo (*s, 0.5f);
-                                else { winds.noteOff (v.getKey()); v.release(); }
+                                else { winds.noteOff (v.getKey()); woods.noteOff (v.getKey()); v.release(); }
                             }
                     }
                     else         // keys still down play as plain notes again
@@ -611,6 +640,27 @@ public:
             }
             else currentToneMorph = clampf (morph, 0.0f, 1.0f);
 
+            // ---- The rest of the orchestra (Orchestra.h) ---------------------------
+            if (woods.isActive())
+            {
+                setWoods (globalMod[(size_t) ModDest::breath]);
+                for (auto& v : voices) if (v.isActive() && v.isHeld()) { const auto& m = v.getAddedModulation(); woods.modulate (v.getKey(), m[(size_t) ModDest::pitch], m[(size_t) ModDest::volume], m[(size_t) ModDest::cutoff]); }
+                float bl[kControlBlock] = {}, br[kControlBlock] = {};
+                woods.render (bl, br, n);
+                const float g = 0.8f * OrchestraParams::gain (targets.orchestra.woods);
+                for (int i = 0; i < n; ++i) { wl[i] += g * bl[i]; wr[i] += g * br[i]; }
+            }
+            if (orchestra.isActive())
+            {
+                for (auto& v : voices) if (v.isActive()) orchestra.bend (v.getKey(), v.getExpression().pitchBendSemis + v.getAddedModulation()[(size_t) ModDest::pitch] + targets.expression.masterTuneSemis);
+                float bl[kControlBlock] = {}, br[kControlBlock] = {};
+                orchestra.render (bl, br, n);
+                filterOrchestra (bl, br, n);
+                for (int i = 0; i < n; ++i) { wl[i] += bl[i]; wr[i] += br[i]; }
+                if (! clean (wl, wr, n)) { startClean(); continue; }
+            }
+            else orcFiltered = -1.0f;                                      // (the next hit begins with the filter where it is)
+
             for (int i = 0; i < n; ++i) { l[i] *= synthGain; r[i] *= synthGain; wl[i] *= windGain * kWindMixGain; wr[i] *= windGain * kWindMixGain; }
             float pl[kControlBlock], pr[kControlBlock];                               // (the players by themselves, for the grains)
             std::copy (wl, wl + n, pl); std::copy (wr, wr + n, pr);
@@ -724,7 +774,7 @@ public:
         holds it as a key. Wrappers that own their voices (FL Studio) hand a note back once false. */
     bool isKeyAlive (NoteKey key) const noexcept
     {
-        return getVoiceForKey (key) != nullptr || winds.isKeyAlive (key) || bowshots.isDownKey (key);
+        return getVoiceForKey (key) != nullptr || winds.isKeyAlive (key) || woods.isKeyAlive (key) || bowshots.isDownKey (key);
     }
 
     const std::array<PerNoteVoice, kNumVoices>& getVoices() const noexcept { return voices; }
@@ -799,7 +849,7 @@ private:
         for (size_t i = 0; i < count; ++i)
         {
             if (auto* v = findVoice (all[i].first)) v->setMoves (all[i].second);
-            winds.forKey (all[i].first, [&] (NoteExpression& x) { x.swell = blown[i]; x.vibrato = vibrato[i]; });
+            for (auto* band : { &winds, &woods }) band->forKey (all[i].first, [&] (NoteExpression& x) { x.swell = blown[i]; x.vibrato = vibrato[i]; });
         }
     }
 
@@ -815,7 +865,7 @@ private:
                 forStruck (ev.key, [&] (NoteKey own)
                 {
                     if (auto* v = findVoice (own)) v->setVolume (ev.value);
-                    winds.forKey (own, [&ev] (NoteExpression& x) { x.volume = ev.value; });
+                    for (auto* band : { &winds, &woods }) band->forKey (own, [&ev] (NoteExpression& x) { x.volume = ev.value; });
                 });
             }
         }
@@ -860,6 +910,25 @@ private:
         winds.setParameters (targets.winds);          // (a note that comes before the next block is for the players that are set now)
     }
 
+    /** Cutoff and Type for strings and drums. It rests where the preset has Cutoff, as it does for the players (ToneFilter.h). */
+    void filterOrchestra (float* l, float* r, int n) noexcept
+    {
+        const auto& a = targets.engineA;
+        const float home = std::max (45.0f, a.cutoffHomeHz > 0.0f ? a.cutoffHomeHz : a.cutoffHz), moved = std::log2 (std::max (20.0f, a.cutoffHz) / home);
+        const bool  rests = isLowpass (a.filterType) && moved > -0.01f;
+        if (orcFiltered < 0.0f) { orcFiltered = rests ? 0.0f : 1.0f; orcCurve.reset(); for (auto& side : orcState) for (auto& s : side) s = {}; }
+        if (rests && orcFiltered <= 0.0f) { orcCurve.reset(); for (auto& side : orcState) for (auto& s : side) s = {}; return; }
+        const float down = clampf (std::log (std::max (40.0f, a.cutoffHz) / 40.0f) / std::max (0.1f, std::log (home / 40.0f)), 0.0f, 1.0f);
+        orcCurve.setBlock (a.filterType, isLowpass (a.filterType) ? 60.0f * std::pow (300.0f, down) : a.cutoffHz, a.resonance, sr, n);
+        const float to = rests ? 0.0f : 1.0f, step = (to > orcFiltered ? 1.0f : -1.0f) / (0.03f * sr);
+        for (int i = 0; i < n; ++i)
+        {
+            if (orcFiltered != to) orcFiltered = clampf (orcFiltered + step, 0.0f, 1.0f);
+            l[i] += orcFiltered * (orcCurve.process (l[i], orcState[0], i) - l[i]);
+            r[i] += orcFiltered * (orcCurve.process (r[i], orcState[1], i) - r[i]);
+        }
+    }
+
     static constexpr float kVoiceMixGain = 0.3f;
     static constexpr float kWindMixGain  = 0.6f;
     static constexpr float kGranularGain = 1.6f;   // grains lose level to windowing and the 4 kHz LP
@@ -868,7 +937,10 @@ private:
     std::array<PerNoteVoice, kNumVoices> voices;
     PerNoteVoice* newestVoice = nullptr;
     Ensemble ensemble;
-    WindBand winds;
+    WindBand winds, woods;
+    Orchestra orchestra;
+    ToneCurve orcCurve; ToneCurve::State orcState[2][2]; float orcFiltered = 0.0f;
+    NoteKey leadKey = kInvalidNoteKey; float leadLeft = 0.0f;
     GranularLayer granular;
     SynthHorn horn;
     std::array<EnvelopeView, 3> envelopeViews;

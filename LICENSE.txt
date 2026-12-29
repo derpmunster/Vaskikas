@@ -42,6 +42,10 @@ Third-party components
     player (Source/DSP/Bowshots.h, Source/DSP/BowshotsMidi.h) and parts of the
     FL Studio wrapper (Source/FL/Vaskikas_FL.cpp, Tests/FLHostTest.cpp)
     contain code from TapparSAW, used under the MIT license below.
+  * The cymbals and drums of the orchestra (Source/DSP/Bronze.h, Orchestra.h)
+    contain code and figures from NiilBongo, and its strings
+    (Source/DSP/AcousticStrokes.h) are those of Jousimies: both by the same
+    author as Vaskikas and TapparSAW.
   * The Windows installer is made with Inno Setup (https://jrsoftware.org),
     Copyright (C) 1997-2026 Jordan Russell, portions Copyright (C) 2000-2026
     Martijn Laan. Its setup program is part of the installer, not of
