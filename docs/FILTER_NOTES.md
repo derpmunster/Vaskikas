@@ -16,6 +16,8 @@
 
 **Loudness.** Players get half of what the filter takes (in dB) back, measured on their overtones block by block. The organ gets a rise by where the filter stands, the same for all pipes of a key: measured pipe by pipe it would change the balance of the stops.
 
+**Players beside the synth.** All 111 presets that mix players or organ with the synth were played at eleven settings, layer by layer. The synth's filter takes hardly any loudness, so as Cutoff closed the players fell up to 21 dB further than the synth, and by 6 dB or more in 42 of them (muted trumpets and low brass most). Beside the synth players therefore get back all that the filter takes, up to 12 dB more than the half that players alone get (`WindColor::beside`, from the pad: all of it from a sixth of the synth on). The largest shift with a low-pass is now 10 dB (Muted Night Lead), in all the others 7 or less. Players alone and the organ sound as they did, and at home not a sample is different. Render test 20 e.
+
 **Type** (`filterType`, the last parameter). Low-pass 24 dB is for the synth the ladder of `LadderFilter.h`, unchanged; its others are the state variable filter `ToneCurve`, and come in after 5 ms of silence. Players and organ cross over within 12 ms. No setting is silent: a band-pass and a high-pass never leave the note altogether (`filterStandsAt`). New kinds only at the end of `FilterType`.
 
 **The presets of players alone** have `filterEnvAmt=0` (`ALONE` in `tools/make_presets.py`). The envelope they had by default was never heard; with it, a trumpet with Cutoff turned down would open late on every note.

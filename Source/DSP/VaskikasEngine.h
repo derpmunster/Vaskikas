@@ -528,6 +528,7 @@ public:
                 w.start = H.start; w.startTime = H.startTime;
                 currentToneMorph = w.morph;
                 w.filter = { a.filterType, a.cutoffHz, a.cutoffHomeHz, a.resonance, a.keyTrack, a.filterEnvOctaves, a.velocityToCutoff * a.velocitySens };
+                w.beside = clampf (synthGain * 6.0f, 0.0f, 1.0f);
                 winds.setParameters (w);
                 for (auto& v : voices)                                       // what the matrix does to a note, it does to its players
                     if (v.isActive() && v.isHeld())

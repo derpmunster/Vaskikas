@@ -44,6 +44,7 @@ struct WindColor
     float thin = 0.0f;                                                                       // dB that a note which rings out loses with every octave under kThinUnder
     static constexpr float kThinUnder = 420.0f;
     const OvertoneFilter* filter = nullptr;                                                  // Cutoff and Type, once they have something to do (nobody: they rest)
+    float beside = 0.0f;                                                                     // 0 the players are alone .. 1 the synth plays with them: then a filter leaves them as loud as it leaves the synth
     // 100 Hz .. 12.8 kHz, half an octave from one to the next
     static constexpr int kMutePoints = 15;
     static float along (const float* curve, float hz) noexcept
@@ -124,7 +125,12 @@ public:
             // What a filter takes, it takes from the loudness: half of that (in dB) is given back. With a weak first overtone, as low brass has it, hardly anything would be left otherwise.
             alignas (16) float lets[kOver]; color.filter->gains (hz, kOver, lets); float had = 0.0f, has = 0.0f;
             for (int k = 0; k < count; ++k) { had += next[k] * next[k]; next[k] *= lets[k]; has += next[k] * next[k]; }
-            if (had > 1.0e-20f) back = clampf (std::sqrt (std::sqrt (had / std::max (has, 1.0e-24f))), 0.5f, 4.0f);
+            if (had > 1.0e-20f)
+            {
+                const float lost = had / std::max (has, 1.0e-24f); back = clampf (std::sqrt (std::sqrt (lost)), 0.5f, 4.0f);
+                // (beside the synth all of it is given back, but no more than 12 dB on top of that half: the synth's filter takes hardly any loudness, and the players would be gone from under it)
+                if (color.beside > 0.0f) back *= std::pow (clampf (back, 1.0f, 4.0f), color.beside);
+            }
             for (int k = 0; k < count; ++k) next[k] *= back;
         }
         // The waves: each overtone turns k times as fast as the first, from places that follow from its phase alone.

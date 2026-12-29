@@ -113,6 +113,7 @@ struct WindParams
     float endsThin = 0.0f;               // 0 all of it .. 1 without its lows, so that a bass leaves room for the next note
     float chamber = 0.0f;                // how much a large instrument rings, and the floor beside it
     FilterSetting filter;                // Cutoff, Type and what belongs to them, as the synth has them
+    float beside = 0.0f;                 // 0 the players are alone .. 1 the synth is heard with them (what a filter takes from them: see DrawnWind)
     float start = 0.0f, startTime = 0.25f;                                         // who has the start of a note and who the rest (see HybridParams)
     OrganParams organ;                   // the pipe organ's own
 };
@@ -485,7 +486,7 @@ private:
                 const float sing = 2.0f * want.vibrato * l.vibrato * (l.players > 1 ? 0.6f : 1.0f), more = 1.6f * wheel + l.pressure;
                 ask.vibCents = w.vibrato.cents * sing * (0.75f + 0.5f * l.velocity) + more * std::max (6.0f, w.vibrato.cents); ask.vibDb = w.vibrato.db * sing + more * w.vibrato.db; ask.vibRate = w.vibrato.rate; ask.vibFrom = want.vibDelay; ask.vibGrow = 0.75f;
                 ask.ends = 0.5f + 2.0f * want.ends + (want.ends > 0.5f ? 24.0f * (want.ends - 0.5f) * (want.ends - 0.5f) : 0.0f);
-                WindColor color = open; color.filter = filtered ? &l.filter : nullptr; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
+                WindColor color = open; color.filter = filtered ? &l.filter : nullptr; color.beside = want.beside; color.mute = windMuteCurve (want.mute, (int) w.family); color.muted = muted; const float gives = muted * windMuteGives (want.mute, (int) w.family);
                 if (d.front) color.bright += 1.5f;
                 if (! used[d.place]) { used[d.place] = true; std::fill (mono[d.place], mono[d.place] + block, 0.0f); }
                 if (d.front && ! fore[d.place]) { fore[d.place] = anyFore = true; std::fill (front[d.place], front[d.place] + block, 0.0f); }

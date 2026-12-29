@@ -1890,6 +1890,18 @@ int main (int argc, char** argv)
             }
             check (quiet, "Filter types: Cutoff and Type can be turned while " + name + " sounds, without a click");
         }
+        // e) beside the synth players stay in the sound when Cutoff closes (the synth silent here, to hear them alone)
+        for (const auto& [name, mute] : { std::pair<std::string, int> { "a trumpet", 0 }, { "a muted trumpet", (int) WindMute::harmon } })
+        {
+            const auto lost = [&, mute = mute] (float pad)
+            {
+                auto p = windsOnly (idTrumpet); p.layers.xyY = pad; p.winds.mute = mute; p.engineA.sawLevel = p.engineA.subLevel = 0.0f;
+                return all (play (p)) - all (play (p, at (40.0f)));
+            };
+            const double beside = lost (0.5f), alone = lost (1.0f);
+            std::printf ("  %s with Cutoff at 40 Hz: %.1f dB softer beside the synth, %.1f alone\n", name.c_str(), beside, alone);
+            check (beside < 9.0 && beside < alone - 2.0, "Filter: " + name + " is not lost under the synth");
+        }
     }
 
     std::printf ("\n%s (%d failure%s)\n", failures > 0 ? "TESTS FAILED" : chosen.empty() ? "ALL TESTS PASSED" : "THE CHOSEN SECTIONS PASSED", failures, failures == 1 ? "" : "s");
