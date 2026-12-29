@@ -11768,7 +11768,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-10.1"/>
+    <Param id="outputGain" value="-10.08"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Hit in Minor" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="A whole minor chord on one key. Each note goes to the players who would have it.">
@@ -11809,7 +11809,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-10.4"/>
+    <Param id="outputGain" value="-12.41"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Hit in Major" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="The bright one, for a logo or a victory.">
@@ -11850,7 +11850,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-10.71"/>
+    <Param id="outputGain" value="-12.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Hammer" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="An open fifth, wide and very hard.">
@@ -11891,7 +11891,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.34"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-10.13"/>
+    <Param id="outputGain" value="-12.02"/>
   </VaskikasPreset>
   <VaskikasPreset name="Tight Brass Jab" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Short and close, for a fast cut.">
@@ -11932,7 +11932,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.1"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-7.35"/>
+    <Param id="outputGain" value="-6.85"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Cluster Jab" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Neighboring notes all at once. Something is behind the door.">
@@ -11973,7 +11973,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.14"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-2.87"/>
+    <Param id="outputGain" value="-3.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Low Brass Blow" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Trombones and basses, one heavy blow. Play it low.">
@@ -12015,7 +12015,7 @@
     <Param id="ampDecay" value="0.4"/>
     <Param id="ampSustain" value="1"/>
     <Param id="windChamber" value="0.5"/>
-    <Param id="outputGain" value="-10.79"/>
+    <Param id="outputGain" value="-11.57"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombone Growl Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Low brass with a tear in it.">
@@ -12042,7 +12042,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.4"/>
-    <Param id="outputGain" value="-8.61"/>
+    <Param id="outputGain" value="-9.89"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horns Bells Up Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Horns with the bells in the air.">
@@ -12083,7 +12083,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-6.51"/>
+    <Param id="outputGain" value="-7.01"/>
   </VaskikasPreset>
   <VaskikasPreset name="Stopped Horn Sting" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="A hand in the bell: metal and spite.">
@@ -12125,7 +12125,7 @@
     <Param id="ampDecay" value="0.25"/>
     <Param id="ampSustain" value="1"/>
     <Param id="windMute" value="6"/>
-    <Param id="outputGain" value="-4.05"/>
+    <Param id="outputGain" value="-6.93"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trumpet Alarm Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="High, bright and gone. Play it high.">
@@ -12166,7 +12166,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.16"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-1.82"/>
+    <Param id="outputGain" value="-2.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Muted Trumpet Sting" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Needles, for a fright.">
@@ -12208,7 +12208,7 @@
     <Param id="ampDecay" value="0.2"/>
     <Param id="ampSustain" value="1"/>
     <Param id="windMute" value="1"/>
-    <Param id="outputGain" value="-6.25"/>
+    <Param id="outputGain" value="-7.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Strike and Swell" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Struck, at once soft, and back up. The top comes two seconds after the key.">
@@ -12257,7 +12257,7 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.5"/>
-    <Param id="outputGain" value="-12.4"/>
+    <Param id="outputGain" value="-11.9"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Strike and Hold" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="A hard start that stays for as long as the key is down.">
@@ -12297,7 +12297,7 @@
     <Param id="hitTail" value="0.5"/>
     <Param id="ampDecay" value="0.3"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-13.52"/>
+    <Param id="outputGain" value="-13.23"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Rise" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="From almost nothing to everybody in two and a half seconds. Let go for the cut.">
@@ -12330,7 +12330,7 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.7"/>
-    <Param id="outputGain" value="-9.74"/>
+    <Param id="outputGain" value="-9.24"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Rise in Fifths" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="A longer climb: four seconds to the top.">
@@ -12363,7 +12363,7 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.7"/>
-    <Param id="outputGain" value="-8.46"/>
+    <Param id="outputGain" value="-7.96"/>
   </VaskikasPreset>
   <VaskikasPreset name="Brass Hit and Fall" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Everybody slides off the note when the key comes up.">
@@ -12389,7 +12389,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="3"/>
     <Param id="windFrills" value="0.8"/>
-    <Param id="outputGain" value="-15.47"/>
+    <Param id="outputGain" value="-14.97"/>
   </VaskikasPreset>
   <VaskikasPreset name="Fluttering Cluster" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Flutter tongue on neighboring notes, held. Panic.">
@@ -12415,7 +12415,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.9"/>
-    <Param id="outputGain" value="-9.78"/>
+    <Param id="outputGain" value="-9.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Horn Rip" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="The horns tear up into the note and hold it.">
@@ -12441,7 +12441,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="2"/>
     <Param id="windFrills" value="1"/>
-    <Param id="outputGain" value="-11.48"/>
+    <Param id="outputGain" value="-10.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trombones Slide Away" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="A low cluster that sinks into the floor when you let go.">
@@ -12467,7 +12467,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="3"/>
     <Param id="windFrills" value="1"/>
-    <Param id="outputGain" value="-9.1"/>
+    <Param id="outputGain" value="-9.11"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Flutes to bassoons, short and together.">
@@ -12508,7 +12508,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.14"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-2.6"/>
+    <Param id="outputGain" value="-3.03"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Shriek" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="High winds in a cluster, fluttering. Play it high.">
@@ -12535,7 +12535,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="7"/>
     <Param id="windFrills" value="0.8"/>
-    <Param id="outputGain" value="-4.73"/>
+    <Param id="outputGain" value="-4.98"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Trill Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Struck and trilled for as long as the key is down.">
@@ -12561,7 +12561,7 @@
     <Param id="ampSustain" value="1"/>
     <Param id="windFrill" value="6"/>
     <Param id="windFrills" value="0.8"/>
-    <Param id="outputGain" value="-6.89"/>
+    <Param id="outputGain" value="-6.44"/>
   </VaskikasPreset>
   <VaskikasPreset name="Woodwind Flick" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="A light one: a raised eyebrow.">
@@ -12602,7 +12602,7 @@
     <Param id="hitOneShot" value="1"/>
     <Param id="ampDecay" value="0.08"/>
     <Param id="ampSustain" value="1"/>
-    <Param id="outputGain" value="-2.18"/>
+    <Param id="outputGain" value="-2.41"/>
   </VaskikasPreset>
   <VaskikasPreset name="Growling Sax Hit" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Five saxes and a bad mood.">
@@ -12630,7 +12630,7 @@
     <Param id="windFrill" value="8"/>
     <Param id="windFrills" value="0.7"/>
     <Param id="windChamber" value="0.4"/>
-    <Param id="outputGain" value="-5.31"/>
+    <Param id="outputGain" value="-5.56"/>
   </VaskikasPreset>
   <VaskikasPreset name="Low Reed Thud" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Bass clarinets, dark and round. Play it low.">
@@ -12672,7 +12672,7 @@
     <Param id="ampDecay" value="0.22"/>
     <Param id="ampSustain" value="1"/>
     <Param id="windChamber" value="0.5"/>
-    <Param id="outputGain" value="-15.3"/>
+    <Param id="outputGain" value="-14.76"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Hit in Minor" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Full organ, one chord, and the church answers.">
@@ -12709,7 +12709,7 @@
     <Param id="orgStop16" value="0.9"/>
     <Param id="orgChiff" value="0.8"/>
     <Param id="orgSpeech" value="0.12"/>
-    <Param id="outputGain" value="-0.94"/>
+    <Param id="outputGain" value="-0.79"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Cluster" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Both arms on the keys.">
@@ -12746,7 +12746,7 @@
     <Param id="orgStop16" value="1"/>
     <Param id="orgChiff" value="0.7"/>
     <Param id="orgSpeech" value="0.12"/>
-    <Param id="outputGain" value="-0.71"/>
+    <Param id="outputGain" value="-0.46"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Pedal Blow" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="The large pipes alone. The floor feels it. Play it low.">
@@ -12783,7 +12783,7 @@
     <Param id="orgStop16" value="1"/>
     <Param id="orgSpeech" value="0.1"/>
     <Param id="orgChiff" value="0.6"/>
-    <Param id="outputGain" value="3.28"/>
+    <Param id="outputGain" value="3.85"/>
   </VaskikasPreset>
   <VaskikasPreset name="Organ Dread" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Stays for as long as you hold it, a little out of tune.">
@@ -12820,7 +12820,7 @@
     <Param id="orgMistuned" value="0.8"/>
     <Param id="orgTremulant" value="0.3"/>
     <Param id="orgTremRate" value="6"/>
-    <Param id="outputGain" value="0.11"/>
+    <Param id="outputGain" value="0.19"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Orchestra in Minor" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="Everybody on one key: brass, woodwinds, strings, timpani, bass drum and cymbals.">
@@ -12868,7 +12868,7 @@
     <Param id="orcCymbals" value="0.62"/>
     <Param id="orcLength" value="0.35"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.22"/>
+    <Param id="outputGain" value="-11.2"/>
   </VaskikasPreset>
   <VaskikasPreset name="Full Orchestra in Major" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="The same hall on its best day.">
@@ -12916,7 +12916,7 @@
     <Param id="orcCymbals" value="0.68"/>
     <Param id="orcLength" value="0.35"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.35"/>
+    <Param id="outputGain" value="-11.38"/>
   </VaskikasPreset>
   <VaskikasPreset name="Orchestra in Octaves" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="One note from the basses to the piccolo. Fits any chord under it.">
@@ -12964,7 +12964,7 @@
     <Param id="orcCymbals" value="0.62"/>
     <Param id="orcLength" value="0.35"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-11.57"/>
+    <Param id="outputGain" value="-11.91"/>
   </VaskikasPreset>
   <VaskikasPreset name="Short Tutti" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="Dry and quick, for the steps before the last chord.">
@@ -13012,7 +13012,7 @@
     <Param id="orcCymbals" value="0"/>
     <Param id="orcLength" value="0.12"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-5.88"/>
+    <Param id="outputGain" value="-5.58"/>
   </VaskikasPreset>
   <VaskikasPreset name="Final Chord" category="Cinematic Hits" genre="Orchestral" character="Acoustic" version="1"
                    description="The end of a symphony. Leave room after it.">
@@ -13060,7 +13060,7 @@
     <Param id="orcCymbals" value="0.7"/>
     <Param id="orcLength" value="0.85"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-12.25"/>
+    <Param id="outputGain" value="-13.18"/>
   </VaskikasPreset>
   <VaskikasPreset name="Trailer Tutti" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="The orchestra with a synth bass under its feet.">
@@ -13116,7 +13116,7 @@
     <Param id="fDecay" value="0.35"/>
     <Param id="fSustain" value="0.25"/>
     <Param id="fRelease" value="0.6"/>
-    <Param id="outputGain" value="-11.8"/>
+    <Param id="outputGain" value="-11.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Title Card" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="One blow, a black screen, the name of the film. Play it low.">
@@ -13172,7 +13172,7 @@
     <Param id="fDecay" value="0.35"/>
     <Param id="fSustain" value="0.25"/>
     <Param id="fRelease" value="0.6"/>
-    <Param id="outputGain" value="-10.94"/>
+    <Param id="outputGain" value="-12.42"/>
   </VaskikasPreset>
   <VaskikasPreset name="Steel Orchestra" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="Saws among the violins: a hit with a metal rim.">
@@ -13233,7 +13233,7 @@
     <Param id="fxDistType" value="2"/>
     <Param id="fxDistDrive" value="0.3"/>
     <Param id="fxDistTone" value="0.7"/>
-    <Param id="outputGain" value="-7.9"/>
+    <Param id="outputGain" value="-8.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Machine War Tutti" category="Cinematic Hits" genre="Cinematic" character="Unique" version="1"
                    description="Short enough to repeat on every beat.">
@@ -13294,7 +13294,7 @@
     <Param id="fxDistType" value="0"/>
     <Param id="fxDistDrive" value="0.5"/>
     <Param id="fxDistTone" value="0.7"/>
-    <Param id="outputGain" value="-9.44"/>
+    <Param id="outputGain" value="-9.53"/>
   </VaskikasPreset>
   <VaskikasPreset name="Black Orchestra" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="Every neighbor of the note, all at once.">
@@ -13342,7 +13342,7 @@
     <Param id="orcCymbals" value="0.6"/>
     <Param id="orcLength" value="0.5"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-12.36"/>
+    <Param id="outputGain" value="-12.63"/>
   </VaskikasPreset>
   <VaskikasPreset name="Under the Mountain" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="No cymbals, no light. Play it low.">
@@ -13391,7 +13391,7 @@
     <Param id="orcLength" value="0.7"/>
     <Param id="orcLead" value="0"/>
     <Param id="windChamber" value="0.6"/>
-    <Param id="outputGain" value="-12.63"/>
+    <Param id="outputGain" value="-12.52"/>
   </VaskikasPreset>
   <VaskikasPreset name="Orchestra in Fright" category="Cinematic Hits" genre="Cinematic" character="Acoustic" version="1"
                    description="High and close together. Somebody was standing behind you.">
@@ -13439,7 +13439,7 @@
     <Param id="orcCymbals" value="0.55"/>
     <Param id="orcLength" value="0.2"/>
     <Param id="orcLead" value="0"/>
-    <Param id="outputGain" value="-8.5"/>
+    <Param id="outputGain" value="-8.3"/>
   </VaskikasPreset>
   <VaskikasPreset name="Sampler Orchestra 1984" category="Cinematic Hits" genre="Pop" character="Unique" version="1"
                    description="The orchestra that fit into one key of a very expensive machine: small, grainy, on every record. Rebuilt, no sample.">
@@ -13492,7 +13492,7 @@
     <Param id="fxDistType" value="11"/>
     <Param id="fxDistDrive" value="0.42"/>
     <Param id="fxDistTone" value="0.7"/>
-    <Param id="outputGain" value="-10.86"/>
+    <Param id="outputGain" value="-10.92"/>
   </VaskikasPreset>
   <VaskikasPreset name="Rave Orchestra 1991" category="Cinematic Hits" genre="Pop" character="Unique" version="1"
                    description="The same trick ten years on: harder, brighter, over a breakbeat.">
@@ -13550,7 +13550,7 @@
     <Param id="fxDlTime" value="3"/>
     <Param id="fxDlFeed" value="0.35"/>
     <Param id="fxDlTone" value="0.5"/>
-    <Param id="outputGain" value="-10.54"/>
+    <Param id="outputGain" value="-10.77"/>
   </VaskikasPreset>
   <VaskikasPreset name="Roll into the Hit" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Cymbals and timpani roll, the brass climbs, and everybody strikes 1.6 seconds after the key. Tap it that long before the beat.">
@@ -13591,7 +13591,7 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.72"/>
-    <Param id="outputGain" value="-11.11"/>
+    <Param id="outputGain" value="-10.99"/>
   </VaskikasPreset>
   <VaskikasPreset name="Long Road to the Hit" category="Cinematic Hits" genre="Cinematic" character="Morphing" version="1"
                    description="Rising weather, and the blow 3.2 seconds after the key.">
@@ -13632,6 +13632,6 @@
     <Param id="mod1Src" value="3"/>
     <Param id="mod1Dst" value="14"/>
     <Param id="mod1Amt" value="-0.72"/>
-    <Param id="outputGain" value="-12.15"/>
+    <Param id="outputGain" value="-11.92"/>
   </VaskikasPreset>
 </VaskikasBank>

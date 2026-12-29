@@ -72,7 +72,7 @@ int main (int argc, char** argv)
         pool.emplace_back ([&]
         {
             for (size_t i = next++; i < bank.size(); i = next++)
-                stats[i] = argc > 3 ? measurePhrase (bank[i], tempos) : presets::measure (bank[i]);
+                stats[i] = argc > 3 ? measurePhrase (bank[i], tempos) : presets::measure (bank[i], 30);
         });
     for (auto& t : pool) t.join();
 

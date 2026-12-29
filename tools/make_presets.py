@@ -151,7 +151,7 @@ if __name__ == "__main__":
         new = names[-last:]
         for turn in range(4):
             write(trims, BANK[-last:], pathlib.Path("/tmp/new.jbank")); got = measured(pathlib.Path("/tmp/new.jbank"))
-            for n in new: trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + min(TARGET - got[n]["loud"], -1.5 - got[n]["peak"]))), 2)
+            for n in new: trims[n] = round(max(-24.0, min(6.0, trims.get(n, 0) + min(TARGET - got[n]["loud"], -1.0 - got[n]["peak"]))), 2)
         TRIMS.write_text(json.dumps({n: trims[n] for n in names}, indent=0) + "\n")
         for n in new: print(f"{n:28s}", got[n], trims[n])
     elif "--keep" not in sys.argv:

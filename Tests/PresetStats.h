@@ -109,10 +109,12 @@ inline Stats measureChord (VaskikasEngine& e, int octave, NoteKey key, double& b
     return s;
 }
 
-inline Stats measure (const BankPreset& bp)
+/** strikes: how often a cinematic hit is struck. No two strikes are the same, and the tallest tip counts, before the limiter. */
+inline Stats measure (const BankPreset& bp, int strikes = 6)
 {
     auto p = parametersFrom (bp.text); p.bowshots.on = 0;      // (a Forge is leveled by its sound, as every other is)
-    p.bowshots.on = 0;
+    const bool hit = p.hits.oneShot || p.hits.chord != 0; constexpr float kLower = 12.0f;
+    if (hit) p.master.outputGainDb -= kLower;                                      // (so low that the limiter has nothing to do)
     auto engine = std::make_unique<VaskikasEngine>();
     engine->prepare (kStatsRate);
     engine->setParameters (p, true);
@@ -120,10 +122,10 @@ inline Stats measure (const BankPreset& bp)
     // (a soloist is measured where the instrument is at home)
     const auto& w = p.winds; const bool alone = w.on && w.choice >= 0 && w.choice < kWindInstruments;
     const int octave = alone ? 12 * (int) std::lround ((0.5 * (windInstruments()[w.choice].low + windInstruments()[w.choice].high) - 54.0) / 12.0) : 0;
-    if (! p.hits.oneShot && p.hits.chord == 0) return measureChord (*engine, octave, 1, beat);
-    Stats all = measureChord (*engine, octave, 1, beat, 1, 0.9f);                 // (six times: no two are the same)
-    for (int i = 1; i < 6; ++i) { const auto s = measureChord (*engine, octave, 1 + i, beat, 1, 0.9f); all.loudDb += s.loudDb; all.peakDb = std::max (all.peakDb, s.peakDb); all.finite = all.finite && s.finite; }
-    all.loudDb /= 6.0;
+    if (! hit) return measureChord (*engine, octave, 1, beat);
+    Stats all = measureChord (*engine, octave, 1, beat, 1, 0.9f);
+    for (int i = 1; i < strikes; ++i) { const auto s = measureChord (*engine, octave, 1 + i, beat, 1, 0.9f); all.loudDb += s.loudDb; all.peakDb = std::max (all.peakDb, s.peakDb); all.finite = all.finite && s.finite; }
+    all.loudDb = all.loudDb / strikes + kLower; all.peakDb += kLower;
     return all;
 }
 
