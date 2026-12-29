@@ -5,6 +5,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 ## Where things are
 - `Source/DSP/` the engine, plain C++20 with no JUCE, so any wrapper can use it. Every note is addressed by its own `NoteKey`; there is no global pitch-bend path (a hard requirement). `EngineA.h` is the synth, `PerNoteVoice.h` one note, `VaskikasEngine.h` all of it.
 - The players: `WindInstruments.h` (nineteen instruments and mutes), `WindFits.h` and `WindTones.h` (figures of their sound), `WindDrawn.h` (the tone), `WindPlayer.h` (one player), `WindBand.h` (who takes which note, note colors, sections). `PipeOrgan.h` and `OrganTones.h` the organ, `Hybrid.h` players and synth as one. Notes and figures: `docs/WIND_NOTES.md`.
+- `Source/DSP/Hits.h` a chord on a key, one shot, tail; `Orchestra.h` who strikes behind the players (strings with `AcousticStrokes.h` of Jousimies, cymbals with `Bronze.h` of NiilBongo, both copies; the woodwinds are a second `WindBand`). Tab Hits in `EnvelopeEditor`. Notes: `docs/HITS_NOTES.md`. New presets: `make_presets.py Presets --last N` levels only the newest N.
 - `Source/DSP/ToneFilter.h` Cutoff and Type: for the synth a filter, for players and organ a figure per overtone. At home (where the preset has Cutoff, `cutoffHome`) it rests, and every sample stays what it was. Notes: `docs/FILTER_NOTES.md`.
 - `Source/DSP/StagePlaces.h` the places of players on a stage, `Four.h` four numbers at once: for the sections of players. `Chamber.h` the ring of a large instrument (`windChamber`).
 - `Source/Plugin/` the JUCE processor, parameters, presets and the four-page window (Browser / Synth / FX / Forgeruns). `VaskikasLookAndFeel.h` is the sheet of rules it is drawn by, `Widgets` the controls every page is made of, `KeyboardView` the keyboard under the pages, then one file per page. Every place is given in units of the 1840 x 880 design.
@@ -22,7 +23,7 @@ Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads
 - `installer/` the Windows installer (Inno Setup) and `installer/mac/` the Mac one, each with a test that runs on GitHub's machines.
 
 ## Rules that must hold
-- Parameters, choice lists and the `FxParam` enum may change freely UNTIL the first test build is out. After it: new entries at the end only, since FL Studio stores automation by position.
+- Parameters, choice lists and the `FxParam` enum are settled since 0.1.0: new entries at the end only, since FL Studio stores automation by position.
 - A value that is no number (NaN, infinity) must never get into a parameter or the engine. Text becomes a value only through `typedNumber` (`Parameters.cpp`) and the two loaders, and `ParameterReader::read` puts back what a host sends past them (MIDI test 2). A new way in needs the same guard.
 - With the synth side at nothing, the acoustic sound has no trace of it.
 - The FL SDK headers are Image-Line's: fetched by `cmake/FetchFLSDK.cmake`, never committed.

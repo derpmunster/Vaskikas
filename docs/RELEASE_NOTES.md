@@ -1,13 +1,13 @@
 Vaskikas is a freeware instrument with nineteen brass and woodwind instruments, eleven sections and a pipe organ. A synth sits beside the players, and breathes with them for hybrids and pads that neither could make alone. Everything is synthesis, there are no samples. No activation, no account, and it never goes online.
 
-This is the first public version. The home of Vaskikas is [eetusalin.fi](https://eetusalin.fi).
+The home of Vaskikas is [eetusalin.fi](https://eetusalin.fi).
 
 ## Download and install
 
-- **Windows, the quick way:** `Vaskikas-0.1.0-Windows-Installer.exe`. It finds your FL Studio and puts in the FL Studio plugin, the VST3 plugin and the standalone app, whichever you want. Close FL Studio first. Vaskikas is not signed by a company, so Windows may show a blue box the first time: click More info, then Run anyway. A virus scanner may look at it for a minute before it starts.
-- **Windows, by hand:** `Vaskikas-0.1.0-Windows.zip`. Nothing has to be installed and the app runs from anywhere, also from a USB stick.
-- **Mac, the quick way:** `Vaskikas-0.1.0-Mac-Installer.pkg`, for Intel and Apple Silicon: the VST3 plugin, the Audio Unit and the standalone app, whichever you want, for everybody on the Mac or only for you. macOS stops it the first time, because Vaskikas is not sold through Apple: click Done, open System Settings > Privacy & Security, scroll down and click Open Anyway. What it has put in opens without a question.
-- **Mac, by hand:** `Vaskikas-0.1.0-Mac.zip`, with the same three.
+- **Windows, the quick way:** `Vaskikas-0.2.0-Windows-Installer.exe`. It finds your FL Studio and puts in the FL Studio plugin, the VST3 plugin and the standalone app, whichever you want. Close FL Studio first. Vaskikas is not signed by a company, so Windows may show a blue box the first time: click More info, then Run anyway. A virus scanner may look at it for a minute before it starts.
+- **Windows, by hand:** `Vaskikas-0.2.0-Windows.zip`. Nothing has to be installed and the app runs from anywhere, also from a USB stick.
+- **Mac, the quick way:** `Vaskikas-0.2.0-Mac-Installer.pkg`, for Intel and Apple Silicon: the VST3 plugin, the Audio Unit and the standalone app, whichever you want, for everybody on the Mac or only for you. macOS stops it the first time, because Vaskikas is not sold through Apple: click Done, open System Settings > Privacy & Security, scroll down and click Open Anyway. What it has put in opens without a question.
+- **Mac, by hand:** `Vaskikas-0.2.0-Mac.zip`, with the same three.
 
 The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.txt` in the zips has the steps. On Windows by hand, in short:
 
@@ -17,7 +17,16 @@ The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.
 
 The Mac version is built and tested automatically, but nobody has tried it by hand in a music program yet.
 
-## What is in 0.1.0
+## New in 0.2.0
+
+- **The full orchestra on one key.** Brass in front, and behind it woodwinds, strings, timpani, bass drum and cymbals, each with a level of its own. Sixteen presets: chords for the concert hall, trailer hits with a synth edge, dark clusters, the sampled orchestra hit of the 80s and 90s built anew without a sample, and hits with a roll that leads up to them.
+- **Thirty more hits** of brass, woodwinds and organ, in the new category **Cinematic Hits**: jabs, hammers, stings, swells, rips and falls. That makes 401 presets.
+- **A tab Hits** beside the envelopes on the Synth page, for every sound: **One key strikes** puts octaves, a fifth, a minor or major chord or a cluster on each key, and all of its notes follow the bend of the key. **One shot** makes the sound end by itself, after Attack and Decay. **Tail** is a hall of its own behind the hit. The orchestra's levels are beside them.
+- **Players no longer vanish under the synth when Cutoff closes,** in sounds that mix the two. With Cutoff where the preset has it, everything sounds as before.
+
+Songs and presets made with 0.1.0 sound as they did.
+
+## What was in 0.1.0
 
 - **Nineteen instruments, eleven sections:** piccolo to tuba. They tongue, slur, breathe, scoop, fall and shake, and the brass takes mutes. The color of a note says how it is played.
 - **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.

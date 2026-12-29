@@ -7,13 +7,13 @@ hybrids and pads. No samples, no DRM, no activation, no telemetry. It works offl
 
 Home: **[eetusalin.fi](https://eetusalin.fi)**
 
-Status: **version 0.1.0**, the first public one. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
+Status: **version 0.2.0**. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
 
 - **Nineteen instruments**, piccolo to tuba, and eleven sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;
   the color of a note says how it is played.
 - **A pipe organ** with sixteen stops on one wind supply, a tremulant and a swell box.
 - **Hybrids**: the synth breathes with the player, is blown through a horn, or takes over where the tongue leaves off.
-- **355 presets**, and **1,308 phrases** on the Forgeruns page, 108 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
+- **401 presets**, and **1,308 phrases** on the Forgeruns page, 108 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
 - **One filter for everybody**: Cutoff darkens and brightens players, organ and synth, with five types to choose from (low-pass with 24 or 12 dB, band-pass, high-pass, notch).
 - **Three looks**: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
 - Per-note pitch, pressure, slide, pan and volume in FL Studio and in every MPE host.
