@@ -1,6 +1,6 @@
 # Vaskikas: text for the project page
 
-*Links in anything made for the plugin (page, guide, reel, texts) go to eetusalin.fi. A direct link to a file on GitHub is fine, one to the project or the release page is not.*
+*The home of Vaskikas is eetusalin.fi: anything that says where to find it names the site, and never points to GitHub alone. Where the files themselves are kept does not matter.*
 
 **One line:** Free brass, woodwinds and pipe organ for Windows and Mac, made by synthesis alone.
 
@@ -55,7 +55,7 @@ The icon is `Resources/Brand/icon.png`.
 Dark wood `#150e0b` and `#2d1f18`, copper `#713b23` and `#d79a5a`, brass `#d99a3c`, the light of the fire `#ffbc42` and `#ff7d1f`, letters `#f8ecdb`.
 
 ## The reel
-`Vaskikas-demo-reel.mp3` and `Vaskikas-demo-reel-timings.txt` on the release. Every sound in it is Vaskikas. It plays on the page itself, and any link in or beside it goes to eetusalin.fi, never to GitHub. (The video of it ends on that address too.)
+`Vaskikas-demo-reel.mp3` and `Vaskikas-demo-reel-timings.txt` on the release. Every sound in it is Vaskikas. Its video ends on eetusalin.fi.
 
 ## How it is built, facts only
 - C++20, JUCE 8, CMake and the FL Studio SDK. Freeware, also for commercial music.
