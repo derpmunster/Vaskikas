@@ -380,10 +380,11 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         { "Volume",     "How a note fades in, settles and dies away" },
         { "Filter",     "How the brightness of a note moves. Amount says how far" },
         { "Tone",      "How the tone of the players moves from their instrument towards the second one over a note" },
-        { "Modulation", "An envelope for anything: it is the source Mod envelope in the Modulation table" } };
-    for (int i = 0; i < 4; ++i)
+        { "Modulation", "An envelope for anything: it is the source Mod envelope in the Modulation table" },
+        { "Hits",       "One key as a hit: a chord on it, an end by itself, the hall behind it, and the rest of the orchestra" } };
+    for (int i = 0; i < 5; ++i)
     {
-        auto& b = add<WordButton> ({ 840, 280 + 38 * i, 112, 34 }, words[i].first, WordButton::Kind::page);
+        auto& b = add<WordButton> ({ 840, 280 + 31 * i, 112, 28 }, words[i].first, WordButton::Kind::page);
         b.setAlign (Align::left);
         b.setTooltip (words[i].second);
         b.setRadioGroupId (0xE2F0);
@@ -407,8 +408,8 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
         for (int i = 0; i < 3; ++i) table.fine (state, bend (i < 2 ? i : 3), ParamIDs::envCurve (e, i), juce::String (kParts[i < 2 ? i : 3]) + " curve", "The curve of that part: right of the middle it moves early, left of it late. Double-click sets it back", FineSetting::Style::swing);
         tables[(size_t) e] = &table;
     }
-    const char* const fifth[] = { "Velocity", "Amount", "Amount", "" };
-    for (int i = 0; i < 4; ++i)
+    const char* const fifth[] = { "Velocity", "Amount", "Amount", "", "" };
+    for (int i = 0; i < 5; ++i)
     {
         extras[(size_t) i] = &add<Page> (kWindow);
         extras[(size_t) i]->word (1464, 432, fifth[i]);
@@ -421,6 +422,24 @@ EnvelopeEditor::EnvelopeEditor (VaskikasProcessor& p) : state (p.getState())
     extras[tone]->choice (state, 840, 436, 112, ParamIDs::toneEnvSrc, "Tone follows", "Which envelope moves the tone. The picture edits that envelope, so the filter or the volume changes with it",
                            { "Nothing", "Filter", "Volume", "Modulation" });
 
+    auto& strikes = *extras[hits];
+    strikes.choice (state, 984, 288, 240, ParamIDs::hitChord, "One key strikes", "The notes that sound with every key. The bend of the key moves all of them");
+    strikes.lamp (state, 984, 352, ParamIDs::hitOneShot, "One shot", "On: the key only strikes. The sound ends by itself, after Attack and Decay of the volume. Off: it lasts as long as the key");
+    strikes.fine (state, { 984, 392, 240, FineSetting::rowHeight }, ParamIDs::hitTail, "Tail", "A hall of its own behind the hit: how much of it there is, and how long it rings", FineSetting::Style::row);
+
+    orchestra = &extras[hits]->add<Page> (kWindow);
+    orchestra->word (1280, 304, "The orchestra behind the players", Align::left, letters (Size::body, Weight::semibold), Colours::print);
+    const std::tuple<const char*, const char*, const char*> desks[] = {
+        { ParamIDs::orcWoods,   "Woodwinds", "Flutes to bassoons, an octave over the players" },
+        { ParamIDs::orcStrings, "Strings",   "The whole section, one short bow with everybody" },
+        { ParamIDs::orcTimpani, "Timpani",   "Kettledrums on the note of the key" },
+        { ParamIDs::orcDrum,    "Bass drum", "The large concert drum. It has no pitch" },
+        { ParamIDs::orcCymbals, "Cymbals",   "A pair struck together, and one that rings on behind it" },
+        { ParamIDs::orcLength,  "Length",    "How long strings, drums and cymbals ring" },
+        { ParamIDs::orcLead,    "Lead",      "Cymbals and timpani roll for so long, and then everybody strikes. Press the key that much earlier" } };
+    for (int i = 0; i < 7; ++i)
+        orchestra->fine (state, { 1280 + 280 * (i / 4), 320 + 36 * (i % 4), 240, FineSetting::rowHeight }, std::get<0> (desks[i]), std::get<1> (desks[i]), std::get<2> (desks[i]), FineSetting::Style::row);
+
     tabs[volume]->setToggleState (true, juce::dontSendNotification);
     showTab (volume);
 }
@@ -432,6 +451,7 @@ int EnvelopeEditor::shownEnvelope() const
     if (tab == volume)     return 0;
     if (tab == filter)     return 1;
     if (tab == modulation) return 2;
+    if (tab == hits)       return -1;
     const int source = juce::roundToInt (state.getRawParameterValue (ParamIDs::toneEnvSrc)->load());   // 0 none, 1 filter, 2 volume, 3 modulation
     return source == 1 ? 1 : source == 2 ? 0 : source == 3 ? 2 : -1;
 }
@@ -442,12 +462,14 @@ void EnvelopeEditor::showTab (int t)
     lastShown = shownEnvelope();
     graph->show (lastShown, tab == tone);
     for (int e = 0; e < 3; ++e) tables[(size_t) e]->setVisible (e == lastShown);
-    for (int i = 0; i < 4; ++i) extras[(size_t) i]->setVisible (i == tab);
+    for (int i = 0; i < 5; ++i) extras[(size_t) i]->setVisible (i == tab);
+    graph->setVisible (tab != hits);
 }
 
 void EnvelopeEditor::tick()
 {
     if (tab == tone && shownEnvelope() != lastShown) showTab (tone);   // the tone follows another envelope now
+    if (tab == hits) orchestra->setDimmed (state.getRawParameterValue (ParamIDs::windOn)->load() < 0.5f);
     graph->tick();
 }
 
