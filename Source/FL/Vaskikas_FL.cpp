@@ -27,6 +27,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "../Plugin/PluginProcessor.h"
+#include "../Plugin/BowshotsPage.h"
 
 #include <array>
 #include <atomic>
@@ -459,6 +460,8 @@ public:
     /** A key of the keyboard in the window (a velocity of 0 lets it go), and whether one is shown as sounding. */
     void pressKey (int note, float velocity)                                 { if (velocity > 0.0f) proc->pressKey (note, velocity); else proc->releaseKey (note); }
     bool isKeySounding (int note) const                                      { return proc->isKeySounding (note); }
+    /** What the button To piano roll does. */
+    bool phraseToPianoRoll()                                                 { juce::String name; return toPianoRoll (vaskikas::BowshotsPage::currentPhraseNotes (*proc, name)); }
     int  windowPage (int page)                                               { if (page >= 0) proc->setWindowPage (page); return proc->getWindowPage(); }
 
 private:
@@ -551,7 +554,9 @@ private:
             n = {};
             n.Position = (int) std::lround (ev[i].at * q);
             n.Length   = std::max (1, (int) std::lround (ev[i].len * q));
-            n.Vol      = juce::jlimit (1, 128, (int) std::lround (ev[i].vel * 128.0f));
+            const float volume = juce::jlimit (0.01f, 1.0f, ev[i].vel);
+            static_assert (sizeof (n.Vol) == sizeof (volume));
+            std::memcpy (&n.Vol, &volume, sizeof (volume));        // FL reads a float from 0 to 1 here, as Image-Line's Delphi header says; the C++ one says int, and a whole number is silence
             n.Note     = (short) juce::jlimit (0, 127, ev[i].note);
             n.Color    = (short) juce::jlimit (0, 15, ev[i].colour);
             n.Pan      = juce::jlimit (-64, 64, (int) std::lround (ev[i].pan * 64.0f));
@@ -658,6 +663,16 @@ extern "C" __attribute__ ((visibility ("default"))) int VaskikasWindowPage (TFru
 #endif
 {
     return static_cast<FLPlugin*> (plugin)->windowPage (page);
+}
+
+// The button To piano roll on the page Forgeruns
+#if JUCE_WINDOWS
+extern "C" __declspec (dllexport) bool VaskikasPhraseToPianoRoll (TFruityPlug* plugin)
+#else
+extern "C" __attribute__ ((visibility ("default"))) bool VaskikasPhraseToPianoRoll (TFruityPlug* plugin)
+#endif
+{
+    return static_cast<FLPlugin*> (plugin)->phraseToPianoRoll();
 }
 
 #if JUCE_WINDOWS

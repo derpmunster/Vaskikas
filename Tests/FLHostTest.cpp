@@ -269,15 +269,17 @@ int main (int argc, char** argv)
     auto make = (Create) dlsym (lib, "CreatePlugInstance");
 #endif
     if (! make) { std::printf ("CreatePlugInstance is not exported\n"); return 2; }
-    using Count = int (*) (int); using WindowKey = bool (*) (TFruityPlug*, int, float, bool); using WindowPage = int (*) (TFruityPlug*, int);
+    using Count = int (*) (int); using WindowKey = bool (*) (TFruityPlug*, int, float, bool); using WindowPage = int (*) (TFruityPlug*, int); using ToRoll = bool (*) (TFruityPlug*);
 #ifdef _WIN32
     auto safetyNets = (Count) GetProcAddress (lib, "VaskikasSafetyNetCount");
     auto windowKey = (WindowKey) GetProcAddress (lib, "VaskikasWindowKey");
     auto windowPage = (WindowPage) GetProcAddress (lib, "VaskikasWindowPage");
+    auto toRoll = (ToRoll) GetProcAddress (lib, "VaskikasPhraseToPianoRoll");
 #else
     auto safetyNets = (Count) dlsym (lib, "VaskikasSafetyNetCount");
     auto windowKey = (WindowKey) dlsym (lib, "VaskikasWindowKey");
     auto windowPage = (WindowPage) dlsym (lib, "VaskikasWindowPage");
+    auto toRoll = (ToRoll) dlsym (lib, "VaskikasPhraseToPianoRoll");
 #endif
 
     Host host {};
@@ -573,6 +575,23 @@ int main (int argc, char** argv)
         off (9); render (20);
         check (shown && ! windowKey (plug, 64, 0.0f, true), "the key is shown while FL holds the note, and no longer");
         render (400);
+    }
+
+    // 7b2) To piano roll. FL reads the volume of a note there as a float from 0 to 1 (Image-Line's Delphi header has it so, the
+    // C++ one says int): a whole number arrives as silence, which is how it was found, in the real FL Studio.
+    {
+        written.clear();
+        const bool sent = toRoll (plug);
+        float softest = 2.0f, loudest = -1.0f; bool inside = true;
+        for (const auto& n : written)
+        {
+            float volume; std::memcpy (&volume, &n.Vol, sizeof volume);
+            softest = std::min (softest, volume); loudest = std::max (loudest, volume);
+            inside = inside && n.Position >= 0 && n.Length > 0 && n.Note >= 0 && n.Note < 128 && n.Color >= 0 && n.Color < 16 && n.Pan >= -64 && n.Pan <= 64;
+        }
+        std::printf ("      %d notes, volume %.2f to %.2f\n", (int) written.size(), softest, loudest);
+        check (sent && ! written.empty() && inside && ! emptiesFirst, "To piano roll writes the phrase, beside what is there");
+        check (softest >= 0.01f && loudest <= 1.0f && loudest > 0.3f, "and every note has a volume that FL can hear");
     }
 
     // 7c) the page a window opens on. The checks of the window need the knobs of the Synth page, so it is put there by hand:

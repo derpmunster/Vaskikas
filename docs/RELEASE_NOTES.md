@@ -17,6 +17,10 @@ The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.
 
 The Mac version is built and tested automatically, but nobody has tried it by hand in a music program yet.
 
+## Mended after 0.2.0 (not released yet)
+
+- **To piano roll** in FL Studio gives every note its volume. The notes used to arrive with a volume of 0.
+
 ## New in 0.2.0
 
 - **The full orchestra on one key.** Brass in front, and behind it woodwinds, strings, timpani, bass drum and cymbals, each with a level of its own. Sixteen presets: chords for the concert hall, trailer hits with a synth edge, dark clusters, the sampled orchestra hit of the 80s and 90s built anew without a sample, and hits with a roll that leads up to them.
