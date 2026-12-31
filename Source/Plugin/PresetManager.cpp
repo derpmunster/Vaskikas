@@ -280,6 +280,8 @@ bool PresetManager::loadPresetFromXml (const juce::XmlElement& xml)
     {
         float home = soundHertz (xml.getDoubleAttribute (kCutoffHome, 0.0));
         if (const auto cutoff = values.find ("cutoff"); home <= 0.0f && cutoff != values.end()) home = soundHertz (cutoff->second);
+        // (factory presets leave out what stands at its default; without a home the players would follow Cutoff and never close)
+        if (const auto* cutoff = apvts.getParameter ("cutoff"); home <= 0.0f && cutoff != nullptr) home = soundHertz (cutoff->convertFrom0to1 (cutoff->getDefaultValue()));
         apvts.state.setProperty (kCutoffHome, home, nullptr);
     }
 

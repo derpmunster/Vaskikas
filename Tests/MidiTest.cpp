@@ -433,6 +433,35 @@ int main()
         synth.setStateInformation (older.getData(), (int) older.getSize());
         check (std::abs (home() - cutoff()) < 1.0 && std::abs (cutoff() - 700.0) < 1.0, "a project from before that is at home where it has Cutoff, so that it sounds as it did");
         file.deleteFile();
+
+        int lost = 0, silentAbout = 0;
+        for (int i = 0; i < presets.getPresets().size(); ++i)
+        {
+            const auto* xml = presets.getPresets().getReference (i).xml;
+            presets.loadPreset (i);
+            const bool says = xml != nullptr && xml->hasAttribute (vaskikas::PresetManager::kCutoffHome), has = xml != nullptr && xml->getChildByAttribute ("id", ids::cutoff) != nullptr;
+            if (! says && std::abs (home() - cutoff()) > 0.01) ++lost;
+            if (! says && ! has) ++silentAbout;
+        }
+        std::printf ("      %d of %d presets leave Cutoff out\n", silentAbout, presets.getPresets().size());
+        check (lost == 0 && silentAbout > 0, "every factory preset has a home for Cutoff, also those that leave it out because it is at its default");
+
+        const auto highs = [&p]                                    // what changes from sample to sample
+        {
+            double sum = 0.0;
+            for (size_t i = p.out.size() - (size_t) (0.35 * kRate); i < p.out.size(); ++i) { const double d = p.out[i] - p.out[i - 1]; sum += d * d; }
+            return 10.0 * std::log10 (sum + 1.0e-20);
+        };
+        load ("Concert Trumpet");
+        p.play (1.0, { on (1, 60) });
+        const double open = highs();
+        p.set (ids::cutoff, 200.0f);
+        p.play (1.0);
+        const double closed = highs();
+        p.set (ids::cutoff, (float) home());
+        p.play (1.0, { off (1, 60) });
+        std::printf ("      treble %.1f dB, with Cutoff at 200 Hz %.1f dB\n", open, closed);
+        check (closed < open - 6.0, "turning Cutoff down closes such a preset");
     }
 
     std::printf ("\n%s\n", bad == 0 ? "ALL MIDI CHECKS PASSED" : "SOME MIDI CHECKS FAILED");
