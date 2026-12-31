@@ -15,7 +15,9 @@ cd <checkout of the other product> && patch -p1 --dry-run < /tmp/fix.patch
 5. Run the other product's own tests and its `hash_presets`: a fix that is silent here may change a sound there.
 6. Work in the other repository only if your task includes it. Otherwise name the fix, the commit and the products it concerns in your report to the owner.
 
-**Fixes to the effects themselves** may belong in TapparSAW, where they come from; cymbals (`Bronze.h`) in NiilBongo.
+**Fixes to the effects themselves** may belong in TapparSAW, where they come from; cymbals in NiilBongo.
+
+**`Bronze.h`** is NiilBongo's file of that name (in niilbongo/engine there), with the parts of its Dsp.h that it needs: the same code, statement for statement, in another namespace, with `Four` for `F4` and three of its cymbals (compared on 2026-12-31). So a fix there fits here nearly as it is, and the other way round. Cymbals are released in both: what changes their sound needs a switch, or the owner's yes. The figures of timpani and bass drum in `Orchestra.h` come from there too.
 
 **To take over a newer version of an effect,** or of the strings (`AcousticStrokes.h`) and cymbals, whose sound is released too: [effects](effects.md#take-over-a-newer-version-of-a-copied-effect).
 

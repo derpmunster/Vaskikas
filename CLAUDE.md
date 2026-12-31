@@ -85,10 +85,10 @@ Then run `python3 tools/check_docs.py`, a second.
 
 ## Relatives
 
-Code is shared by copying. A fix to shared code is carried over by hand, in both directions (owner, 2026-12-31). Name each such fix in your report, with the products it may concern.
+Code is shared by copying, and fixes are carried over by hand, in both directions (owner, 2026-12-31). Name each in your report, with the products it may concern.
 
 - **Jousimies** (strings and choirs): Vaskikas began as a copy of it, short strokes of the strings included. **Pelimanni** began as a copy of Vaskikas. Most files have counterparts there.
-- **TapparSAW**: the effects (`FxSuite.h`), the design of the Browser and, by way of Jousimies, the phrase player (`Bowshots.h`, `BowshotsMidi.h`) and parts of the FL wrapper. **NiilBongo**: the cymbals (`Bronze.h`).
+- **TapparSAW**: the effects (`FxSuite.h`), the design of the Browser and, by way of Jousimies, the phrase player (`Bowshots.h`, `BowshotsMidi.h`) and parts of the FL wrapper. **NiilBongo**: the cymbals (`Bronze.h`) and the drums' figures.
 - Phrases are *Forgeruns* in everything a user reads, and *Bowshots* or `bow*` in code, so that fixes can be carried over.
 
 Which files are the same, and what differs on purpose: [ARCHITECTURE](docs/ARCHITECTURE.md#shared-code).

@@ -26,7 +26,7 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 ## Tools and tests
 
-**T9. `tools/port_fx.py` stops with an AssertionError.** TapparSAW's `engine/Effects.h` has moved on. With its tag `v1.11.0` the result is exactly today's `FxSuite.h`; with `v1.12.0` it differs, and by `v1.18.0` it stops. Carry a fix over by hand into the script's replacements, and compare all presets. To take over a newer version of an effect: [effects](playbooks/effects.md#take-over-a-newer-version-of-a-copied-effect).
+**T9. `tools/port_fx.py` stops with an AssertionError.** TapparSAW's `engine/Effects.h` has moved on. Tags `v1.10.2` to `v1.11.1` give exactly today's `FxSuite.h`; `v1.12.0` to `v1.15.0` differ; from `v1.16.0` it stops. Carry a fix over by hand into the script's replacements, and compare all presets. To take over a newer version of an effect: [effects](playbooks/effects.md#take-over-a-newer-version-of-a-copied-effect).
 
 **T10. A hit looks cheap in the load figures.** `bench cpu` averages ten seconds: use `blow`. And `blow` stops after two: a hit with a Lead needs `SECS=5` ([load](playbooks/load.md)).
 
