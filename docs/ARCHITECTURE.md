@@ -83,8 +83,11 @@ Change the source and run the generator. Never edit the result.
 
 ## Shared code
 
-Compared on 2026-12-31, product names aside, with Jousimies `f12cd19` and Pelimanni `3a03685`. Compare again before you rely on it: replace the product names, then `diff`.
+Compared on 2026-12-31 at `d136171`, product names aside, with Jousimies `f12cd19` and Pelimanni `3a03685`. Compare again before you rely on it: replace the names, then `diff`.
 
-- **The same in Jousimies:** `AnalogDrift`, `Ensemble`, `Envelope`, `Granular`, `Hits`, `LadderFilter`, `MasterBus`, `TranceGate`, `AcousticStrokeTrims` (all `Source/DSP`), `ControllerMap`, `FxPage.h`, `StandaloneApp`. Nearly the same, with what Vaskikas has besides: `AcousticStrokes.h` (`restsFor`, for a hit with a Lead), `FxSuite.h` (the hooks for a chorus of ours), `FxParams.h` (Smoke), `Bowshots.h` and `BowshotsMidi.h` (`bowOnPiano`, a place for each part, "stopped with the song"; no singers), `PresetManager` (its lists of categories).
-- **The same in Pelimanni:** those of them that it has, and `Chamber`, `Four`, `FxExtras`, `FxParams`, `FxSuite`, `StagePlaces`, `MidiExpressionRouter`, `FxPage`, `KeyboardView`, `tools/port_fx.py`, the build workflow.
-- **Different on purpose:** the engine, `PerNoteVoice`, `ToneFilter`, the parameters, the look. Vaskikas folds a phrase's notes back onto the piano, Jousimies clamps them. MIDI CC 2 is breath here; Jousimies reads CC 11 and controllers for each channel.
+- **The same in all three:** `AnalogDrift`, `Ensemble`, `Envelope`, `Granular`, `Hits`, `LadderFilter`, `MasterBus`, `TranceGate` (all `Source/DSP`), `ControllerMap`, `FxPage.h`, `StandaloneApp`, `Tests/DenormalsOff.h`, `cmake/FetchFLSDK.cmake`, `tools/release.sh`, `load.cpp`, `diff_presets.cpp`, `build_window.py`. In Jousimies also `AcousticStrokeTrims`.
+- **Nearly the same in Jousimies:** `AcousticStrokes.h` (`restsFor`, for a hit with a Lead), `Four.h` (two helpers more), `FxSuite.h` (the hooks for a chorus of ours), `FxParams.h` (Smoke), `BowshotsMidi.h`, `StagePlaces.h`, `FxPage.cpp`, `PresetManager` (its lists of categories). Parted further: `FxExtras.h`, `Bowshots.h`, `MidiExpressionRouter`.
+- **The same in Pelimanni too:** `Chamber`, `Four`, `FxExtras`, `FxSuite`, `StagePlaces`, `MidiExpressionRouter`, `FxPage`, `KeyboardView`, `tools/port_fx.py`, the build workflow; `FxParams`, but for a comment. A few lines apart: `PerNoteVoice`, `ToneFilter`, `BowshotsMidi`, `PluginProcessor`, `PresetManager`, `Widgets`, the FL wrapper.
+- **Different on purpose:** the engine, the parameters, the look; against Jousimies also `PerNoteVoice` and `ToneFilter`.
+
+Which fix is where, and what differs on purpose: [carry-over](playbooks/carry-over.md#who-has-what).

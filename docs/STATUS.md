@@ -1,6 +1,6 @@
 # Status
 
-What is released, what is open and what waits for the owner. As of 2026-12-31.
+As of 2026-12-31.
 
 ## Where things stand
 
@@ -33,6 +33,7 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 - **Cutoff turned down does nothing for the players** in the 277 presets that store no `cutoff`: `loadPresetFromXml` leaves the home at 0, and the engine takes the present Cutoff for it. Read in the code, not tried in the plugin.
 - **After a song is opened again the window names the first preset,** not the one saved: `presetName` is written and never read. The sound is right. Read in the code, not tried.
-- `VaskikasProcessor()` looks for "Analog Night Pad", a preset of Jousimies. It is not in this bank, so the plugin opens on the first preset, Concert Trumpet.
+- `VaskikasProcessor()` looks for "Analog Night Pad", which is in no bank, so the plugin opens on the first preset, Concert Trumpet.
 - `PresetManager::valuesOf` does not know "Cinematic Hits", so the Browser lists that category after Forgeruns, with those of packs.
+- "licence" in `installer/mac/Vaskikas.xml` is British; the relatives too.
 - 15 defaults differ between `Parameters.cpp` and the engine's structs, which `Tests/PresetLoader.h` falls back on: Sub Level, Resonance, Velocity and others ([list](playbooks/measure.md#what-hash_presets-cannot-see)). So tests, bench and leveling play presets slightly otherwise than the plugin. Mend the loader or the structs, never the plugin's defaults.

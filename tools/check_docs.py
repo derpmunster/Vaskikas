@@ -20,6 +20,7 @@ HISTORY = ["docs/*_NOTES.md", "docs/ORIGIN.md", "tools/bench/README.md"]       #
 DECISIONS = "docs/DECISIONS.md"
 STATUS = "docs/STATUS.md"                    # has the table of open questions: a row begins with | Qn |
 NOT_HERE = {                                 # named on purpose, and not in the repository: files users have, other products' files, build output
+    "draws.py", "Tests/FrozenLists.txt",
     "Recent.txt", "Favourites.txt", "Look.txt", "Controllers.txt", "Play on click.txt", "engine/Effects.h", "fp_plugclass.h",
     "Documents/Vaskikas/", "Presets/*.preset", "Packs/*.jbank", "WindTubes.h", "round1.py", "round2.py", "strange.py",
 }
