@@ -35,7 +35,7 @@ The owner is GitHub `derpmunster`. Work goes on in `main`. Released, open: [docs
 
 Released songs depend on 1 to 5. "No test" means that only you can catch the mistake.
 
-**When a request goes against one of these rules,** the owner's too, change nothing yet. Say what would be lost, offer the nearest way that loses nothing, and go on only after the owner's second yes. (Proposed 2026-12-31; the owner hasn't confirmed it yet.)
+**When a request goes against one of these rules,** the owner's too, change nothing yet. Say what would be lost, offer the nearest way that loses nothing, and go on only after the owner's second yes. (Owner, 2026-12-31.)
 
 1. **Parameters: append at the very end of `createParameterLayout()`, never rename, reorder or remove, and never change a released default or range.** FL Studio stores automation by position, saved sounds by id, and presets leave out what is at its default. Guard: the FL host test holds one place only (Filter Type, 322). No test for the rest.
 2. **Do not just append to the `FxParam` enum,** or to anything else a loop of that list runs to (`Fx`, organ stops, matrix slots). The loops stand mid-list, so one more entry moves released parameters. The comment in `FxParams.h` is wrong. [The safe way](docs/playbooks/effects.md). Guard: the FL host test, by Filter Type.

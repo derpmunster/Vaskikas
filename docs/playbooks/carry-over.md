@@ -34,7 +34,7 @@ The same table stands in all three repositories: change it in all of them, or na
 | A menu finds its entry | by row, so never in another order | by number; spare places are a line | as Vaskikas |
 | Chorus type Smoke, and its hooks in the suite | no | yes | yes |
 | Comment on appending in `FxParams.h` | wrong | wrong | mended |
-| Factory presets without a stored Cutoff, so without a home | none | 277 of 401 | 394 of 504 |
+| Factory presets without a stored Cutoff (their home is its default since 2026-12-31) | none | 277 of 401 | 394 of 504 |
 | Test that holds order and lists | names only, by place | one place | all (`Tests/FrozenLists.txt`) |
 | `draws.py`: two draws of chance in one expression | yes | no; run there, found nothing | no; run there, found nothing |
 | MIDI besides the mod wheel | CC 11, by channel | CC 2 | CC 2 |

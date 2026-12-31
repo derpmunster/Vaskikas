@@ -18,7 +18,7 @@
 - **401 presets**, for scores, trailers, bands, church and club, in a browser that plays each one as you click it.
 - **One filter for everybody:** Cutoff darkens and brightens players, organ and synth alike, with five types to choose from.
 - **Three looks:** a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
-- **Every note for itself:** pitch, pressure, slide, pan and volume per note, in FL Studio and in every MPE host.
+- **Every note for itself:** pitch, pan, volume, Mod X and Mod Y per note in FL Studio's native version; pitch, pressure and slide in every MPE host.
 
 ## Formats
 FL Studio's own plugin format, VST3 and a standalone app on Windows. VST3, Audio Unit and a standalone app on Mac. Windows 10 or macOS 10.15, 64-bit, or later.
