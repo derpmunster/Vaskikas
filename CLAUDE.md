@@ -15,6 +15,7 @@ The owner is GitHub `derpmunster`. Work goes on in `main`. What is released and 
 | Change the window, its colors or its texts | [docs/playbooks/window.md](docs/playbooks/window.md) |
 | Prove that sounds are unchanged; measure load | [docs/playbooks/measure.md](docs/playbooks/measure.md) |
 | Release; update guide, website or reel | [docs/playbooks/release.md](docs/playbooks/release.md) |
+| Carry a fix to or from Jousimies or Pelimanni | [docs/playbooks/carry-over.md](docs/playbooks/carry-over.md) |
 | Something behaves oddly | [docs/TRAPS.md](docs/TRAPS.md) |
 | Why is it like this? Before you undo a choice | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Measurements and listening rounds behind the sound | [docs/HISTORY.md](docs/HISTORY.md), an index |
@@ -71,7 +72,7 @@ Then run `python3 tools/check_docs.py`: it finds dead paths, missing symbols and
 
 ## Relatives
 
-Code is shared by copying. A fix to shared code is carried over by hand, in both directions (owner's practice; whether it stays so is OPEN, Q6). What you fix here, name in your report to the owner with the products it may concern.
+Code is shared by copying. A fix to shared code is carried over by hand, in both directions (owner's practice; whether it stays so is OPEN (Q6)). What you fix here, name in your report to the owner with the products it may concern.
 
 - **Jousimies** (strings and choirs): Vaskikas began as a copy of it. **Pelimanni** began as a copy of Vaskikas. The engine around the players, effects, phrases, Browser, FL wrapper and tools have counterparts there.
 - **TapparSAW**: the effects (`Source/DSP/FxSuite.h`) and the design of the Browser. **NiilBongo**: the cymbals (`Source/DSP/Bronze.h`).
