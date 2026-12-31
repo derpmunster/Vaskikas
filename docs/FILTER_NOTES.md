@@ -1,5 +1,7 @@
 # Cutoff on everybody, and the filter types
 
+> **History, 28 and 29 December 2026.** Current. `filterType` was the last parameter then; those of the hits stand behind it now. New kinds in `FilterType` shift old automation: see [choice-lists](playbooks/choice-lists.md).
+
 `Source/DSP/ToneFilter.h`; render test 20, the last part of the MIDI test. (Jousimies has the same knobs, built differently: its `docs/V13_FILTER_NOTES.md`.)
 
 **What was wrong.** Players and organ never got Cutoff, Resonance, Key follow or the filter envelope: only the synth did, and every preset has players in it. The presets were made and approved like that, with cutoffs that nobody heard.
@@ -18,7 +20,7 @@
 
 **Players beside the synth.** All 111 presets that mix players or organ with the synth were played at eleven settings, layer by layer. The synth's filter takes hardly any loudness, so as Cutoff closed the players fell up to 21 dB further than the synth, and by 6 dB or more in 42 of them (muted trumpets and low brass most). Beside the synth players therefore get back all that the filter takes, up to 12 dB more than the half that players alone get (`WindColor::beside`, from the pad: all of it from a sixth of the synth on). The largest shift with a low-pass is now 10 dB (Muted Night Lead), in all the others 7 or less. Players alone and the organ sound as they did, and at home not a sample is different. Render test 20 e.
 
-**Type** (`filterType`, the last parameter). Low-pass 24 dB is for the synth the ladder of `LadderFilter.h`, unchanged; its others are the state variable filter `ToneCurve`, and come in after 5 ms of silence. Players and organ cross over within 12 ms. No setting is silent: a band-pass and a high-pass never leave the note altogether (`filterStandsAt`). New kinds only at the end of `FilterType`.
+**Type** (`filterType`, the last parameter of 0.1.0). Low-pass 24 dB is for the synth the ladder of `LadderFilter.h`, unchanged; its others are the state variable filter `ToneCurve`, and come in after 5 ms of silence. Players and organ cross over within 12 ms. No setting is silent: a band-pass and a high-pass never leave the note altogether (`filterStandsAt`). New kinds only at the end of `FilterType`.
 
 **The presets of players alone** have `filterEnvAmt=0` (`ALONE` in `tools/make_presets.py`). The envelope they had by default was never heard; with it, a trumpet with Cutoff turned down would open late on every note.
 

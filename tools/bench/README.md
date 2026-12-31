@@ -1,11 +1,13 @@
 # The test bench
 
+> Commands for the usual questions are in [docs/playbooks/measure.md](../../docs/playbooks/measure.md). Parts of the list below come from Jousimies: `weakest.py`, `likeness.py`, `evenness.py`, `cost.py` and what is said of strings, bows and singers (`ChantFloor`) are not in this repository. The advice holds.
+
 Small programs that play the engine without a host and measure what comes out. They answer the
 questions a pass or fail in `Tests/` cannot: is this change audible, where does a hiss sit, which
 two presets sound alike, what does a note cost. Nothing here ships with the plugin.
 
 ```sh
-# from the root of the repository; Python needs numpy, nothing else
+# from the root of the repository; the scripts here need numpy (those in players/ more: docs/playbooks/recorded-players.md)
 g++ -std=c++20 -O2 -I. tools/bench/bench.cpp -o build/bench
 g++ -std=c++20 -O2 -I. tools/bench/hash_presets.cpp -o build/hash_presets -lpthread
 g++ -std=c++20 -O2 -I. tools/bench/load.cpp -o build/load -lpthread
@@ -83,7 +85,7 @@ Each of these has given a wrong answer once.
   after its last note where the plugin needs 2, one pizzicato preset 49 % where it needs 5, and eight held notes of a
   costly preset 21 % where it needs 12. `load.cpp` and the `cpu` mode of `bench.cpp` switch them off
   (`Tests/DenormalsOff.h`; `DENORMALS=1` leaves them on). `hash_presets.cpp` and the load checks in `Tests/` leave them
-  on: the samples are compared the strict way, and the limits there are kept the dear way. Render test 33 plays both
+  on: the samples are compared the strict way, and the limits there are kept the dear way. Render test 19 plays both
   ways and finds the same samples wherever there is something to hear.
 - **One thread for a figure.** Three measuring threads on four logical cores read a third to nine tenths too much, the
   costly presets most, and a busy minute reads half as much again whatever runs. For a figure play alone, old and new in

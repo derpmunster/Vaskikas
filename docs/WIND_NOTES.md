@@ -1,5 +1,7 @@
 # The recorded players and what they say
 
+> **History, 28 and 29 December 2026.** The outcome holds: all winds are drawn ([D3](DECISIONS.md)). The blown tubes (`WindTubes.h`) are no longer in the code, and `strange.py` was never committed.
+
 Tools: `tools/bench/players/`. The recordings are measured outside of the repository and never go into it.
 
 ## The yardstick (28 December 2026)
@@ -47,8 +49,8 @@ that gives each overtone the strength of the recorded one.
 that without a section. **All three families are drawn.** Why the outcome is the other way round from the strings: a wind
 note stays locked to its overtones, and nearly every note is tongued, so there is little for a tube to work out between two
 notes. What the tubes did badly: the flute needs 80 ms to speak at any pressure that sounds right, and the lips burst into
-noise at the tongue. Two attempts were made at both, not three. The tubes stay in the code (`WindTubes.h`) for the
-hybrids, where a synth is blown through a horn.
+noise at the tongue. Two attempts were made at both, not three. The tubes were kept for the
+hybrids at first and then removed (`90dfc13`): there the synth goes through `Hybrid.h` instead.
 
 ## Listening round 1 (28 Dec 2026)
 
@@ -111,6 +113,7 @@ figure flatters a hit: see "Load" in `HITS_NOTES.md`), and two thirds of all the
 never changes (where an overtone stands, the heights of an uneven tube) is worked out once now, in `WindLadder`; the levels are worked out
 four at a time (`Four.h`), and the waves in two rows side by side, because one row spends half its time waiting for its own last result.
 A player takes 37 % less, four keys of Long Road to the Hit 28 % of a core in place of 36.
+(An average over ten seconds by `cpu`, not the blow, and from before High brass and before keys struck together shared their players: [load](playbooks/load.md).)
 
 Every sum is made in the order it always had, so not a sample is different: 112 million samples of random players, mutes, filters and
 sample rates against the old code, and all 401 presets. `std::tanh` was 28 % of a player and is worked out four at a time as well (`bent`, the

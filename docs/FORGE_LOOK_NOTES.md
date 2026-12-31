@@ -1,5 +1,7 @@
 # The look of the window: a brassworks at night, and two plain looks
 
+> **History, 28 December 2026.** The rules hold. "The Notes part of the Acoustic panel" is the Colors tab of the players here. "Not tried yet: Windows, Mac" is of that day.
+
 The layout and the controls are those of Jousimies 0.6.0. The surfaces are Vaskikas' own. The owner, 28 Dec 2026: "I want classic
 brassworks scenes to inspire the look", picked from three moods as "Night shift", with "Make the large knobs background a matte, darker
 brass to improve clarity", and then: "let's include dark and light mode variations for the look, that focus on accessibility and clarity".

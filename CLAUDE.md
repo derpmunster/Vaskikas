@@ -1,45 +1,94 @@
 # Vaskikas
 
-Freeware brass, woodwinds and pipe organ, with a synth side for hybrids and pads: native FL Studio plugin, VST3, Audio Unit and standalone app for Windows and Mac. JUCE 8.0.10, CMake, C++20. 100% synthesis, no samples. No DRM, activation, network access or telemetry, ever. It began as a copy of Jousimies (`docs/ORIGIN.md`): the two share no files, and a fix to code that both have is carried over by hand.
+Freeware brass, woodwinds, pipe organ and cinematic orchestra hits, with a synth side for hybrids and pads. Native FL Studio plugin (Windows), VST3, Audio Unit (Mac) and standalone app. JUCE 8.0.10, C++20, CMake. Every sound is synthesized: no samples, no activation, no network access, no telemetry.
 
-## Where things are
-- `Source/DSP/` the engine, plain C++20 with no JUCE, so any wrapper can use it. Every note is addressed by its own `NoteKey`; there is no global pitch-bend path (a hard requirement). `EngineA.h` is the synth, `PerNoteVoice.h` one note, `VaskikasEngine.h` all of it.
-- The players: `WindInstruments.h` (nineteen instruments and mutes), `WindFits.h` and `WindTones.h` (figures of their sound), `WindDrawn.h` (the tone), `WindPlayer.h` (one player), `WindBand.h` (who takes which note, note colors, sections). `PipeOrgan.h` and `OrganTones.h` the organ, `Hybrid.h` players and synth as one. Notes and figures: `docs/WIND_NOTES.md`.
-- `Source/DSP/Hits.h` a chord on a key, one shot, tail; `Orchestra.h` who strikes behind the players (strings with `AcousticStrokes.h` of Jousimies, cymbals with `Bronze.h` of NiilBongo, both copies; the woodwinds are a second `WindBand`). Tab Hits in `EnvelopeEditor`. Keys struck within 60 ms are one blow of one orchestra: the first key has all of its players, the others share (`strikeKey`). Its load is measured with the `blow` mode of the bench, never as an average. Notes: `docs/HITS_NOTES.md`. New presets: `make_presets.py Presets --last N` levels only the newest N.
-- `Source/DSP/ToneFilter.h` Cutoff and Type: for the synth a filter, for players and organ a figure per overtone. At home (where the preset has Cutoff, `cutoffHome`) it rests, and every sample stays what it was. Notes: `docs/FILTER_NOTES.md`.
-- `Source/DSP/StagePlaces.h` the places of players on a stage, `Four.h` four numbers at once: for the sections of players. `Chamber.h` the ring of a large instrument (`windChamber`).
-- `Source/Plugin/` the JUCE processor, parameters, presets and the four-page window (Browser / Synth / FX / Forgeruns). `VaskikasLookAndFeel.h` is the sheet of rules it is drawn by, `Widgets` the controls every page is made of, `KeyboardView` the keyboard under the pages, then one file per page. Every place is given in units of the 1840 x 880 design.
-- The Browser (`PresetsPage`, page 3 in the code though its tab stands first) follows TapparSAW's (its `Panel.cpp` and `engine/Browse.h`); the three keep the same words and pictures. What a preset does by itself (`Plays` in `PresetManager.h`: gate, filter pattern, phrase) is read from its settings by `playsOf`, never written by hand, so the user's own presets are marked too. A click plays the sound through `tryKeys`, whose notes end by themselves, at Stop and at Panic, and never start while the song plays. A new window opens on the Browser, one opened again where it was left (`getWindowPage`). Notes: `docs/BROWSER_NOTES.md`.
-- `Source/FL/Vaskikas_FL.cpp` the native FL Studio wrapper (Image-Line FL SDK): FL voices -> engine NoteKeys, FL's FinalLevels -> per-note bend, pan, volume, Mod X (brightness), Mod Y (pressure).
-- `Source/Standalone/StandaloneApp.cpp` the standalone app; `Source/Plugin/ControllerMap` links the knobs of a MIDI controller to controls there. Notes: `docs/V11_KEYBOARD_NOTES.md`.
-- **Forgeruns** (the phrases) are what Jousimies calls Bowshots. Everything a user can read says Forgeruns; files, classes and parameter ids keep the old name, so that a fix can be carried over between the two.
-- `Source/DSP/FxSuite.h`, `Bowshots*.h` contain code from TapparSAW (MIT, notice in LICENSE.txt). `tools/port_fx.py` regenerates FxSuite.h: never edit it by hand, additions go in `FxExtras.h`.
-- `Tests/RenderTests.cpp` headless DSP tests (`VaskikasRenderTests <dir> 12 16` runs only those sections, so several can run at once); `Tests/FLHostTest.cpp` a stand-in FL host with a ten-minute soak at its end (`VASKIKAS_SOAK_MINUTES=1` shortens it); `Tests/MidiTest.cpp` plays MIDI into the processor and gives it what can go wrong there.
-- `Tests/TestPresets.jbank` the presets the tests measure on. Leave it alone, so voicing never moves a test. `Presets/Factory.jbank` is written by `tools/make_presets.py` from the lines in `tools/preset_list.py`: never edit it by hand.
-- `tools/make_bowshots.py` writes `Source/DSP/BowshotsLibraryData.h`; the phrases in parts for the players are in `tools/bowshots_parts.py`. Phrases are stored by number: once a build is out, only append.
-- `tools/bench/` measures the engine without a host and takes pictures of the window; its README lists the traps. Measure load only with denormal numbers off (`Tests/DenormalsOff.h`), as the plugin runs.
-- `tools/make_reel.py` + `tools/render_reel.cpp` make the demo reel (its music is written there), `tools/make_reel_video.py` + `tools/bench/film.cpp` the video of it: the plugin's own window, filmed frame by frame. `SHOTS` says what the camera shows, in places of the 1840 x 880 design: look at them again when a control has moved. The owner approves a reel before it is used anywhere: `Reel/` holds the approved one (MP3, timings, video), and `tools/release.sh` puts it on every release.
-- `docs/website/` what the owner's site takes for the page of Vaskikas: text, facts, pictures. Bring it up to date with every release; the site's daily update reads it from main.
-- `installer/` the Windows installer (Inno Setup) and `installer/mac/` the Mac one, each with a test that runs on GitHub's machines.
+The owner is GitHub `derpmunster`. Work goes on in `main`. Released, open: [docs/STATUS.md](docs/STATUS.md).
+
+## Read this for that task
+
+| Task | Read |
+| --- | --- |
+| Find your way: parts, signal path, threads, generated files | [ARCHITECTURE](docs/ARCHITECTURE.md) |
+| Add or change a parameter or its default | [parameters](docs/playbooks/parameters.md) |
+| An effect knob, an effect type, a whole effect, a newer version of one | [effects](docs/playbooks/effects.md) |
+| Add to any choice list, or change its order | [choice-lists](docs/playbooks/choice-lists.md) |
+| Add a preset | [presets](docs/playbooks/presets.md) |
+| Change, rename or move a released preset | [released-presets](docs/playbooks/released-presets.md) |
+| Phrases (Forgeruns); fast lines; what plays by itself | [phrases](docs/playbooks/phrases.md) |
+| An instrument, section, mute or ornament | [instruments](docs/playbooks/instruments.md) |
+| Synth, envelopes, matrix, gate, organ, hybrids, orchestra, limiter | [sound](docs/playbooks/sound.md) |
+| Notes, pitch, MIDI, program changes, window keyboard, the app | [input](docs/playbooks/input.md) |
+| Projects, preset files, packs, favorites, user files | [saved-state](docs/playbooks/saved-state.md) |
+| The window: controls, looks, colors, texts | [window](docs/playbooks/window.md) |
+| Prove that sounds are unchanged; listen to one sound | [measure](docs/playbooks/measure.md) |
+| What it costs the processor | [load](docs/playbooks/load.md) |
+| CMake, compiler flags, JUCE, a new test, CI, installers, icon | [build](docs/playbooks/build.md) |
+| Release, or a trial version | [release](docs/playbooks/release.md) |
+| Guide, website text, reel | [guide-and-reel](docs/playbooks/guide-and-reel.md) |
+| Compare players with recordings | [recorded-players](docs/playbooks/recorded-players.md) |
+| Carry a fix to or from a relative | [carry-over](docs/playbooks/carry-over.md) |
+| Something is wrong or behaves oddly | [TRAPS](docs/TRAPS.md), by symptom |
+| Why is it like this? Before you undo a choice | [DECISIONS](docs/DECISIONS.md) |
+| Measurements and listening rounds | [HISTORY](docs/HISTORY.md), an index |
 
 ## Rules that must hold
-- Parameters, choice lists and the `FxParam` enum are settled since 0.1.0: new entries at the end only, since FL Studio stores automation by position.
-- A value that is no number (NaN, infinity) must never get into a parameter or the engine. Text becomes a value only through `typedNumber` (`Parameters.cpp`) and the two loaders, and `ParameterReader::read` puts back what a host sends past them (MIDI test 2). A new way in needs the same guard.
-- With the synth side at nothing, the acoustic sound has no trace of it.
-- The FL SDK headers are Image-Line's: fetched by `cmake/FetchFLSDK.cmake`, never committed.
-- Only MIT / BSD / JUCE-licence-compatible code (fonts: SIL OFL). Keep LICENSE.txt's third-party list current.
-- Look (`docs/FORGE_LOOK_NOTES.md`): three of them, picked in the header: Scene (a brassworks at night, rendered rooms in `Resources/Look`), Dark and Light (flat, checked by `tools/bench/contrast.py`). No color or letter size outside `VaskikasLookAndFeel.h`. Knobs are part of the rooms' pictures: move a control, and `tools/look/hall.py` has to render its room again.
-- Text that anybody reads is in US English.
-- The home of the plugin is the owner's site, eetusalin.fi: anything made for it (guide, page, reel, texts) that says where to find it names the site, and never points to GitHub alone. An address inside a reel is always the site's. Where the files themselves are kept does not matter, nor what is linked beside a reel.
-- The repository is public: no secrets or personal details. Recordings are measured, never committed.
-- Every build the owner gets has Windows, Mac and the standalone app, and an installer for both systems. Nothing is released without the owner's yes.
-- A new version number goes into `CMakeLists.txt`, `kVersionString` (`PluginProcessor.h`), `docs/INSTALL.txt`, `docs/INSTALL-MAC.txt`, `docs/RELEASE_NOTES.md` and `README.md`.
 
-## Quick checks (Linux)
+Released songs depend on 1 to 5. "No test" means that only you can catch the mistake.
+
+**When a request goes against one of these rules,** the owner's too, change nothing yet. Say what would be lost, offer the nearest way that loses nothing, and go on only after the owner's second yes. (Proposed 2026-12-31; the owner hasn't confirmed it yet.)
+
+1. **Parameters: append at the very end of `createParameterLayout()`, never rename, reorder or remove, and never change a released default or range.** FL Studio stores automation by position, saved sounds by id, and presets leave out what is at its default. Guard: the FL host test holds one place only (Filter Type, 322). No test for the rest.
+2. **Do not just append to the `FxParam` enum,** or to anything else a loop of that list runs to (`Fx`, organ stops, matrix slots). The loops stand mid-list, so one more entry moves released parameters. The comment in `FxParams.h` is wrong. [The safe way](docs/playbooks/effects.md). Guard: the FL host test, by Filter Type.
+3. **Choice lists: never insert or reorder, and append freely only where the list has spare places** (instruments, colors, ornaments, mutes, horn, phrases). Hosts store a fraction of the list, so growing any other one shifts old automation. No test. [How](docs/playbooks/choice-lists.md).
+4. **Released presets keep name, order and sound; phrases keep their number.** Favorites go by name, hosts by preset number, songs by phrase number. Append to `tools/preset_list.py` and `PHRASES`. **Never run `tools/make_presets.py` without `--last N` or `--keep`:** it levels the whole bank again. The owner approved 25 key presets by ear ([D5](docs/DECISIONS.md)). Guard: `hash_presets` before and after, which cannot see defaults; no test.
+5. **Identity never changes:** `Vask`, `Vsk1`, `fi.vaskikas.synth`, FL magic `VSKI`, file name `Vaskikas_x64`, installer id `Vaskikas`. Hosts, projects and installers know it by them. The FL host test checks the name only.
+6. **No NaN or infinity into a parameter or the engine.** The engine then starts itself clean (`recover`) and every note is cut off. Each way in has a guard: `typedNumber`, `setStateInformation`, `loadPresetFromXml`, `ParameterReader::read`. A new way in needs one. Compiler flags that relax floating point remove them all. Tests: MIDI test 2, render test 6b.
+7. **Every note is addressed by its own `NoteKey`; the engine has no global pitch-bend path.** Guards: render tests 2 and 3, MIDI test 1, FL host test 2.
+8. **Audio thread:** no allocation after `prepare()`, no files, no locks. The one exception is the FL wrapper's mutex: hold it briefly, never while calling FL. The window talks to the audio through atomics. No test, no audit.
+9. **With Players on and the pad at Players, nothing of the synth is heard, sample for sample.** Guard: render test 10d.
+10. **`Source/DSP/` stays free of JUCE,** for the headless tests. Guard: the engine-only build.
+11. **Generated files are never edited by hand** (list in [ARCHITECTURE](docs/ARCHITECTURE.md)). `Tests/TestPresets.jbank` is left alone, so that voicing never moves the tests that measure on it.
+12. **Licenses:** MIT, BSD or JUCE-compatible code only, fonts SIL OFL, third parties listed in `LICENSE.txt`. The FL SDK headers are fetched, never committed. Recordings are never committed.
+13. **The repository is public:** no secrets, private links or personal details.
+14. **Users read US English, and are sent to eetusalin.fi, not to GitHub** (owner, 2026-12-26 and 12-29). Direct download links are fine. An address in a reel is always the site's.
+15. **Nothing is released without the owner's yes, and only the owner's ears approve a sound.** Passing tests do not.
+
+## Build and test (Linux)
+
+```sh
+# Engine and its tests: no JUCE, no SDK
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVASKIKAS_BUILD_PLUGIN=OFF
+cmake --build build                         # under a minute
+./build/VaskikasRenderTests /tmp/renders    # 5 to 10 minutes; ends with "ALL TESTS PASSED (0 failures)"
+./build/VaskikasRenderTests /tmp/renders 20 21    # only these sections
+
+# Everything, in a folder of its own (JUCE 8.0.10 is downloaded unless you give -DJUCE_DIR=...)
+cmake -S . -B build-all -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-all                     # 12 minutes on two cores
+./build-all/VaskikasMidiTest                # seconds; "ALL MIDI CHECKS PASSED"
+VASKIKAS_SOAK_MINUTES=1 xvfb-run -a ./build-all/VaskikasFLHostTest build-all/fl/Vaskikas/Vaskikas_x64.so   # seconds; "ALL FL HOST CHECKS PASSED"
 ```
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DJUCE_DIR=/path/to/JUCE
-cmake --build build
-./build/VaskikasRenderTests /tmp/renders
-./build/VaskikasMidiTest
-xvfb-run ./build/VaskikasFLHostTest build/fl/Vaskikas/Vaskikas_x64.so
-```
+
+All three tests exit with 0 when everything passes. If only render test 15 (load) fails, run it alone: the machine was busy. A section number no test has passes too: look for PASS lines. Every push builds and tests on GitHub, Windows and Mac (the FL host test on Windows only), unless the message has `[skip ci]`; use it for documentation only.
+
+## Update with your change, in the same commit
+
+| Change | Document |
+| --- | --- |
+| Anything a user notices | `docs/RELEASE_NOTES.md`, and the [guide](docs/playbooks/guide-and-reel.md) |
+| A parameter, list, part or generated file | `docs/ARCHITECTURE.md`; its playbook if the steps changed |
+| Something decided, by the owner or by measurement | `docs/DECISIONS.md` |
+| A mistake that cost time | `docs/TRAPS.md` |
+| Released, merged, or a question answered | `docs/STATUS.md` |
+
+Then run `python3 tools/check_docs.py`, a second.
+
+## Relatives
+
+Code is shared by copying, and fixes are carried over by hand, in both directions (owner, 2026-12-31). Name each in your report, with the products it may concern.
+
+- **Jousimies** (strings and choirs): Vaskikas began as a copy of it, short strokes of the strings included. **Pelimanni** began as a copy of Vaskikas. Most files have counterparts there.
+- **TapparSAW**: the effects (`FxSuite.h`), the design of the Browser and, by way of Jousimies, the phrase player (`Bowshots.h`, `BowshotsMidi.h`) and parts of the FL wrapper. **NiilBongo**: the cymbals (`Bronze.h`) and the drums' figures.
+- Phrases are *Forgeruns* in everything a user reads, and *Bowshots* or `bow*` in code, so that fixes can be carried over.
+
+Which files are the same, and what differs on purpose: [ARCHITECTURE](docs/ARCHITECTURE.md#shared-code).
