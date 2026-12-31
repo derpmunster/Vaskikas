@@ -18,8 +18,8 @@ Status: **version 0.2.1**. Installers and zips for Windows and Mac are on [its p
 - **401 presets**, and **1,308 phrases** on the Forgeruns page, 108 of them in parts for the players. Fifteen presets, the Forges, have one switched on: hold one key.
 - **One filter for everybody**: Cutoff darkens and brightens players, organ and synth, with five types to choose from (low-pass with 24 or 12 dB, band-pass, high-pass, notch).
 - **Three looks**: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
-- Per-note pitch, pressure, slide, pan and volume in FL Studio and in every MPE host.
-- FL Studio's own plugin format, VST3, Audio Unit and a standalone app, for Windows and macOS.
+- Every note bends, swells and slides by itself: in FL Studio, with the native plugin, per-note pitch, pan, volume, Mod X and Mod Y; in any MPE host per-note pitch, pressure and slide.
+- Windows: FL Studio's own plugin format, VST3 and a standalone app. macOS: VST3, Audio Unit and a standalone app.
 
 Vaskikas grew out of [Jousimies](https://eetusalin.fi/projects/jousimies/), an instrument for strings and
 choirs ([docs/ORIGIN.md](docs/ORIGIN.md)). The two can be installed side by side.

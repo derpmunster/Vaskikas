@@ -24,13 +24,13 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 ## Tools and tests
 
-**T9. `tools/port_fx.py` stops with an AssertionError.** TapparSAW's `engine/Effects.h` has moved on. With its tag `v1.11.0` the result is exactly today's `FxSuite.h`; with `v1.12.0` it differs, and by `v1.18.0` it stops. Carry a fix over by hand into the script's replacements, and compare all presets.
+**T9. `tools/port_fx.py` stops with an AssertionError.** TapparSAW's `engine/Effects.h` has moved on. With its tag `v1.11.0` the result is exactly today's `FxSuite.h`; with `v1.12.0` it differs, and by `v1.18.0` it stops. Carry a fix over by hand into the script's replacements, and compare all presets. To take over a newer version of an effect: [carry-over](playbooks/carry-over.md#take-over-a-newer-version-of-a-copied-effect).
 
 **T10. A hit looks cheap in the load figures.** `bench cpu` averages ten seconds. Use `blow` ([measure](playbooks/measure.md)).
 
-**T11. Hits pass on Linux and touch the limiter on Windows.** No two strikes are alike. Level by the tallest of thirty strikes, before the limiter (`--last` does), and leave the tolerance in render test 21 (`2c8767b`, `7ee852d`).
+**T11. Hits pass on Linux and touch the limiter on Windows.** No two strikes are alike. Level by the tallest of thirty strikes, before the limiter (`--last` does), and leave the tolerance in render test 21 (`2c8767b`, `7ee852d`). Why not by a held chord, and where time can be saved: [presets](playbooks/presets.md#how-a-hit-is-measured).
 
-**T12. The FL host test cannot find a knob.** A new window opens on the Browser, and GitHub's screen is narrower than the window. The test sets the page with `VaskikasWindowPage`; do not click tabs there (`d296244`).
+**T12. A click does nothing on GitHub; the FL host test cannot find a knob.** A new window opens on the Browser, and the build machine's screen is 1024 pixels wide where the window has 1656. What lies right of about x = 1130 in units of the design gets no click: the tabs, and controls too. Set the page with `VaskikasWindowPage` **before** the window opens, as the test does (`d296244`), and choose a control on the left. Another program's window in front takes the click as well; the test names it. In the picture tool a click needs an X server.
 
 **T13. A load test fails now and then.** Other work on the machine. The tests take the least of several tries. Run the section alone before you look for a cause.
 
@@ -53,3 +53,5 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 **T21. Every note and tail stops at once, now and then.** A value that is no number got into the engine, which started itself clean (`recover`). `getRecoveryCount()` counts it and must be 0 in a healthy run. Look for the way in that lacks a guard (rule 6 in [CLAUDE.md](../CLAUDE.md)). Before that net existed, the plugin stayed silent until it was reloaded.
 
 **T22. A filter for the players clicks or rings.** They have none: Cutoff is a figure for each overtone, without memory ([D6](DECISIONS.md)). Do not put a real filter behind them.
+
+**T23. A preset sounds or measures otherwise in the bench than in the plugin,** or a new default shows in the plugin and `hash_presets` says nothing changed. The bench has defaults of its own ([measure](playbooks/measure.md#what-hash_presets-cannot-see)). Never change a released default to make them agree.

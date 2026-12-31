@@ -36,3 +36,12 @@ Numbers that differ on purpose: in Second Instrument 0 is None and in Horn 0 is 
 - **Tables in tests.** Render test 21 has `many[]`, the number of notes of each chord, and loops to `HitChord::count`: without a new figure it reads past the end.
 
 **Check:** `hash_presets` prints the same ([measure](measure.md)), render tests and FL host test pass, and the new entry stands last.
+
+## A complete answer or change also covers
+
+- Three kinds of memory: saved sounds (the number), automation (the fraction), and the words in the preset tools.
+- What an older version of the plugin does with a sound that holds the new number: say it, it cannot be mended.
+- Every array that goes with the enum, both clamps, and the tables in tests.
+- Players, organ and synth, if the entry is a filter type or a destination: each has its own code for it.
+- The width of the menu in all three looks; the guide's list of entries; release note; counts in `README.md` and the website text if they name the number.
+- The owner's yes for a full list, with the songs it touches named.

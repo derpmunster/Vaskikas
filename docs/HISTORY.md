@@ -5,6 +5,7 @@ Notes from while things were built: measurements, listening rounds, trials. Neve
 | You want to know | Look in |
 | --- | --- |
 | Why winds are drawn; how close they are to recorded players; vibrato, slurs, starts | [WIND_NOTES](WIND_NOTES.md): "The trial of three", "Listening round 1" |
+| How to run the comparison with recordings | [recorded-players](playbooks/recorded-players.md) |
 | Why loud low notes open up, and what rings | WIND_NOTES: "Loud low notes, and the ring" |
 | What was hollow about the tuba, and about two saws | WIND_NOTES: "Somebody in front", "A synth under a low player" |
 | How organ and hybrids were set | WIND_NOTES: "The pipe organ", "Hybrids" |

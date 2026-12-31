@@ -45,7 +45,7 @@ Pages by number in code (`PageIndex` in `Source/Plugin/PluginEditor.h`): 0 Synth
 1. `Source/Plugin/Parameters.cpp:createParameterLayout` makes the list. Position is the host's number, and the id is what is saved. Values are saved in real units (Hz, seconds, dB).
 2. `ParameterReader::read` copies the atomics into `EngineParameters` once per block, and puts back any value that is no number.
 3. `VaskikasEngine::setParameters` takes the targets; most continuous ones are smoothed.
-4. **`Tests/PresetLoader.h:parametersFromValues` is the same mapping a second time,** without JUCE. Render tests, bench and preset leveling use it. A parameter that is missing there is silently ignored by all of them.
+4. **`Tests/PresetLoader.h:parametersFromValues` is a second mapping, written by hand,** without JUCE. Render tests, bench and preset leveling use it. A parameter that is missing there is silently ignored by all of them (the 16 `bowF*` settings of Flair are). What a preset leaves out it takes from the engine's structs, not from `Parameters.cpp`, and **15 defaults differ** ([measure](playbooks/measure.md#what-hash_presets-cannot-see)).
 
 ## Threads
 
@@ -56,7 +56,7 @@ Pages by number in code (`PageIndex` in `Source/Plugin/PluginEditor.h`): 0 Synth
 
 ## Notes and keys
 
-Every note has a `NoteKey`. FL's begin at 0x10000000 and phrases' at 0x40000000. Notes of the Browser and the extra notes of a hit's chord are negative. Pitch, pan, volume, brightness and pressure go to one key. In FL they come from `FinalLevels` (Mod X is brightness, Mod Y is pressure), elsewhere from MPE. There are 32 voices. When all are busy a new note takes the quietest that is ringing out, else the oldest held.
+Every note has a `NoteKey`. FL's begin at 0x10000000 and phrases' at 0x40000000. Notes of the Browser and the extra notes of a hit's chord are negative. Pitch, pan, volume, brightness and pressure go to one key. In the native FL version all of them come from `FinalLevels` (Mod X is brightness, Mod Y is pressure). **Everywhere else there is no pan or volume per note:** MPE gives pitch, pressure and slide (`MidiExpressionRouter.h`), polyphonic aftertouch gives pressure, and JUCE 8.0.10 drops VST3 note expression before it reaches us. Comments in `PerNoteVoice.h` and the router that speak of VST3 note expression describe a plan. With MPE off, bend and channel pressure go to every note of a channel. There are 32 voices. When all are busy a new note takes the quietest that is ringing out, else the oldest held.
 
 ## Saved state
 

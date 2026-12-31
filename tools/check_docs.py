@@ -8,7 +8,7 @@ repository; symbols given as `path:Symbol` that the file does not contain; files
 in the index or are superseded without a mark; OPEN (Qn) without a question n in the status file; a render test named by a
 number that no test has; version numbers and counts that disagree. It reminds of texts that have to follow a release.
 It cannot tell whether a sentence is true. Settings first, the rest is the same in every repository."""
-import re, subprocess, sys
+import re, shutil, subprocess, sys
 from pathlib import Path
 
 # ---- Settings of this repository ------------------------------------------------------------------------------------------
@@ -21,11 +21,12 @@ DECISIONS = "docs/DECISIONS.md"
 STATUS = "docs/STATUS.md"                    # has the table of open questions: a row begins with | Qn |
 NOT_HERE = {                                 # named on purpose, and not in the repository: files users have, other products' files, build output
     "Recent.txt", "Favourites.txt", "Look.txt", "Controllers.txt", "Play on click.txt", "engine/Effects.h", "fp_plugclass.h",
-    "Documents/Vaskikas/", "Presets/*.preset", "Packs/*.jbank", "WindTubes.h",
+    "Documents/Vaskikas/", "Presets/*.preset", "Packs/*.jbank", "WindTubes.h", "round1.py", "round2.py", "strange.py",
 }
 AFTER_RELEASE = [                            # texts that follow only when a release is out: behind the version they are a reminder, not a fault
     ("docs/website/page-text.md", r"^## Downloads of ([\d.]+)"),
 ]
+GUIDE = ("docs/Vaskikas Users Guide.pdf", r"For version ([\d.]+\d)")      # a PDF whose first page names its version (read with pdftotext, where that is installed; None: no such check)
 TESTS = ("Tests/RenderTests.cpp", r'section \("(\w+)"', r"[Rr]ender tests? (\d+\w?)")            # where test numbers are, how one is made, how the docs name it (None: no such check)
 SAME = {                                     # each must be the same in all its places: (file, pattern with one group)
     "version": [("CMakeLists.txt", r"^project \(\w+ VERSION ([\d.]+)"), ("Source/Plugin/PluginProcessor.h", r'kVersionString = "([\d.]+)"'), ("README.md", r"\*\*version ([\d.]+)\*\*"),
@@ -137,6 +138,10 @@ def check_numbers():
     now = first(*SAME["version"][0]) if "version" in SAME else None
     for path, pattern in AFTER_RELEASE:
         if (v := first(path, pattern)) and now and v != now: print(f"reminder: {path} is at {v}, the code at {now}. It follows when {now} is released")
+    if GUIDE and now and shutil.which("pdftotext"):
+        page = subprocess.run(["pdftotext", "-l", "1", str(ROOT / GUIDE[0]), "-"], capture_output=True, text=True).stdout; found = re.search(GUIDE[1], page)
+        if not found: wrong.append(f"{GUIDE[0]}: nothing on its first page looks like {GUIDE[1]}")
+        elif found[1] != now: print(f"reminder: {GUIDE[0]} is for {found[1]}, the code at {now}. Its source is with the owner")
     if TESTS:
         there = set(re.findall(TESTS[1], text_of(TESTS[0])))
         for f in [*current, *old]:

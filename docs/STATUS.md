@@ -27,8 +27,11 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 - `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style. 0.2.1 went out with it.
 
+- **The guide** still says "For version 0.2.0" on its first page, and shipped so with 0.2.1. Its source is with the owner ([D20](DECISIONS.md)).
+- **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression), `docs/RELEASE_NOTES.md` (0.1.0) and `docs/website/page-text.md`: only the native FL Studio version has them. The README is corrected; the others go out to people, so the owner decides.
+
 ## Known faults, not fixed
 
 - `VaskikasProcessor()` looks for "Analog Night Pad", a preset of Jousimies. It is not in this bank, so the plugin opens on the first preset, Concert Trumpet. Harmless, and the guide says so too.
 - `PresetManager::valuesOf` does not know "Cinematic Hits", so the Browser lists that category after Forgeruns, with those of packs.
-- No test compares the two mappings from parameters to the engine (`ParameterReader::read` and `Tests/PresetLoader.h`).
+- 15 defaults differ between `Parameters.cpp` and the engine's structs, which `Tests/PresetLoader.h` falls back on: Sub Level, Resonance, Velocity and others ([list](playbooks/measure.md#what-hash_presets-cannot-see)). So tests, bench and leveling play presets slightly otherwise than the plugin. No test compares the two. Mending it means changing the loader or the structs, never the plugin's defaults, and may ask for new levels.

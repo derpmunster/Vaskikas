@@ -7,7 +7,7 @@ questions a pass or fail in `Tests/` cannot: is this change audible, where does 
 two presets sound alike, what does a note cost. Nothing here ships with the plugin.
 
 ```sh
-# from the root of the repository; Python needs numpy, nothing else
+# from the root of the repository; the scripts here need numpy (those in players/ more: docs/playbooks/recorded-players.md)
 g++ -std=c++20 -O2 -I. tools/bench/bench.cpp -o build/bench
 g++ -std=c++20 -O2 -I. tools/bench/hash_presets.cpp -o build/hash_presets -lpthread
 g++ -std=c++20 -O2 -I. tools/bench/load.cpp -o build/load -lpthread

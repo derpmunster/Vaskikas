@@ -9,30 +9,32 @@ The owner is GitHub `derpmunster`. Work goes on in `main`. What is released and 
 | Task | Read |
 | --- | --- |
 | Find your way in the code: parts, signal path, threads, saved state, generated files | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Add or change a parameter, an effect knob or effect type | [docs/playbooks/parameters.md](docs/playbooks/parameters.md) |
+| Add or change a parameter, its default, an effect knob or effect type | [docs/playbooks/parameters.md](docs/playbooks/parameters.md) |
 | Add an entry to any choice list, or change its order | [docs/playbooks/choice-lists.md](docs/playbooks/choice-lists.md) |
-| Add or change a preset or a phrase | [docs/playbooks/presets.md](docs/playbooks/presets.md) |
+| Add or change a preset | [docs/playbooks/presets.md](docs/playbooks/presets.md) |
+| Add or change a phrase (Forgeruns); what plays by itself | [docs/playbooks/phrases.md](docs/playbooks/phrases.md) |
 | Add an instrument, section, mute or ornament | [docs/playbooks/instruments.md](docs/playbooks/instruments.md) |
 | Change the window, its colors or its texts | [docs/playbooks/window.md](docs/playbooks/window.md) |
 | Prove that sounds are unchanged; measure load | [docs/playbooks/measure.md](docs/playbooks/measure.md) |
 | Release; update guide, website or reel | [docs/playbooks/release.md](docs/playbooks/release.md) |
-| Carry a fix to or from Jousimies or Pelimanni | [docs/playbooks/carry-over.md](docs/playbooks/carry-over.md) |
-| Something is wrong: hollow lows, a chord like an organ, silent or hanging notes, automation on another control, load that looks too low, a tool that stops | [docs/TRAPS.md](docs/TRAPS.md), by symptom |
+| Compare players with recordings | [docs/playbooks/recorded-players.md](docs/playbooks/recorded-players.md) |
+| Carry a fix to or from a relative; take over a newer effect | [docs/playbooks/carry-over.md](docs/playbooks/carry-over.md) |
+| Something is wrong: hollow lows, a chord like an organ, silent or hanging notes, moved automation, load that looks too low, a click that does nothing, a tool that stops | [docs/TRAPS.md](docs/TRAPS.md), by symptom |
 | Why is it like this? Before you undo a choice | [docs/DECISIONS.md](docs/DECISIONS.md) |
-| Measurements and listening rounds behind the sound | [docs/HISTORY.md](docs/HISTORY.md), an index |
+| Measurements and listening rounds | [docs/HISTORY.md](docs/HISTORY.md), an index |
 
 ## Rules that must hold
 
 Released songs depend on 1 to 5. "No test" means that only you can catch the mistake.
 
-1. **Parameters: append at the very end of `createParameterLayout()`, never rename, reorder or remove.** FL Studio stores automation by position, saved sounds use the id. Guard: the FL host test holds the place of one parameter only (Filter Type, 322). No test for those after it.
-2. **Do not just append to the `FxParam` enum.** Its loop stands in the middle of the parameter list, so one more entry moves 50 released parameters. The comment in `FxParams.h` says otherwise and is wrong. The [parameter playbook](docs/playbooks/parameters.md) has the safe way. Guard: the FL host test, by Filter Type.
+1. **Parameters: append at the very end of `createParameterLayout()`, never rename, reorder or remove, and never change a released default or range.** FL Studio stores automation by position, saved sounds use the id, and factory presets leave out what is at its default. Guard: the FL host test holds one place only (Filter Type, 322). No test for the rest.
+2. **Do not just append to the `FxParam` enum.** Its loop stands in the middle of the parameter list, so one more entry moves 50 released parameters. The comment in `FxParams.h` is wrong. [The safe way](docs/playbooks/parameters.md). Guard: the FL host test, by Filter Type.
 3. **Choice lists: never insert or reorder, and append freely only where the list has spare places** (instruments, colors, ornaments, mutes, horn, phrases). Hosts store automation as a fraction of the list, so growing any other one, such as the filter types, shifts old automation. That needs the owner's yes. No test. [How](docs/playbooks/choice-lists.md).
-4. **Released presets keep name, order and sound; phrases keep their number.** Favorites go by name, hosts by preset number, songs by phrase number. Append to the end of `tools/preset_list.py` and of `PHRASES`. **Never run `tools/make_presets.py` without `--last N` or `--keep`:** it levels the whole bank again. Guard: compare `hash_presets` before and after; no test does it.
+4. **Released presets keep name, order and sound; phrases keep their number.** Favorites go by name, hosts by preset number, songs by phrase number. Append to the end of `tools/preset_list.py` and of `PHRASES`. **Never run `tools/make_presets.py` without `--last N` or `--keep`:** it levels the whole bank again. The owner approved 25 key presets one by one ([D5](docs/DECISIONS.md)). Guard: compare `hash_presets` before and after; no test does it, and it cannot see defaults ([measure](docs/playbooks/measure.md)).
 5. **Identity never changes:** `Vask`, `Vsk1`, `fi.vaskikas.synth`, FL magic `VSKI`, file name `Vaskikas_x64`, installer id `Vaskikas`. Hosts, projects and installers know the plugin by them. The FL host test checks the name only.
-6. **No NaN or infinity into a parameter or the engine.** The engine notices one and starts itself clean (`recover`): every note and tail is cut off, and `getRecoveryCount()` rises, which tests treat as a fault. Each way in has its own guard: typed values `typedNumber`, projects `setStateInformation`, presets `loadPresetFromXml`, hosts `ParameterReader::read`. A new way in needs one. Tests: MIDI test 2, render test 6b.
+6. **No NaN or infinity into a parameter or the engine.** The engine then starts itself clean (`recover`): every note is cut off, and `getRecoveryCount()` rises, which tests treat as a fault. Each way in has its own guard: typed values `typedNumber`, projects `setStateInformation`, presets `loadPresetFromXml`, hosts `ParameterReader::read`. A new way in needs one. Tests: MIDI test 2, render test 6b.
 7. **Every note is addressed by its own `NoteKey`; the engine has no global pitch-bend path.** (A master bend over MIDI reaches it as a bend of each note.) Per-note slides are why the native FL version exists. Guards: render tests 2 and 3, MIDI test 1, FL host test 2.
-8. **Audio thread:** no allocation after `prepare()`, no files, no locks. The one exception is the mutex of the FL wrapper, because FL starts notes and changes its state from other calls than the render; hold it briefly, and never while calling FL. The window talks to the audio through atomics. No test finds a breach, and nobody has audited it.
+8. **Audio thread:** no allocation after `prepare()`, no files, no locks. The one exception is the FL wrapper's mutex, since FL starts notes and changes state outside the render; hold it briefly, never while calling FL. The window talks to the audio through atomics. No test finds a breach, and nobody has audited it.
 9. **With Players on and the pad at Players, nothing of the synth is heard, sample for sample.** Guard: render test 10d.
 10. **`Source/DSP/` stays free of JUCE,** so that every wrapper and the headless tests can use it. Guard: the engine-only build.
 11. **Generated files are never edited by hand** (list in [ARCHITECTURE](docs/ARCHITECTURE.md)). `Tests/TestPresets.jbank` is left alone, so that voicing never moves the tests that measure on it. (Render tests 16 and 21 play the factory bank.)

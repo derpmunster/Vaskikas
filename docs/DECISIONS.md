@@ -32,11 +32,13 @@ A new decision gets the next number at the end and a line in the index. A replac
 Status: holds. **Owner,** 31 December: fixes go on being carried over by hand, and each repository has a short Relatives section.
 
 ### D2. A native FL Studio plugin beside VST3
-From Jousimies. FL Studio gives per-note slides, pan, volume, release and Mod X and Y only to native plugins. Hence a wrapper of our own, and a `NoteKey` for each note instead of a global pitch bend.
+From Jousimies. FL Studio gives per-note slides, pan, volume, release and Mod X and Y only to native plugins. Hence a wrapper of our own, and a `NoteKey` for each note instead of a global pitch bend. Per-note pan and volume exist in that version only.
 Status: holds.
 
 ### D3. Winds are drawn overtone by overtone, not blown tubes
-28 December, `f9ed80e`. Clarinet, trumpet and flute were built both ways and compared with recorded players: drawn ones were closer in all three and cost less than half. Rejected: physical tubes, removed in `90dfc13`. Figures: [WIND_NOTES](WIND_NOTES.md), "The trial of three".
+28 December, `f9ed80e`. Clarinet, trumpet and flute were built both ways and compared with recorded players: drawn ones were closer in all three and cost less than half. Rejected: physical tubes, removed in `90dfc13`. They had a fair trial: every key tuned, a filter that gave each overtone its recorded strength, two attempts at each weakness. Figures: [WIND_NOTES](WIND_NOTES.md), "The trial of three".
+
+What stands on it: Cutoff and Type for players (D6), mutes, Tone Morph, Brightness, the uneven heights of large instruments, the horn of the hybrids and every approved preset with players work on a level for each overtone. A tone made another way has no such levels. So it can only be **added beside** the present one, as a choice that is off by default, and needs its own answer for each of these. The last commit in which the tubes play is `4b8458f` ([how to run it](playbooks/recorded-players.md)).
 Status: holds.
 
 ### D4. Forgeruns for users, Bowshots in code
@@ -44,7 +46,7 @@ Status: holds.
 Status: holds.
 
 ### D5. 25 key presets are fixed; the rest follow them
-28 December, `3960f64`. **Owner** approved them by ear in rounds. They are in `KEY` in `tools/make_presets.py`; `carried` applies what was approved to the others.
+28 December, `3960f64`. **Owner** approved them by ear in rounds. They are in `KEY` in `tools/make_presets.py`; `carried` applies what was approved to the others. Code changes reach them too: a change to an instrument, a group, a filter or a default is a change to them. Of the hits, two were approved by ear one by one: Full Orchestra in Minor, and Long Road to the Hit once its high brass was turned down as asked ([HITS_NOTES](HITS_NOTES.md)).
 Status: holds.
 
 ### D6. Cutoff for players is a figure per overtone, at rest at home
@@ -52,7 +54,7 @@ Status: holds.
 Status: holds.
 
 ### D7. New bands are new groups
-28 December, `5fdb53f`. "The tuba sounds too reverby and a bit hollow" (owner). The cure, one tuba in front, went into Marching Brass and Street Horns. Rejected: changing Full Brass and Pop Horns, which presets had been approved with.
+28 December, `5fdb53f`. "The tuba sounds too reverby and a bit hollow" (owner). The cure, one tuba in front, went into Marching Brass and Street Horns. Rejected: changing Full Brass and Pop Horns, which presets had been approved with. In the bank of 0.2.1, 46 presets play Full Brass (Full Brass and Braam among the 25 of D5) and 15 Pop Horns (one of the 25, Pop Horns). All eleven groups together carry 152 presets, nine of them key presets, and Orchestral Woodwinds also stands behind the 16 orchestra hits.
 Status: holds.
 
 ### D8. Look of hammered copper

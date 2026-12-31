@@ -5,7 +5,7 @@ Read this to prepare a version, or to update the guide, the website or the reel.
 ## Steps
 
 1. **Settle what is in it:** `git log v<last>..main`, and [what STATUS lists for the next version](../STATUS.md#to-do-in-the-next-version).
-2. **The version number,** in all of these. `tools/check_docs.py` checks that they agree, but for the guide; no test does:
+2. **The version number,** in all of these. `tools/check_docs.py` checks that they agree, and reminds you of the guide (needs `pdftotext`); no test does:
    - `CMakeLists.txt` (names the packages) and `kVersionString` in `Source/Plugin/PluginProcessor.h` (About page, saved state);
    - `README.md`, `docs/INSTALL.txt`, `docs/INSTALL-MAC.txt`, `docs/RELEASE_NOTES.md`, the guide.
 
@@ -28,8 +28,26 @@ Read this to prepare a version, or to update the guide, the website or the reel.
 
 Agents make the reel with the scripts here, and the owner approves it before it is used or released ([D19](../DECISIONS.md)). `Reel/` holds the approved one, and every release gets it. A version does not always need a new one: ask before you make it.
 
-The commands are in the headers of `tools/make_reel.py` and `tools/make_reel_video.py`. Use only presets approved by ear, and the site as the only address. The MP4 stays on GitHub's releases, linked directly, since it is too large for the site.
+The commands are in the headers of `tools/make_reel.py` and `tools/make_reel_video.py`. Mind this:
+
+- **Only presets approved by ear.** Those are the 25 in `KEY` in `tools/make_presets.py` (all 17 of the present reel are) and two hits, Full Orchestra in Minor and Long Road to the Hit, each heard one key at a time. Ask before you use another.
+- **Sound first:** build `tools/render_reel.cpp`, then `make_reel.py /tmp/render_reel OUTFOLDER`. It writes WAV, MP3, timings and the script of the reel. Write into a folder of your own, not into `Reel/`.
+- **Every part needs its entry in `SHOTS`** in `make_reel_video.py`, in the same order; it stops if the numbers differ. Clicks and frames there are places in the window: check them after the window changed.
+- **The example in its header passes `Reel/Vaskikas-demo-reel.mp3`, the old sound.** Give it the MP3 from OUTFOLDER.
+- **The film shows the window you built:** build `build/film` (`FILM=1`) from the commit that is to be released.
+- An X server with a screen of 2000 x 1100 x 24, as for the picture tool: `Xvfb :97 -screen 0 2000x1100x24`. Needs ffmpeg.
+- With PART only those parts are filmed anew; the others come from the folder `-parts` beside the result, also stale ones.
+- The site is the only address. After the owner's yes, MP3, timings and MP4 go into `Reel/`. The MP4 stays on GitHub's releases, linked directly, since it is too large for the site.
 
 ## Installers
 
 `installer/Vaskikas.iss` (Windows) and `installer/mac/`, each with a test that runs on GitHub's machines. An installer that misses a file does so silently unless the test asks for it: add new files to `installer/test.ps1` and `installer/mac/test.sh`.
+
+## A complete answer or change also covers
+
+- All four packages, the guide inside them, and `INSTALL` for Windows and Mac.
+- What changes in old songs, and what does not; sounds the owner has not heard yet, named.
+- Every count and format in README, release notes, guide and website text. The formats differ: FL Studio's own on Windows only, Audio Unit on Mac only; per-note pan and volume in the native FL version only.
+- New parameters: a version hint of their own ([parameters](parameters.md)).
+- What nobody has tried by hand, said plainly (the Mac version).
+- Fixes the relatives may need. After it: site text, STATUS, sizes read from the release itself.
