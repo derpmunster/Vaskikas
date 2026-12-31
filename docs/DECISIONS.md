@@ -6,7 +6,7 @@ A new decision gets the next number at the end and a line in the index. A replac
 
 | | Decision | Status |
 | --- | --- | --- |
-| D1 | A repository of its own, sharing code by copies | Holds; its future is OPEN (Q6) |
+| D1 | A repository of its own, sharing code by copies | Holds |
 | D2 | A native FL Studio plugin beside VST3 | Holds |
 | D3 | Winds are drawn overtone by overtone, not blown tubes | Holds |
 | D4 | Forgeruns for users, Bowshots in code | Holds |
@@ -19,15 +19,17 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D11 | A whole orchestra behind the players of a hit | Holds |
 | D12 | Every key of a chord has an orchestra of its own | Superseded by D13 |
 | D13 | Keys struck within 60 ms share one orchestra | Holds |
-| D14 | The site is the home of the plugin | Holds; the README is OPEN (Q3) |
+| D14 | The site is the home of the plugin | Holds |
 | D15 | A release takes the finished packages | Holds |
 | D16 | US English everywhere a user reads | Holds |
-| D17 | The owner provides and approves reels | Holds |
+| D17 | The owner provides the reels | Superseded by D19 |
 | D18 | Parameters and lists are settled since 0.1.0 | Holds |
+| D19 | Agents make the reel by script, the owner approves it | Holds |
+| D20 | The guide's source is a private document of the owner's | Holds |
 
 ### D1. A repository of its own, sharing code by copies
 28 December. Vaskikas began as a copy of Jousimies `8f5d480` ([ORIGIN](ORIGIN.md)) with an identity of its own, so that both can be installed side by side. The price: a fix to shared code is carried over by hand, both ways.
-Status: holds as practice. Whether it stays so is OPEN (Q6).
+Status: holds. **Owner,** 31 December: fixes go on being carried over by hand, and each repository has a short Relatives section.
 
 ### D2. A native FL Studio plugin beside VST3
 From Jousimies. FL Studio gives per-note slides, pan, volume, release and Mod X and Y only to native plugins. Hence a wrapper of our own, and a `NoteKey` for each note instead of a global pitch bend.
@@ -79,7 +81,8 @@ Status: holds. Nobody has judged it by ear with several keys yet.
 
 ### D14. The site is the home of the plugin
 29 December, `d199094`. **Owner:** everything made for the plugin names eetusalin.fi and never points to GitHub alone; a direct download link is fine; an address in a reel is always the site's.
-Status: holds. Whether the README may link to GitHub's Releases page is OPEN (Q3); the form of the address is OPEN (Q4).
+**Owner,** 31 December: the README too sends people to the site, to the page of Vaskikas on it; it links to GitHub only for building and source. The reel's MP4, and files too large for the site, stay on GitHub's releases and are linked directly.
+Status: holds.
 
 ### D15. A release takes the finished packages
 29 December, `tools/release.sh`. A tag puts the packages of a finished build on the release instead of building again: under a minute, and what was tested is what is released. Rejected: building twice.
@@ -89,10 +92,18 @@ Status: holds.
 26 December. **Owner**, for all plugins. Released names of files and ids keep their spelling (`Favourites.txt`), and so do code comments.
 Status: holds.
 
-### D17. The owner provides and approves reels
-22 December, and again on the 31st. **Owner.** The reel of 0.1.0 and 0.2.0 was made by the tools here and approved (`ff138e3`); it stays until the owner brings another.
-Status: holds.
+### D17. The owner provides the reels
+22 December. **Owner.** Each release carries its reel.
+Status: Superseded by D19. Releases still carry it.
 
 ### D18. Parameters and lists are settled since 0.1.0
 29 December. FL Studio stores automation by position. The rule used to include "the `FxParam` enum: new entries at the end"; that part was unsafe and was corrected on the 31st ([T1](TRAPS.md)).
+Status: holds.
+
+### D19. Agents make the reel by script, the owner approves it
+31 December. **Owner.** Nothing is released with a reel the owner has not approved. The reel of 0.1.0 and 0.2.0 was made this way (`ff138e3`). A new version does not always need a new reel. Supersedes D17.
+Status: holds.
+
+### D20. The guide's source is a private document of the owner's
+31 December. **Owner.** The PDF is exported from it. An agent who has to change the guide asks the owner for access; the address never goes into this public repository.
 Status: holds.

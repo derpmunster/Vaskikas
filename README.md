@@ -5,9 +5,9 @@ hybrids and pads. No samples, no DRM, no activation, no telemetry. It works offl
 
 > *Vaski* is an old Finnish word for copper and brass.
 
-Home: **[eetusalin.fi](https://eetusalin.fi)**
+Home and downloads: **[eetusalin.fi/projects/vaskikas](https://eetusalin.fi/projects/vaskikas/)**
 
-Status: **version 0.2.1**. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
+Status: **version 0.2.1**. Installers and zips for Windows and Mac are on [its page](https://eetusalin.fi/projects/vaskikas/); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
 
 - **Nineteen instruments**, piccolo to tuba, and eleven sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;
   the color of a note says how it is played.
@@ -21,7 +21,7 @@ Status: **version 0.2.1**. Installers and zips for Windows and Mac are on the [R
 - Per-note pitch, pressure, slide, pan and volume in FL Studio and in every MPE host.
 - FL Studio's own plugin format, VST3, Audio Unit and a standalone app, for Windows and macOS.
 
-Vaskikas grew out of [Jousimies](https://github.com/derpmunster/Jousimies), an instrument for strings and
+Vaskikas grew out of [Jousimies](https://eetusalin.fi/projects/jousimies/), an instrument for strings and
 choirs ([docs/ORIGIN.md](docs/ORIGIN.md)). The two can be installed side by side.
 
 ## Building

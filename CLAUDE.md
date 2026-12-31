@@ -72,7 +72,7 @@ Then run `python3 tools/check_docs.py`: it finds dead paths, missing symbols, ve
 
 ## Relatives
 
-Code is shared by copying. A fix to shared code is carried over by hand, in both directions (owner's practice; whether it stays so is OPEN (Q6)). What you fix here, name in your report to the owner with the products it may concern.
+Code is shared by copying. A fix to shared code is carried over by hand, in both directions (owner, 2026-12-31). What you fix here, name in your report to the owner with the products it may concern.
 
 - **Jousimies** (strings and choirs): Vaskikas began as a copy of it. **Pelimanni** began as a copy of Vaskikas. The engine around the players, effects, phrases, Browser, FL wrapper and tools have counterparts there.
 - **TapparSAW**: the effects (`Source/DSP/FxSuite.h`) and the design of the Browser. **NiilBongo**: the cymbals (`Source/DSP/Bronze.h`).

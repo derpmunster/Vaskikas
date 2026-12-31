@@ -22,13 +22,13 @@ Read this to prepare a version, or to update the guide, the website or the reel.
 
 ## The user's guide
 
-`docs/Vaskikas Users Guide.pdf` ships in every package. It is exported from a Claude Doc whose address is not in the repository: **OPEN (Q2)**, ask the owner. Do not edit or rebuild the PDF by other means; it would lose its source. Until then write what the guide needs into your report. Every new feature belongs in it, for Windows and Mac.
+`docs/Vaskikas Users Guide.pdf` ships in every package. Its source is a private document that the owner has: ask the owner for access when the guide has to change, and never write its address here ([D20](../DECISIONS.md)). Do not edit or rebuild the PDF by other means; it would lose its source. Without access, write what the guide needs into your report. Every new feature belongs in it, for Windows and Mac.
 
 ## The reel
 
-The owner provides the reels (owner, 2026-12-22 and 12-31), and approves one before it is used anywhere. `Reel/` holds the approved one, and every release gets it. Both releases have the same. Do not make a new one unasked.
+Agents make the reel with the scripts here, and the owner approves it before it is used or released ([D19](../DECISIONS.md)). `Reel/` holds the approved one, and every release gets it. A version does not always need a new one: ask before you make it.
 
-If asked: the commands are in the headers of `tools/make_reel.py` and `tools/make_reel_video.py`. Only presets approved by ear, and the site as the only address.
+The commands are in the headers of `tools/make_reel.py` and `tools/make_reel_video.py`. Use only presets approved by ear, and the site as the only address. The MP4 stays on GitHub's releases, linked directly, since it is too large for the site.
 
 ## Installers
 

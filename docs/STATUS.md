@@ -14,11 +14,7 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 | | Question | Recommendation | Blocks |
 | --- | --- | --- | --- |
-| Q2 | Where is the source of the user's guide? The PDF was exported from Claude Docs; no address is in the repository | The owner gives the address to whoever updates the guide; it stays out of this public repository | Updating the guide |
-| Q3 | May the README link to GitHub's Releases page? The rule of 2026-12-29 sends people to the site | Keep the link, name the site first: the README is read on GitHub | One line of the README |
-| Q4 | Should texts name eetusalin.fi, or the page of Vaskikas on it? | One form for all products | Nothing |
 | Q5 | The largest hits miss the load aim. Accept it, or use fewer players, which changes approved sounds? | Accept until several keys at once have been heard | Whether it is a limit or a task |
-| Q6 | Do fixes to copied code go on being carried over by hand? | Yes, with a shared map | Nothing here |
 
 ## Known limits
 
@@ -27,9 +23,9 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 - **Growing a full choice list** shifts old automation, and no mechanism prevents it ([parameters](playbooks/parameters.md)).
 - **Audio Unit:** the 18 parameters added in 0.2.0 have the same version hint as the older ones, so their order in Logic and GarageBand changed between 0.1.0 and 0.2.0 ([TRAPS](TRAPS.md), T3).
 
-## To do at the next release
+## To do in the next version, after 0.2.1
 
-- `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style.
+- `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style. Mend it in the version after 0.2.1, not before: 0.2.1 keeps the files it was built from.
 
 ## Known faults, not fixed
 
