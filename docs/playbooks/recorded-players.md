@@ -13,7 +13,7 @@ Read this to judge an instrument against recordings, set its tone or habits agai
 | `urmp/Dataset/` | URMP (Zenodo 5034983) | `recordings.py` |
 | `iowa/<instrument>/*.aiff` | University of Iowa, single notes | `iowa.py` |
 | `organ/`, `organ/silb/` | Two recorded organs (Zenodo 22707773, 22151507) | `organ_measure.py` |
-| `measured/` | Made by the first two scripts | all others |
+| `measured/` | Written by `recordings.py` and `iowa.py` | all others but the two for the organ, which keep a file of their own in `organ/` |
 
 In the repository are only the figures: `fits.json`, `WindTones.h`, `WindFits.h`, `OrganTones.h`. Not there: `round1.py`, `round2.py` (so `round3.py` and `round3b.py` do not run) and `strange.py`.
 

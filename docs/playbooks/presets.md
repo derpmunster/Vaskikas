@@ -1,6 +1,6 @@
 # Presets
 
-Read this before you touch `tools/preset_list.py` or anything in `Presets/`. Phrases: [phrases](phrases.md).
+Read this before you touch `tools/preset_list.py` or anything in `Presets/`. To change or rename one that is out: [released-presets](released-presets.md). Phrases: [phrases](phrases.md).
 
 ## What a released preset is
 
@@ -37,10 +37,6 @@ By `measure` in `Tests/PresetStats.h`, for leveling and for test 21. Hits (One s
 Why not a held chord: one key is already a chord and an orchestra; four share players ([D13](../DECISIONS.md)) and run into the limiter, which hides the peak. Why many strikes: no two are alike ([T11](../TRAPS.md)).
 
 To save time, level only the new ones (`--last N`); a strike could also be rendered shorter than its five seconds. Do not save on strikes.
-
-## Change a released preset
-
-Only if the owner asks for that preset. Change its line, then `--keep`. If its level has to follow: `--last 401 --only "Its Name"` (the first number is the size of the bank) levels it alone, by the plain target, without the extra room some presets have in `ORGAN` and `ROOM`. Name it in the release notes.
 
 ## A sound that comes from outside
 

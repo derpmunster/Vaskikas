@@ -11,9 +11,22 @@ Read this to change controls, layout, colors or texts. The rules of the look and
   - The shipped pictures are at **scale 2** (3680 x 1760, the boards 864 x 640). The example in the header has scale 1. Its "four minutes on four cores" was not measured again; four times the pixels take longer.
   - A place on the players' panel is in four pictures: `synth.jpg` and the boards for the other tabs, `TAB=bare`, `blend` and `wind`.
   - Save as JPEG, quality 93, no color subsampling. Dark and Light have no pictures.
+- **Fonts and pictures** are built in: [build](build.md#cmake). The keyboard, the letters and the app: [input](input.md).
 - **Texts:** US English, a tool tip of one sentence that says what it does to the sound. Say Forgeruns, never Bowshots; Browser, not Presets; Style, not genre.
 - **The Browser** follows TapparSAW's words and pictures (owner, 2026-12-28), and Jousimies and Pelimanni have it too. What plays by itself is read from a preset's settings by `playsOf` in `Source/Plugin/PresetManager.cpp`, never written by hand.
 - A moved control may be in the reel's film: look at `SHOTS` in `tools/make_reel_video.py` before that is used again.
+
+## Another look
+
+Read in the code; nobody has added one since the three were made.
+
+1. `Source/Plugin/VaskikasLookAndFeel.h`: append to `Look` and `kLookNames` (`Look.txt` keeps the name, so names never change), and a row of 27 colors to `kPalettes`.
+2. **The number 3 is written out in three places:** in the constructor of `Looks`, which would not find the new name again; in `VaskikasEditor::showLooks`, with the array of menu texts beside it; and at `look` in `tools/bench/window.cpp`, which would ignore it.
+3. `tools/bench/contrast.py` has the names `("Dark", "Light")` in a `zip`: **a further row is skipped without a word.** Add its name, and see it fail once with a bad color.
+4. `scenic()` asks for the Scene only, so a new look is a plain one. One with pictures needs its own rooms.
+5. The tool tip of Look, `look` in the header of `tools/bench/window.cpp`, the words "three looks" in README, release note, website text and guide; pictures for the site.
+
+An older version that finds the new name in `Look.txt` opens in Scene.
 
 ## Check
 
