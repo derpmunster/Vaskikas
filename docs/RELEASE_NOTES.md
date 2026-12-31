@@ -4,10 +4,10 @@ The home of Vaskikas is [eetusalin.fi](https://eetusalin.fi).
 
 ## Download and install
 
-- **Windows, the quick way:** `Vaskikas-0.2.0-Windows-Installer.exe`. It finds your FL Studio and puts in the FL Studio plugin, the VST3 plugin and the standalone app, whichever you want. Close FL Studio first. Vaskikas is not signed by a company, so Windows may show a blue box the first time: click More info, then Run anyway. A virus scanner may look at it for a minute before it starts.
-- **Windows, by hand:** `Vaskikas-0.2.0-Windows.zip`. Nothing has to be installed and the app runs from anywhere, also from a USB stick.
-- **Mac, the quick way:** `Vaskikas-0.2.0-Mac-Installer.pkg`, for Intel and Apple Silicon: the VST3 plugin, the Audio Unit and the standalone app, whichever you want, for everybody on the Mac or only for you. macOS stops it the first time, because Vaskikas is not sold through Apple: click Done, open System Settings > Privacy & Security, scroll down and click Open Anyway. What it has put in opens without a question.
-- **Mac, by hand:** `Vaskikas-0.2.0-Mac.zip`, with the same three.
+- **Windows, the quick way:** `Vaskikas-0.2.1-Windows-Installer.exe`. It finds your FL Studio and puts in the FL Studio plugin, the VST3 plugin and the standalone app, whichever you want. Close FL Studio first. Vaskikas is not signed by a company, so Windows may show a blue box the first time: click More info, then Run anyway. A virus scanner may look at it for a minute before it starts.
+- **Windows, by hand:** `Vaskikas-0.2.1-Windows.zip`. Nothing has to be installed and the app runs from anywhere, also from a USB stick.
+- **Mac, the quick way:** `Vaskikas-0.2.1-Mac-Installer.pkg`, for Intel and Apple Silicon: the VST3 plugin, the Audio Unit and the standalone app, whichever you want, for everybody on the Mac or only for you. macOS stops it the first time, because Vaskikas is not sold through Apple: click Done, open System Settings > Privacy & Security, scroll down and click Open Anyway. What it has put in opens without a question.
+- **Mac, by hand:** `Vaskikas-0.2.1-Mac.zip`, with the same three.
 
 The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.txt` in the zips has the steps. On Windows by hand, in short:
 
@@ -17,9 +17,11 @@ The user's guide, `Vaskikas Users Guide.pdf`, comes with all four, and `INSTALL.
 
 The Mac version is built and tested automatically, but nobody has tried it by hand in a music program yet.
 
-## Mended after 0.2.0 (not released yet)
+## New in 0.2.1
 
-- **To piano roll** in FL Studio gives every note its volume. The notes used to arrive with a volume of 0.
+- **To piano roll** in FL Studio gives every note its volume. In 0.2.0 the notes arrived with a volume of 0, so nothing was heard.
+
+Nothing else has changed: songs and presets sound as they did.
 
 ## New in 0.2.0
 

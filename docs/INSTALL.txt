@@ -1,10 +1,10 @@
-VASKIKAS 0.2.0 - INSTALLING ON WINDOWS
+VASKIKAS 0.2.1 - INSTALLING ON WINDOWS
 =======================================
 
 Vaskikas is freeware. There is no activation and no account, and it never
 goes online.
 
-The quick way is the installer, Vaskikas-0.2.0-Windows-Installer.exe, a
+The quick way is the installer, Vaskikas-0.2.1-Windows-Installer.exe, a
 download of its own beside this one. It finds your FL Studio, puts every part
 in its place and can take all of it away again.
 
