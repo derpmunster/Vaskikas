@@ -74,7 +74,7 @@ Change the source and run the generator. Never edit the result.
 | --- | --- |
 | `Presets/Factory.jbank`, `tools/preset_trims.json` | `tools/make_presets.py` from `tools/preset_list.py` ([presets](playbooks/presets.md)) |
 | `Source/DSP/BowshotsLibraryData.h` | `tools/make_bowshots.py`, with `tools/bowshots_parts.py` |
-| `Source/DSP/FxSuite.h` | `tools/port_fx.py`; works with TapparSAW's tag `v1.11.0` only ([T9](TRAPS.md)) |
+| `Source/DSP/FxSuite.h` | `tools/port_fx.py`; fits TapparSAW's tag `v1.11.0`, not `v1.12.0` or later ([T9](TRAPS.md)) |
 | `Source/DSP/WindTones.h`, `WindFits.h`, `OrganTones.h` | `tools/bench/players/tones.py`, `fit.py`, `organ_tones.py`; they need recordings that are not in the repository |
 | `Source/DSP/AcousticStrokeTrims.h` | A script that only Jousimies has |
 | `Resources/Look/*.jpg` | `tools/look/hall.py` (Blender) |
