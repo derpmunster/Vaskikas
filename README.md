@@ -7,7 +7,7 @@ hybrids and pads. No samples, no DRM, no activation, no telemetry. It works offl
 
 Home: **[eetusalin.fi](https://eetusalin.fi)**
 
-Status: **version 0.2.0**. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
+Status: **version 0.2.1**. Installers and zips for Windows and Mac are on the [Releases page](https://github.com/derpmunster/Vaskikas/releases); how to play it is in the [user's guide](docs/Vaskikas%20Users%20Guide.pdf).
 
 - **Nineteen instruments**, piccolo to tuba, and eleven sections. They tongue, slur, breathe, scoop, fall, shake and use mutes;
   the color of a note says how it is played.
