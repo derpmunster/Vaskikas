@@ -52,16 +52,18 @@ Pages by number in code (`PageIndex` in `Source/Plugin/PluginEditor.h`): 0 Synth
 - **VST3, AU, app:** `processBlock` -> `startBlock` (parameters, transport, requests of the window) -> render, split at every MIDI event -> `finishBlock` (meters).
 - **FL Studio:** `Gen_Render` drives the engine directly, in chunks of 256 samples, under its own recursive mutex. FL's own calls (`Voice_Kill`, the mix lock) are made outside that lock, because FL calls back. `Idle_Public` runs on the window's thread and tells FL which parameters moved.
 - **Window to audio:** atomics only (`windowKeys`, `tryRequest`, `panicRequested`, `bowDeckRequest`).
+- **Presets load on the message thread only.**
 - **The engine** has no lock. Call it from the audio thread, or under the lock in FL.
 
 ## Notes and keys
 
-Every note has a `NoteKey`. FL's begin at 0x10000000 and phrases' at 0x40000000. Notes of the Browser and the extra notes of a hit's chord are negative. Pitch, pan, volume, brightness and pressure go to one key. In the native FL version all of them come from `FinalLevels` (Mod X is brightness, Mod Y is pressure). **Everywhere else there is no pan or volume per note:** MPE gives pitch, pressure and slide (`MidiExpressionRouter.h`), polyphonic aftertouch gives pressure, and JUCE 8.0.10 drops VST3 note expression before it reaches us. Comments in `PerNoteVoice.h` and the router that speak of VST3 note expression describe a plan. With MPE off, bend and channel pressure go to every note of a channel. There are 32 voices. When all are busy a new note takes the quietest that is ringing out, else the oldest held.
+Every note has a `NoteKey`. FL's begin at 0x10000000 and phrases' at 0x40000000. Notes of the Browser and the extra notes of a hit's chord are negative. Pitch, pan, volume, brightness and pressure go to one key. What each format does with wheel, pedals and program changes, and the three ways a note starts from the window: [input](playbooks/input.md). In the native FL version all of them come from `FinalLevels` (Mod X is brightness, Mod Y is pressure). **Everywhere else there is no pan or volume per note:** MPE gives pitch, pressure and slide (`MidiExpressionRouter.h`), polyphonic aftertouch gives pressure, and JUCE 8.0.10 drops VST3 note expression before it reaches us. Comments in `PerNoteVoice.h` and the router that speak of VST3 note expression describe a plan. There are 32 voices. When all are busy a new note takes the quietest that is ringing out, else the oldest held.
 
 ## Saved state
 
 - The processor's state is APVTS XML with the properties `fxOrder`, `cutoffHome`, `presetName`, `version` and `keyboard`. FL wraps it in a header: magic `VSKI`, 1, size.
 - `cutoffHome` is where the preset has Cutoff. While Cutoff stands there, the filter does nothing to players and organ, so older sounds stay the same sample for sample. It is a property, not a parameter; where it is missing, the stored Cutoff counts ([D6](DECISIONS.md)).
+- To store something new: [saved-state](playbooks/saved-state.md).
 - User files are in `Documents/Vaskikas/`: `Presets/*.preset`, `Packs/*.jbank`, `Favourites.txt`, `Recent.txt`, `Play on click.txt`, `Look.txt`, `Controllers.txt`. Keep the British spelling of `Favourites.txt`: it is released, and users' stars are in it.
 
 ## Generated files
@@ -83,6 +85,6 @@ Change the source and run the generator. Never edit the result.
 
 Compared on 2026-12-31, product names aside, with Jousimies `f12cd19` and Pelimanni `3a03685`. Compare again before you rely on it: replace the product names, then `diff`.
 
-- **The same in Jousimies:** `AnalogDrift`, `Ensemble`, `Envelope`, `Granular`, `Hits`, `LadderFilter`, `MasterBus`, `TranceGate`, `AcousticStrokeTrims` (all `Source/DSP`), `ControllerMap`, `FxPage.h`, `StandaloneApp`. Nearly the same: `AcousticStrokes.h`, `FxSuite.h`, `FxParams.h`, `Bowshots.h`, `PresetManager`.
+- **The same in Jousimies:** `AnalogDrift`, `Ensemble`, `Envelope`, `Granular`, `Hits`, `LadderFilter`, `MasterBus`, `TranceGate`, `AcousticStrokeTrims` (all `Source/DSP`), `ControllerMap`, `FxPage.h`, `StandaloneApp`. Nearly the same, with what Vaskikas has besides: `AcousticStrokes.h` (`restsFor`, for a hit with a Lead), `FxSuite.h` (the hooks for a chorus of ours), `FxParams.h` (Smoke), `Bowshots.h` and `BowshotsMidi.h` (`bowOnPiano`, a place for each part, "stopped with the song"; no singers), `PresetManager` (its lists of categories).
 - **The same in Pelimanni:** those of them that it has, and `Chamber`, `Four`, `FxExtras`, `FxParams`, `FxSuite`, `StagePlaces`, `MidiExpressionRouter`, `FxPage`, `KeyboardView`, `tools/port_fx.py`, the build workflow.
-- **Different on purpose:** the engine, `PerNoteVoice`, `ToneFilter`, the parameters, the look. Vaskikas folds a phrase's notes back onto the piano, Jousimies clamps them. MIDI CC 2 is breath here.
+- **Different on purpose:** the engine, `PerNoteVoice`, `ToneFilter`, the parameters, the look. Vaskikas folds a phrase's notes back onto the piano, Jousimies clamps them. MIDI CC 2 is breath here; Jousimies reads CC 11 and controllers for each channel.

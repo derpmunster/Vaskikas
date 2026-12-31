@@ -26,6 +26,8 @@ A new decision gets the next number at the end and a line in the index. A replac
 | D18 | Parameters and lists are settled since 0.1.0 | Holds |
 | D19 | Agents make the reel by script, the owner approves it | Holds |
 | D20 | The guide's source is a private document of the owner's | Holds |
+| D21 | A note from the window goes one of three ways | Holds |
+| D22 | Floating point stays strict | Holds |
 
 ### D1. A repository of its own, sharing code by copies
 28 December. Vaskikas began as a copy of Jousimies `8f5d480` ([ORIGIN](ORIGIN.md)) with an identity of its own, so that both can be installed side by side. The price: a fix to shared code is carried over by hand, both ways.
@@ -110,4 +112,17 @@ Status: holds.
 
 ### D20. The guide's source is a private document of the owner's
 31 December. **Owner.** The PDF is exported from it. An agent who has to change the guide asks the owner for access; the address never goes into this public repository.
+Status: holds.
+
+### D21. A note from the window goes one of three ways
+27 and 28 December; the keyboard came with the copy of Jousimies, the Browser's note with `b9a4721`. **Owner** asked for a keyboard in all versions and a Browser like TapparSAW's; the ways were chosen while building.
+- **Keyboard in FL Studio: through FL** (`FHD_NoteOnOff`), so that FL can record it and wakes a plugin that sleeps. Played directly, it would be silent in a sleeping plugin and could not be recorded.
+- **Keyboard elsewhere: an atomic word for each key,** which counts presses. A plain "down" flag would lose a click shorter than a block; a queue would pile up while a host asks for no sound.
+- **The Browser's note: inside the engine,** under keys no host can send. Trying presets must not end up in a recording, and stops for the song.
+
+Assumed about FL and tried with the stand-in host only: the scale of its velocity, waking, recording. How they work: [input](playbooks/input.md#three-ways-a-note-starts-from-the-window).
+Status: holds.
+
+### D22. Floating point stays strict
+Never written down before 31 December; the code depended on it all along. Rejected: `-ffast-math` and its like, for speed. Tried on that day: the safety net no longer sees a value that is no number (render test 6b fails), and all 401 hashes change, so that no later change can be proven silent. Load is brought down in the code instead (D13, and [load](playbooks/load.md)).
 Status: holds.

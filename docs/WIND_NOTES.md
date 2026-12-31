@@ -113,6 +113,7 @@ figure flatters a hit: see "Load" in `HITS_NOTES.md`), and two thirds of all the
 never changes (where an overtone stands, the heights of an uneven tube) is worked out once now, in `WindLadder`; the levels are worked out
 four at a time (`Four.h`), and the waves in two rows side by side, because one row spends half its time waiting for its own last result.
 A player takes 37 % less, four keys of Long Road to the Hit 28 % of a core in place of 36.
+(An average over ten seconds by `cpu`, not the blow, and from before High brass and before keys struck together shared their players: [load](playbooks/load.md).)
 
 Every sum is made in the order it always had, so not a sample is different: 112 million samples of random players, mutes, filters and
 sample rates against the old code, and all 401 presets. `std::tanh` was 28 % of a player and is worked out four at a time as well (`bent`, the
