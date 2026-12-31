@@ -7,7 +7,7 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 - **Latest release:** `gh api repos/derpmunster/Vaskikas/releases/latest --jq .tag_name` (`gh release list` is refused in some agent sessions).
 - **Version in the code:** `project (Vaskikas VERSION ...)` in `CMakeLists.txt`; what each brought is in `docs/RELEASE_NOTES.md`. If it is higher than the latest release, a release is being prepared. `tools/check_docs.py` says when the website text is behind it.
 - **Not released yet:** `git fetch --tags && git log $(git describe --tags --abbrev=0 origin/main)..origin/main`. The number in the code is raised only for a release, so a build of `main` can have the name of a released version and other content.
-- **0.2.1 is published** (31 December 2026, with the owner's yes), and the website text has followed. It is 0.2.0 with one fix: To piano roll in FL Studio wrote notes with volume 0. Whoever has silent notes there needs 0.2.1.
+- **0.2.1 is published** (31 December 2026, with the owner's yes), and the website text has followed. It is 0.2.0 with one fix: To piano roll in FL Studio wrote notes with volume 0.
 - **Work goes on in `main`.** The four `claude/*` branches hold nothing new.
 
 ## Waits for the owner
@@ -33,6 +33,6 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 ## Known faults, not fixed
 
 - **Cutoff turned down does nothing for the players** in the 277 presets that store no `cutoff`: `loadPresetFromXml` leaves the home at 0, and the engine takes the present Cutoff for it. Read in the code, not tried in the plugin.
-- `VaskikasProcessor()` looks for "Analog Night Pad", a preset of Jousimies. It is not in this bank, so the plugin opens on the first preset, Concert Trumpet. Harmless, and the guide says so too.
+- `VaskikasProcessor()` looks for "Analog Night Pad", a preset of Jousimies. It is not in this bank, so the plugin opens on the first preset, Concert Trumpet. Harmless.
 - `PresetManager::valuesOf` does not know "Cinematic Hits", so the Browser lists that category after Forgeruns, with those of packs.
 - 15 defaults differ between `Parameters.cpp` and the engine's structs, which `Tests/PresetLoader.h` falls back on: Sub Level, Resonance, Velocity and others ([list](playbooks/measure.md#what-hash_presets-cannot-see)). So tests, bench and leveling play presets slightly otherwise than the plugin. No test compares the two. Mending it means changing the loader or the structs, never the plugin's defaults, and may ask for new levels.
