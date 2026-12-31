@@ -1,5 +1,7 @@
 # The recorded players and what they say
 
+> **History, 28 and 29 December 2026.** The outcome holds: all winds are drawn ([D3](DECISIONS.md)). The blown tubes (`WindTubes.h`) are no longer in the code, and `strange.py` was never committed.
+
 Tools: `tools/bench/players/`. The recordings are measured outside of the repository and never go into it.
 
 ## The yardstick (28 December 2026)
@@ -47,8 +49,8 @@ that gives each overtone the strength of the recorded one.
 that without a section. **All three families are drawn.** Why the outcome is the other way round from the strings: a wind
 note stays locked to its overtones, and nearly every note is tongued, so there is little for a tube to work out between two
 notes. What the tubes did badly: the flute needs 80 ms to speak at any pressure that sounds right, and the lips burst into
-noise at the tongue. Two attempts were made at both, not three. The tubes stay in the code (`WindTubes.h`) for the
-hybrids, where a synth is blown through a horn.
+noise at the tongue. Two attempts were made at both, not three. The tubes were kept for the
+hybrids at first and then removed (`90dfc13`): there the synth goes through `Hybrid.h` instead.
 
 ## Listening round 1 (28 Dec 2026)
 

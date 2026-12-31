@@ -1,5 +1,7 @@
 # Cutoff on everybody, and the filter types
 
+> **History, 28 and 29 December 2026.** Current. `filterType` was the last parameter then; those of the hits stand behind it now. New kinds in `FilterType` shift old automation: see [parameters](playbooks/parameters.md).
+
 `Source/DSP/ToneFilter.h`; render test 20, the last part of the MIDI test. (Jousimies has the same knobs, built differently: its `docs/V13_FILTER_NOTES.md`.)
 
 **What was wrong.** Players and organ never got Cutoff, Resonance, Key follow or the filter envelope: only the synth did, and every preset has players in it. The presets were made and approved like that, with cutoffs that nobody heard.

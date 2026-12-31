@@ -1,0 +1,98 @@
+# Decisions
+
+What was decided, why, and what was rejected. Read the entry before you undo something that looks odd. Dates are of December 2026. **Owner** marks the owner's own word; the others were made while building, with the evidence named.
+
+A new decision gets the next number at the end and a line in the index. A replaced one stays, with "Superseded by" in its status, here and in the index.
+
+| | Decision | Status |
+| --- | --- | --- |
+| D1 | A repository of its own, sharing code by copies | Holds; its future is OPEN (Q6) |
+| D2 | A native FL Studio plugin beside VST3 | Holds |
+| D3 | Winds are drawn overtone by overtone, not blown tubes | Holds |
+| D4 | Forgeruns for users, Bowshots in code | Holds |
+| D5 | 25 key presets are fixed; the rest follow them | Holds |
+| D6 | Cutoff for players is a figure per overtone, at rest at home | Holds |
+| D7 | New bands are new groups | Holds |
+| D8 | Look of hammered copper | Superseded by D9 |
+| D9 | Three looks: Scene, Dark, Light | Holds |
+| D10 | The Browser follows TapparSAW's | Holds |
+| D11 | A whole orchestra behind the players of a hit | Holds |
+| D12 | Every key of a chord has an orchestra of its own | Superseded by D13 |
+| D13 | Keys struck within 60 ms share one orchestra | Holds |
+| D14 | The site is the home of the plugin | Holds; the README is OPEN (Q3) |
+| D15 | A release takes the finished packages | Holds |
+| D16 | US English everywhere a user reads | Holds |
+| D17 | The owner provides and approves reels | Holds |
+| D18 | Parameters and lists are settled since 0.1.0 | Holds |
+
+### D1. A repository of its own, sharing code by copies
+28 December. Vaskikas began as a copy of Jousimies `8f5d480` ([ORIGIN](ORIGIN.md)) with an identity of its own, so that both can be installed side by side. The price: a fix to shared code is carried over by hand, both ways.
+Status: holds as practice. Whether it stays so is OPEN (Q6).
+
+### D2. A native FL Studio plugin beside VST3
+From Jousimies. FL Studio gives per-note slides, pan, volume, release and Mod X and Y only to native plugins. Hence a wrapper of our own, and a `NoteKey` for each note instead of a global pitch bend.
+Status: holds.
+
+### D3. Winds are drawn overtone by overtone, not blown tubes
+28 December, `f9ed80e`. Clarinet, trumpet and flute were built both ways and compared with recorded players: drawn ones were closer in all three and cost less than half. Rejected: physical tubes, removed in `90dfc13`. Figures: [WIND_NOTES](WIND_NOTES.md), "The trial of three".
+Status: holds.
+
+### D4. Forgeruns for users, Bowshots in code
+28 December, `4c72bf8`. Users read the plugin's own name for its phrases. Files, classes and ids (`bow*`) keep the old one, so that fixes can be carried over to and from Jousimies.
+Status: holds.
+
+### D5. 25 key presets are fixed; the rest follow them
+28 December, `3960f64`. **Owner** approved them by ear in rounds. They are in `KEY` in `tools/make_presets.py`; `carried` applies what was approved to the others.
+Status: holds.
+
+### D6. Cutoff for players is a figure per overtone, at rest at home
+28 December, `3445ac2`. Players and organ had never heard Cutoff, and all presets were approved that way. So the filter rests where the preset has Cutoff (`cutoffHome`), and every sample stays what it was. As a figure for each overtone it has no memory, cannot click and costs next to nothing. Rejected: a real filter behind the players. [FILTER_NOTES](FILTER_NOTES.md).
+Status: holds.
+
+### D7. New bands are new groups
+28 December, `5fdb53f`. "The tuba sounds too reverby and a bit hollow" (owner). The cure, one tuba in front, went into Marching Brass and Street Horns. Rejected: changing Full Brass and Pop Horns, which presets had been approved with.
+Status: holds.
+
+### D8. Look of hammered copper
+28 December, `bf4243f`. A surface of copper and bronze, as the first look of its own.
+Status: Superseded by D9 the same day.
+
+### D9. Three looks: Scene, Dark, Light
+28 December, `a11e3d7`. **Owner:** classic brassworks scenes, and dark and light variations "that focus on accessibility and clarity". The choice belongs to the computer, not to a project or preset. Supersedes D8. [FORGE_LOOK_NOTES](FORGE_LOOK_NOTES.md).
+Status: holds.
+
+### D10. The Browser follows TapparSAW's
+28 December, `b9a4721`. **Owner:** "let's align the browser to TapparSAW". Same words and pictures in the products that have it. [BROWSER_NOTES](BROWSER_NOTES.md) lists what differs and why.
+Status: holds.
+
+### D11. A whole orchestra behind the players of a hit
+29 December, `73fdec0`. Strings are Jousimies' short strokes, cymbals NiilBongo's; both are copies. All levels are 0 by default, so older sounds keep every sample. [HITS_NOTES](HITS_NOTES.md).
+Status: holds.
+
+### D12. Every key of a chord has an orchestra of its own
+29 December, `73fdec0`. The first form of D11. Four keys took up to twice a core at the blow.
+Status: Superseded by D13.
+
+### D13. Keys struck within 60 ms share one orchestra
+29 December, `f6fdc52`. The first key has all its players, the others share, at the same loudness. One key alone is sample for sample what was approved. Rejected for now: fewer players, since it changes approved sounds (Q5). Supersedes D12.
+Status: holds. Nobody has judged it by ear with several keys yet.
+
+### D14. The site is the home of the plugin
+29 December, `d199094`. **Owner:** everything made for the plugin names eetusalin.fi and never points to GitHub alone; a direct download link is fine; an address in a reel is always the site's.
+Status: holds. Whether the README may link to GitHub's Releases page is OPEN (Q3); the form of the address is OPEN (Q4).
+
+### D15. A release takes the finished packages
+29 December, `tools/release.sh`. A tag puts the packages of a finished build on the release instead of building again: under a minute, and what was tested is what is released. Rejected: building twice.
+Status: holds.
+
+### D16. US English everywhere a user reads
+26 December. **Owner**, for all plugins. Released names of files and ids keep their spelling (`Favourites.txt`), and so do code comments.
+Status: holds.
+
+### D17. The owner provides and approves reels
+22 December, and again on the 31st. **Owner.** The reel of 0.1.0 and 0.2.0 was made by the tools here and approved (`ff138e3`); it stays until the owner brings another.
+Status: holds.
+
+### D18. Parameters and lists are settled since 0.1.0
+29 December. FL Studio stores automation by position. The rule used to include "the `FxParam` enum: new entries at the end"; that part was unsafe and was corrected on the 31st ([T1](TRAPS.md)).
+Status: holds.

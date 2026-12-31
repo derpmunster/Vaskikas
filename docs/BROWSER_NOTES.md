@@ -1,5 +1,7 @@
 # The Browser
 
+> **History, 28 December 2026.** Current, but for counts, which are of that day. Pelimanni has this Browser too.
+
 Asked for by the owner on 28 December 2026, for Jousimies and Vaskikas: "let's align the browser to TapparSAW, rename it
 "Browser" and have similar distinctions for sequenced presets".
 
@@ -22,7 +24,7 @@ Asked for by the owner on 28 December 2026, for Jousimies and Vaskikas: "let's a
 | Joined notes | an Axechops phrase | a phrase of Forgeruns | Forgeruns is on |
 
 Where a preset has more than one, the phrase counts before the gate and the gate before the filter. In the factory bank:
-10 gates, no filter pattern, 12 phrases. The rest is played as it is.
+10 gates, no filter pattern, 15 phrases (0.2.0). The rest is played as it is.
 
 ## What is not as in TapparSAW
 

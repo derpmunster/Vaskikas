@@ -1,0 +1,55 @@
+# Traps
+
+What went wrong before, or would, how it shows, and what to do instead. Search it for your symptom. Playbooks point here where a trap concerns them.
+
+## Saved songs
+
+**T1. An effect parameter was appended, and the automation of other controls moves.** The loop over the later `FxParam` entries stands before the envelope curves in the host's list, so 50 parameters shift by one. The comments in `Source/DSP/FxParams.h` promise the opposite. Do it as in [parameters](playbooks/parameters.md#add-an-effect-parameter). Shown by: FL host test, "keeps its place among the parameters". Found by reading, before it was released.
+
+**T2. A choice was appended to a full list, and old automation picks another one.** Hosts store automation as a fraction of the list's length. See [the table of lists](playbooks/parameters.md#add-a-choice-to-a-list). The comment "New ones only at the end" in `Source/DSP/Hits.h` is right for saved sounds and says nothing of automation. No test.
+
+**T3. In Logic or GarageBand, automation is on another parameter after an update.** JUCE sorts the Audio Unit's list by version hint, then by a hash of the id. All parameters have hint 1, those added in 0.2.0 too, so their order changed between 0.1.0 and 0.2.0. Do not raise the hints of released ones: it would move them again. Give new ones a higher hint. Verified in JUCE's source, not in a host. No test.
+
+**T4. All presets have moved a little in level.** `tools/make_presets.py` ran without `--last N` or `--keep`. Take back `Presets/Factory.jbank` and `tools/preset_trims.json`.
+
+**T5. A new parameter works in the plugin but not in render tests, bench or preset leveling.** It is missing in `Tests/PresetLoader.h:parametersFromValues`. Nothing reports it.
+
+## FL Studio
+
+**T6. Notes from To piano roll are silent.** The SDK's C++ header calls a note's volume an int, but FL reads a float from 0 to 1 (as the Delphi header has it). Copy the float's bits with `memcpy`. Mended in `ee450e6`; still so in the released 0.2.0. Guard: FL host test 7b2. If an SDK field behaves oddly, compare with the Delphi header.
+
+**T7. A phrase plays on after Stop.** `reset()` silences voices only, and the phrase returns with its next note. Call `stopBowshotsWithSong()` first (`bd6c5de`, `b80e9f3`). Guard: FL host test 5.
+
+**T8. After a change to the wrapper FL could freeze, or a note hang.** (From the design, not from an accident.) FL calls back into the plugin from `Voice_Kill`. Make FL's calls outside the plugin's own lock, as `Gen_Render` does. A slot that FL never frees is taken back after two seconds; the host test fails if that net was ever needed.
+
+## Tools and tests
+
+**T9. `tools/port_fx.py` stops with an AssertionError.** TapparSAW's `engine/Effects.h` has moved on. With its tag `v1.11.0` the result is exactly today's `FxSuite.h`; with `v1.12.0` it differs, and by `v1.18.0` it stops. Carry a fix over by hand into the script's replacements, and compare all presets.
+
+**T10. A hit looks cheap in the load figures.** `bench cpu` averages ten seconds. Use `blow` ([measure](playbooks/measure.md)).
+
+**T11. Hits pass on Linux and touch the limiter on Windows.** No two strikes are alike. Level by the tallest of thirty strikes, before the limiter (`--last` does), and leave the tolerance in render test 21 (`2c8767b`, `7ee852d`).
+
+**T12. The FL host test cannot find a knob.** A new window opens on the Browser, and GitHub's screen is narrower than the window. The test sets the page with `VaskikasWindowPage`; do not click tabs there (`d296244`).
+
+**T13. A load test fails now and then.** Other work on the machine. The tests take the least of several tries. Run the section alone before you look for a cause.
+
+**T14. The installer lacks a file and says nothing.** A path was wrong (`edda718`). Let the installer test ask for every file.
+
+**T15. A tag starts no workflow.** Its commit has `[skip ci]` in the message (inferred from GitHub's rule). Tag a commit without it.
+
+**T16. A build of `main` looks like the released version.** The number is raised only when a release is prepared. Go by the commit, not by the file name.
+
+## Sound
+
+**T17. Players vanish as Cutoff closes, in sounds that mix them with the synth.** The synth's filter hardly loses loudness, theirs does. `WindColor::beside` gives it back (`13a36c6`). Guard: render test 20 e.
+
+**T18. A soloist has a murky octave below.** Grains are on by default (15 %, an octave down). Set `granMix=0`, as `ALONE` does.
+
+**T19. Low synth notes sound hollow, different on each note.** Two saws start at random places and cancel. Use one (`synSection` 0). Low players in unison are hollow too: one tuba in front (`WindRow::front`).
+
+**T20. A held chord of a hit sounds like an organ.** After the blow the woodwinds stand alone. Held strings (`orcHeld`) and players who give way (`gives` in `tools/preset_list.py`) cure it (`1452233`).
+
+**T21. The plugin is silent until it is reloaded.** A value that is no number got into a filter or delay. The engine's `recover()` catches it now and counts it: `getRecoveryCount()` must be 0 in a healthy run. Look for the way in that lacks a guard.
+
+**T22. A filter for the players clicks or rings.** They have none: Cutoff is a figure for each overtone, without memory ([D6](DECISIONS.md)). Do not put a real filter behind them.

@@ -1,5 +1,7 @@
 # The keyboard in the window, and MIDI controllers in the standalone app
 
+> **History, written for Jousimies on 27 December 2026** and copied with the code. The behavior holds here. The numbers of MIDI tests are 3 and 4 in this repository, and what was "owed at the build" is done.
+
 Asked for by the owner on 27 December 2026: "lets add controller input to standalone and a toggleable keyboard to all
 versions". For the build after 1.0. No parameter was added and nothing of the sound changed.
 
