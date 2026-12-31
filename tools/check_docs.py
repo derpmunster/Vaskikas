@@ -6,7 +6,7 @@
 It finds: links to files or headings that do not exist; paths and file names in `code` or in shell blocks that are not in the
 repository; symbols given as `path:Symbol` that the file does not contain; files over their word limit; decisions that miss
 in the index or are superseded without a mark; OPEN (Qn) without a question n in the status file; a render test named by a
-number that no test has; version numbers and counts that disagree.
+number that no test has; version numbers and counts that disagree. It reminds of texts that have to follow a release.
 It cannot tell whether a sentence is true. Settings first, the rest is the same in every repository."""
 import re, subprocess, sys
 from pathlib import Path
@@ -23,13 +23,16 @@ NOT_HERE = {                                 # named on purpose, and not in the 
     "Recent.txt", "Favourites.txt", "Look.txt", "Controllers.txt", "Play on click.txt", "engine/Effects.h", "fp_plugclass.h",
     "Documents/Vaskikas/", "Presets/*.preset", "Packs/*.jbank", "WindTubes.h",
 }
+AFTER_RELEASE = [                            # texts that follow only when a release is out: behind the version they are a reminder, not a fault
+    ("docs/website/page-text.md", r"^## Downloads of ([\d.]+)"),
+]
 TESTS = ("Tests/RenderTests.cpp", r'section \("(\w+)"', r"[Rr]ender tests? (\d+\w?)")            # where test numbers are, how one is made, how the docs name it (None: no such check)
 SAME = {                                     # each must be the same in all its places: (file, pattern with one group)
     "version": [("CMakeLists.txt", r"^project \(\w+ VERSION ([\d.]+)"), ("Source/Plugin/PluginProcessor.h", r'kVersionString = "([\d.]+)"'), ("README.md", r"\*\*version ([\d.]+)\*\*"),
                 ("docs/INSTALL.txt", r"^VASKIKAS ([\d.]+)"), ("docs/INSTALL-MAC.txt", r"^VASKIKAS ([\d.]+)"), ("docs/RELEASE_NOTES.md", r"^## New in ([\d.]+)")],
 }
 COUNTS = {                                   # what is counted: (file, pattern), and where the number is written: (file, pattern with one group)
-    "presets": [("Presets/Factory.jbank", r"<VaskikasPreset "), ("README.md", r"\*\*(\d+) presets\*\*"), ("docs/website/page-text.md", r"\*\*(\d+) presets\*\*")],
+    "presets": [("Presets/Factory.jbank", r"<VaskikasPreset "), ("README.md", r"\*\*(\d+) presets\*\*")],
 }
 BUILT = ("build", "/", "~", "Vaskikas-", "origin/", "claude/", "refs/")        # what begins like this is made while building, or is no path
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -131,6 +134,9 @@ def check_numbers():
         n = len(re.findall(pattern, text_of(path)))
         for p, q in places:
             if (v := first(p, q)) and int(v.replace(",", "")) != n: wrong.append(f"{p}: says {v} {what}, {path} has {n}")
+    now = first(*SAME["version"][0]) if "version" in SAME else None
+    for path, pattern in AFTER_RELEASE:
+        if (v := first(path, pattern)) and now and v != now: print(f"reminder: {path} is at {v}, the code at {now}. It follows when {now} is released")
     if TESTS:
         there = set(re.findall(TESTS[1], text_of(TESTS[0])))
         for f in [*current, *old]:

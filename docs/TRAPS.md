@@ -6,7 +6,7 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 **T1. An effect parameter was appended, and the automation of other controls moves.** The loop over the later `FxParam` entries stands before the envelope curves in the host's list, so 50 parameters shift by one. The comments in `Source/DSP/FxParams.h` promise the opposite. Do it as in [parameters](playbooks/parameters.md#add-an-effect-parameter). Shown by: FL host test, "keeps its place among the parameters". Found by reading, before it was released.
 
-**T2. A choice was appended to a full list, and old automation picks another one.** Hosts store automation as a fraction of the list's length. See [the table of lists](playbooks/parameters.md#add-a-choice-to-a-list). The comment "New ones only at the end" in `Source/DSP/Hits.h` is right for saved sounds and says nothing of automation. No test.
+**T2. A choice was appended to a full list, and old automation picks another one.** Hosts store automation as a fraction of the list's length. See [the lists that have room](playbooks/choice-lists.md). The comment "New ones only at the end" in `Source/DSP/Hits.h` is right for saved sounds and says nothing of automation. No test.
 
 **T3. In Logic or GarageBand, automation is on another parameter after an update.** JUCE sorts the Audio Unit's list by version hint, then by a hash of the id. All parameters have hint 1, those added in 0.2.0 too, so their order changed between 0.1.0 and 0.2.0. Do not raise the hints of released ones: it would move them again. Give new ones a higher hint. Verified in JUCE's source, not in a host. No test.
 
@@ -16,11 +16,11 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 ## FL Studio
 
-**T6. Notes from To piano roll are silent.** The SDK's C++ header calls a note's volume an int, but FL reads a float from 0 to 1 (as the Delphi header has it). Copy the float's bits with `memcpy`. Mended in `ee450e6`, released in 0.2.1; 0.1.0 and 0.2.0 have the fault. Guard: FL host test 7b2. If an SDK field behaves oddly, compare with the Delphi header.
+**T6. Notes from To piano roll are silent.** The SDK's C++ header calls a note's volume an int, but FL reads a float from 0 to 1 (as the Delphi header has it). Copy the float's bits with `memcpy`, as `toPianoRoll` does. Mended in `ee450e6`, released in 0.2.1; 0.1.0 and 0.2.0 have the fault. Guard: FL host test 7b2. If an SDK field behaves oddly, compare with the Delphi header.
 
 **T7. A phrase plays on after Stop.** `reset()` silences voices only, and the phrase returns with its next note. Call `stopBowshotsWithSong()` first (`bd6c5de`, `b80e9f3`). Guard: FL host test 5.
 
-**T8. After a change to the wrapper FL could freeze, or a note hang.** (From the design, not from an accident.) FL calls back into the plugin from `Voice_Kill`. Make FL's calls outside the plugin's own lock, as `Gen_Render` does. A slot that FL never frees is taken back after two seconds; the host test fails if that net was ever needed.
+**T8. After a change to the wrapper FL could freeze, or a note hang.** (From the design, not from an accident.) FL calls back into the plugin from `Voice_Kill`. Make FL's calls outside the plugin's own lock, as `Gen_Render` does. A slot that FL never frees is taken back after two seconds; the host test tries that on purpose (5b), and fails if it is needed anywhere else.
 
 ## Tools and tests
 
@@ -46,10 +46,10 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 **T18. A soloist has a murky octave below.** Grains are on by default (15 %, an octave down). Set `granMix=0`, as `ALONE` does.
 
-**T19. Low synth notes sound hollow, different on each note.** Two saws start at random places and cancel. Use one (`synSection` 0). Low players in unison are hollow too: one tuba in front (`WindRow::front`).
+**T19. Low synth notes sound hollow, different on each note.** Two saws start at random places and cancel. Use one (`synSection` 0). Figures, and the two basses that kept the pair: [WIND_NOTES](WIND_NOTES.md#a-synth-under-a-low-player-28-dec-2026-low-gear-on-tuba-and-saw). Low players in unison are hollow too: one tuba in front (`WindRow::front`).
 
 **T20. A held chord of a hit sounds like an organ.** After the blow the woodwinds stand alone. Held strings (`orcHeld`) and players who give way (`gives` in `tools/preset_list.py`) cure it (`1452233`).
 
-**T21. The plugin is silent until it is reloaded.** A value that is no number got into a filter or delay. The engine's `recover()` catches it now and counts it: `getRecoveryCount()` must be 0 in a healthy run. Look for the way in that lacks a guard.
+**T21. Every note and tail stops at once, now and then.** A value that is no number got into the engine, which started itself clean (`recover`). `getRecoveryCount()` counts it and must be 0 in a healthy run. Look for the way in that lacks a guard (rule 6 in [CLAUDE.md](../CLAUDE.md)). Before that net existed, the plugin stayed silent until it was reloaded.
 
 **T22. A filter for the players clicks or rings.** They have none: Cutoff is a figure for each overtone, without memory ([D6](DECISIONS.md)). Do not put a real filter behind them.

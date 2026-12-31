@@ -76,8 +76,10 @@ Status: holds.
 Status: Superseded by D13.
 
 ### D13. Keys struck within 60 ms share one orchestra
-29 December, `f6fdc52`. The first key has all its players, the others share, at the same loudness. One key alone is sample for sample what was approved. Rejected for now: fewer players, since it changes approved sounds (Q5). Supersedes D12.
-Status: holds. Nobody has judged it by ear with several keys yet.
+29 December, `f6fdc52`. `VaskikasEngine::strikeKey` sets `shares` for every key that comes less than `kBlow` after the first of a blow, in sounds that strike a chord or have an orchestra. The first key has everybody. For the others (`few`) winds have one player to a row, strings half their desks, both louder to make up for it, and nobody is taken from the first key. Drums and cymbals are still struck by every key.
+
+Why this way: one key alone, which is all the owner had heard, stays sample for sample as approved. The load had been missed at first because it was averaged over ten seconds. Rejected for now: fewer players for everybody, since it changes approved sounds (Q5). Supersedes D12.
+Status: holds. Nobody has judged several keys by ear yet.
 
 ### D14. The site is the home of the plugin
 29 December, `d199094`. **Owner:** everything made for the plugin names eetusalin.fi and never points to GitHub alone; a direct download link is fine; an address in a reel is always the site's.

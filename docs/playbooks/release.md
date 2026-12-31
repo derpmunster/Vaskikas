@@ -4,21 +4,21 @@ Read this to prepare a version, or to update the guide, the website or the reel.
 
 ## Steps
 
-1. **Settle what is in it:** `git log v<last>..main`, and "To do at the next release" in [STATUS](../STATUS.md).
+1. **Settle what is in it:** `git log v<last>..main`, and [what STATUS lists for the next version](../STATUS.md#to-do-in-the-next-version).
 2. **The version number,** in all of these. `tools/check_docs.py` checks that they agree, but for the guide; no test does:
    - `CMakeLists.txt` (names the packages) and `kVersionString` in `Source/Plugin/PluginProcessor.h` (About page, saved state);
    - `README.md`, `docs/INSTALL.txt`, `docs/INSTALL-MAC.txt`, `docs/RELEASE_NOTES.md`, the guide.
 
-   `git grep -n -F "0.2.0" -- CMakeLists.txt Source README.md 'docs/*.txt' docs/RELEASE_NOTES.md`, with the old number, finds what is left. Lines about the past stay.
-3. **Texts users get:** release notes (new section on top of the older ones), WHAT IS NEW in `docs/INSTALL.txt`, counts of presets and phrases, the guide.
+   `git grep -n -F "0.2.0" -- CMakeLists.txt Source/Plugin README.md 'docs/*.txt' docs/RELEASE_NOTES.md`, with the old number, finds what is left. Lines about the past stay.
+3. **Texts users get:** release notes (new section on top of the older ones), WHAT IS NEW in `docs/INSTALL.txt`, the counts of presets and phrases in `README.md`, the guide.
 4. **Push without `[skip ci]`** and wait until Windows and Mac are green: 10 to 15 minutes. No free Apple Silicon machine: start the workflow by hand with `mac` = `macos-26-intel`; the packages are for both kinds either way.
 5. **Ask the owner,** with the build's packages and what changed in the sound.
 6. **After the yes:** tag that commit `v<version>` and push the tag, or publish a release on GitHub's page. A tag with a hyphen (`v0.3.0-test`) becomes a pre-release. The tagged commit must not have `[skip ci]` in its message, or no workflow starts (inferred from GitHub's rule).
 7. **Check:** the release has seven files: two installers, two zips, the reel as MP3 and MP4, its timings.
-8. **The website:** `docs/website/page-text.md` gets the new names and exact sizes in bytes, and new pictures if the window changed. The owner's site reads it from `main` once a day. `[skip ci]` is right here.
-9. STATUS.
+8. **The website, only now:** `docs/website/page-text.md` gets the new names, exact sizes in bytes, new features and counts, and pictures if the window changed. The owner's site reads it from `main` once a day, so nothing goes in before it is out. `tools/check_docs.py` reminds you while it is behind. `[skip ci]` is right here.
+9. [STATUS](../STATUS.md).
 
-`tools/release.sh` looks through the last 20 successful builds for one with all four packages, of the tagged commit or of one that differs only in `Reel/`, `tools/` and `*.md`, and puts those on the release: under a minute. If there is none, everything is built again. A changed `.txt` or PDF counts as a change, since both are in the packages. GitHub keeps packages for 90 days.
+`tools/release.sh` looks through the last 20 successful builds for one with all four packages, of the tagged commit or of one that differs only in `Reel/`, `tools/` and `*.md`, and puts those on the release: under a minute. If there is none, everything is built again. Any other file counts as a change, even a picture for the website. GitHub keeps packages for 90 days (says the script).
 
 ## The user's guide
 
