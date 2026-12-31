@@ -31,7 +31,7 @@ What hosts keep: FL Studio stores automation by a parameter's **position**; save
 3. At the very end of `createParameterLayout`: `for (int i = dsp::fx::kNumFxParamsV2; i < dsp::fx::kNumFxParams; ++i) addFx (i);` For the version hint see step 3 above.
 4. Use the value in `Source/DSP/FxExtras.h`. `FxSuite.h` is generated.
 
-**Check:** Filter Type is still 322 in the FL host test, and your parameter is the last. @FXCHECK@
+**Check:** Filter Type is still 322 in the FL host test, and your parameter is the last. Tried both ways on 2026-12-31: the plain append fails that test, this one passes it.
 
 ## Add an effect type (as Smoke, a chorus, in `5fdb53f`)
 
@@ -40,6 +40,8 @@ An effect type is a new entry in a choice list, and the lists of effect types ar
 ## Add a choice to a list
 
 Never insert, reorder or remove. Saved sounds hold the number of the entry, so an insertion changes what they mean.
+
+Asked to show it first, or anywhere but last? Append it to the list, and change only the order on screen: `Choice` in `Source/Plugin/Widgets.cpp` gives every menu line the entry's number plus one as its id, so the order of its `addItem` calls is free. Mind numbers that differ on purpose: in Second Instrument and Horn 0 means none, so an instrument stands one place later there than in Instrument.
 
 Appending is safe for **saved sounds** always, but for **automation** only where the list has spare places. A host stores automation from 0 to 1 over the length of the list. In a list of five the fourth is 0.75; in a list of six, 0.75 is the fifth (JUCE's range and `ProcessParam` in `Source/FL/Vaskikas_FL.cpp`; worked out from the code, not tried in a host).
 
@@ -54,4 +56,4 @@ Appending is safe for **saved sounds** always, but for **automation** only where
 
 **A full list has to grow?** Nothing here translates old automation. Tell the owner what it does to songs that automate that control and get a yes, or put the new choice in a parameter of its own at the end, off by default.
 
-After appending: the enum and its names array together; the behavior; the clamp in `ParameterReader::read` and in `Tests/PresetLoader.h` if they clamp by anything but `count`; the word lists at the top of `tools/make_presets.py`, if presets use it.
+After appending: the enum and its names array together; the behavior; the clamp in `ParameterReader::read` and in `Tests/PresetLoader.h` if they clamp by anything but `count`; the word lists at the top of `tools/make_presets.py`, if presets use it; tables with one row for each entry (a mute has two, an instrument one). `hash_presets` must stay the same.

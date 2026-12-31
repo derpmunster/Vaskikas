@@ -11,7 +11,7 @@ git worktree add /tmp/before HEAD        # or v0.2.0: the engine to compare with
 mkdir -p build
 g++ -std=c++20 -O2 -I/tmp/before tools/bench/hash_presets.cpp -o build/hash_before -lpthread
 g++ -std=c++20 -O2 -I. tools/bench/hash_presets.cpp -o build/hash_after -lpthread
-build/hash_before /tmp/before/Presets/Factory.jbank > /tmp/before.txt      # @HASH@
+build/hash_before /tmp/before/Presets/Factory.jbank > /tmp/before.txt      # about a minute
 build/hash_after Presets/Factory.jbank > /tmp/after.txt
 diff /tmp/before.txt /tmp/after.txt      # nothing, or only lines with > at the end for new presets
 git worktree remove /tmp/before

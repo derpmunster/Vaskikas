@@ -16,7 +16,7 @@ The owner is GitHub `derpmunster`. Work goes on in `main`. What is released and 
 | Prove that sounds are unchanged; measure load | [docs/playbooks/measure.md](docs/playbooks/measure.md) |
 | Release; update guide, website or reel | [docs/playbooks/release.md](docs/playbooks/release.md) |
 | Carry a fix to or from Jousimies or Pelimanni | [docs/playbooks/carry-over.md](docs/playbooks/carry-over.md) |
-| Something behaves oddly | [docs/TRAPS.md](docs/TRAPS.md) |
+| Something is wrong: hollow lows, a chord like an organ, silent or hanging notes, automation on another control, load that looks too low, a tool that stops | [docs/TRAPS.md](docs/TRAPS.md), by symptom |
 | Why is it like this? Before you undo a choice | [docs/DECISIONS.md](docs/DECISIONS.md) |
 | Measurements and listening rounds behind the sound | [docs/HISTORY.md](docs/HISTORY.md), an index |
 
@@ -46,17 +46,17 @@ Released songs depend on 1 to 5. "No test" means that only you can catch the mis
 # Engine and its tests: no JUCE, no SDK
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVASKIKAS_BUILD_PLUGIN=OFF
 cmake --build build                         # under a minute
-./build/VaskikasRenderTests /tmp/renders    # @RT@
+./build/VaskikasRenderTests /tmp/renders    # 5 to 10 minutes; ends with "ALL TESTS PASSED (0 failures)"
 ./build/VaskikasRenderTests /tmp/renders 20 21    # only these sections
 
 # Everything, in a folder of its own (JUCE 8.0.10 is downloaded unless you give -DJUCE_DIR=...)
 cmake -S . -B build-all -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build-all                     # @FULL@
-./build-all/VaskikasMidiTest                # @MIDI@
-VASKIKAS_SOAK_MINUTES=1 xvfb-run -a ./build-all/VaskikasFLHostTest build-all/fl/Vaskikas/Vaskikas_x64.so   # @FL@
+cmake --build build-all                     # 12 minutes on two cores
+./build-all/VaskikasMidiTest                # seconds; "ALL MIDI CHECKS PASSED"
+VASKIKAS_SOAK_MINUTES=1 xvfb-run -a ./build-all/VaskikasFLHostTest build-all/fl/Vaskikas/Vaskikas_x64.so   # seconds; "ALL FL HOST CHECKS PASSED"
 ```
 
-All three tests exit with 0 when everything passes. A section number no test has runs nothing and passes too: look for PASS lines. Every push builds and tests on GitHub (Windows and Mac) unless the message has `[skip ci]`; use it for documentation only.
+All three tests exit with 0 when everything passes. If only render test 15 (load) fails, the machine was busy: run it alone. A section number no test has runs nothing and passes too: look for PASS lines. Every push builds and tests on GitHub (Windows and Mac) unless the message has `[skip ci]`; use it for documentation only.
 
 ## Update with your change, in the same commit
 
@@ -68,7 +68,7 @@ All three tests exit with 0 when everything passes. A section number no test has
 | A mistake that cost time | `docs/TRAPS.md` |
 | Released, merged, or a question answered | `docs/STATUS.md` |
 
-Then run `python3 tools/check_docs.py`: it finds dead paths, missing symbols and files over their limit in a second.
+Then run `python3 tools/check_docs.py`: it finds dead paths, missing symbols, versions and counts that disagree, and files over their limit, in a second.
 
 ## Relatives
 

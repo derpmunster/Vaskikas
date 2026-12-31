@@ -4,16 +4,16 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 ## Where things stand
 
-- **Released:** 0.1.0 and 0.2.0, both on 2026-12-29. Check: `git tag` after `git fetch --tags`, or `gh api repos/derpmunster/Vaskikas/releases --jq '.[].tag_name'` (`gh release list` is refused in some agent sessions).
-- **Version in the code:** `project (Vaskikas VERSION ...)` in `CMakeLists.txt`.
-- **`main` is ahead of the release without a new version number.** Since `v0.2.0` it has a fix: To piano roll in FL Studio wrote notes with volume 0 (`ee450e6`). So the packages a build of `main` makes have the same names as the released files, and other content. See `git log v0.2.0..main`.
+- **Latest release:** `gh api repos/derpmunster/Vaskikas/releases/latest --jq .tag_name` (`gh release list` is refused in some agent sessions).
+- **Version in the code:** `project (Vaskikas VERSION ...)` in `CMakeLists.txt`; what each brought is in `docs/RELEASE_NOTES.md`. If it is higher than the latest release, a release is being prepared.
+- **Not released yet:** `git fetch --tags && git log $(git describe --tags --abbrev=0 origin/main)..origin/main`. The number in the code is raised only for a release, so a build of `main` can have the name of a released version and other content.
+- 0.2.1 (31 December 2026, owner's yes) is 0.2.0 with one fix: To piano roll in FL Studio wrote notes with volume 0. Anyone with silent notes needs 0.2.1.
 - **Work goes on in `main`.** The four `claude/*` branches hold nothing new.
 
 ## Waits for the owner
 
 | | Question | Recommendation | Blocks |
 | --- | --- | --- | --- |
-| Q1 | Release the piano roll fix as 0.2.1 now, or with the next features? | Now: the button is useless in the released version | The next release |
 | Q2 | Where is the source of the user's guide? The PDF was exported from Claude Docs; no address is in the repository | The owner gives the address to whoever updates the guide; it stays out of this public repository | Updating the guide |
 | Q3 | May the README link to GitHub's Releases page? The rule of 2026-12-29 sends people to the site | Keep the link, name the site first: the README is read on GitHub | One line of the README |
 | Q4 | Should texts name eetusalin.fi, or the page of Vaskikas on it? | One form for all products | Nothing |
@@ -29,8 +29,7 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 ## To do at the next release
 
-- `docs/INSTALL.txt` still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style. It ships with the zip.
-- `docs/RELEASE_NOTES.md`: "Mended after 0.2.0 (not released yet)" becomes the section of the new version.
+- `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style.
 
 ## Known faults, not fixed
 

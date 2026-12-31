@@ -5,7 +5,7 @@ Read this to prepare a version, or to update the guide, the website or the reel.
 ## Steps
 
 1. **Settle what is in it:** `git log v<last>..main`, and "To do at the next release" in [STATUS](../STATUS.md).
-2. **The version number,** in all of these. No test checks that they agree:
+2. **The version number,** in all of these. `tools/check_docs.py` checks that they agree, but for the guide; no test does:
    - `CMakeLists.txt` (names the packages) and `kVersionString` in `Source/Plugin/PluginProcessor.h` (About page, saved state);
    - `README.md`, `docs/INSTALL.txt`, `docs/INSTALL-MAC.txt`, `docs/RELEASE_NOTES.md`, the guide.
 

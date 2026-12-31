@@ -1,6 +1,6 @@
 # Cinematic hits, and the full orchestra
 
-> **History, 29 December 2026.** Current for 0.2.0. "355 presets" is the bank before the hits.
+> **History, 29 December 2026.** Current. "355 presets" is the bank before the hits.
 
 `Source/DSP/Hits.h` and `Orchestra.h`; render test 21. The parameters stand at the end of the list and on the tab Hits of the envelopes.
 

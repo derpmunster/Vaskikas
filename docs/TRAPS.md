@@ -10,13 +10,13 @@ What went wrong before, or would, how it shows, and what to do instead. Search i
 
 **T3. In Logic or GarageBand, automation is on another parameter after an update.** JUCE sorts the Audio Unit's list by version hint, then by a hash of the id. All parameters have hint 1, those added in 0.2.0 too, so their order changed between 0.1.0 and 0.2.0. Do not raise the hints of released ones: it would move them again. Give new ones a higher hint. Verified in JUCE's source, not in a host. No test.
 
-**T4. All presets have moved a little in level.** `tools/make_presets.py` ran without `--last N` or `--keep`. Take back `Presets/Factory.jbank` and `tools/preset_trims.json`.
+**T4. All presets have moved a little in level.** `tools/make_presets.py` ran without `--last N` or `--keep`. `--only` alone counts as neither: it levels everything too. Take back `Presets/Factory.jbank` and `tools/preset_trims.json`.
 
 **T5. A new parameter works in the plugin but not in render tests, bench or preset leveling.** It is missing in `Tests/PresetLoader.h:parametersFromValues`. Nothing reports it.
 
 ## FL Studio
 
-**T6. Notes from To piano roll are silent.** The SDK's C++ header calls a note's volume an int, but FL reads a float from 0 to 1 (as the Delphi header has it). Copy the float's bits with `memcpy`. Mended in `ee450e6`; still so in the released 0.2.0. Guard: FL host test 7b2. If an SDK field behaves oddly, compare with the Delphi header.
+**T6. Notes from To piano roll are silent.** The SDK's C++ header calls a note's volume an int, but FL reads a float from 0 to 1 (as the Delphi header has it). Copy the float's bits with `memcpy`. Mended in `ee450e6`, released in 0.2.1; 0.1.0 and 0.2.0 have the fault. Guard: FL host test 7b2. If an SDK field behaves oddly, compare with the Delphi header.
 
 **T7. A phrase plays on after Stop.** `reset()` silences voices only, and the phrase returns with its next note. Call `stopBowshotsWithSong()` first (`bd6c5de`, `b80e9f3`). Guard: FL host test 5.
 
