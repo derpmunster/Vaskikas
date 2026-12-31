@@ -19,6 +19,8 @@ python3 tools/bench/build_window.py build-all/window build-all
 xvfb-run -a -s "-screen 0 2000x1100x24" build-all/window look Dark preset "Concert Horn" on 57 0.8 wait 800 shot synth.png 1
 ```
 
+The tool takes about three minutes to build. Rebuild `build-all` first if a header changed since: with old objects in it the tool crashes at the start.
+
 Commands for the mouse, keys and menus are at the top of `tools/bench/window.cpp`. Look at all three looks (`look Scene`, `Dark`, `Light`), and at a small window (`size 1104`). The words `VASKIKAS_IN_FL=1` before it show it as in FL Studio.
 
 Then MIDI test and FL host test. The FL host test clicks a knob of the Synth page: a test that no longer finds it usually means the wrong page is open ([TRAPS](../TRAPS.md), T12).
