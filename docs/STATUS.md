@@ -32,6 +32,7 @@ What is released, what is open and what waits for the owner. As of 2026-12-31.
 
 ## Known faults, not fixed
 
+- **Cutoff turned down does nothing for the players** in the 277 presets that store no `cutoff`: `loadPresetFromXml` leaves the home at 0, and the engine takes the present Cutoff for it. Read in the code, not tried in the plugin.
 - `VaskikasProcessor()` looks for "Analog Night Pad", a preset of Jousimies. It is not in this bank, so the plugin opens on the first preset, Concert Trumpet. Harmless, and the guide says so too.
 - `PresetManager::valuesOf` does not know "Cinematic Hits", so the Browser lists that category after Forgeruns, with those of packs.
 - 15 defaults differ between `Parameters.cpp` and the engine's structs, which `Tests/PresetLoader.h` falls back on: Sub Level, Resonance, Velocity and others ([list](playbooks/measure.md#what-hash_presets-cannot-see)). So tests, bench and leveling play presets slightly otherwise than the plugin. No test compares the two. Mending it means changing the loader or the structs, never the plugin's defaults, and may ask for new levels.
