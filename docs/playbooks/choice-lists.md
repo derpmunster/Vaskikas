@@ -19,7 +19,9 @@ Read this before you add an instrument, ornament, filter type, chord, LFO target
 
 ## A full list has to grow
 
-Nothing here translates old automation. Tell the owner what it does to songs that automate that control, and get a yes. Or put the new choice in a parameter of its own at the end, off by default ([parameters](parameters.md)).
+Nothing here translates old automation. Tell the owner what it does to songs that automate that control, offer the parameter below instead, and go on only after a second yes. Or put the new choice in a parameter of its own at the end, off by default ([parameters](parameters.md)).
+
+The patterns of the trance gate look like a list but are none: they only fill the steps, and can be added freely.
 
 ## Shown first, stored last
 
