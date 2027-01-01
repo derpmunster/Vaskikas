@@ -26,15 +26,15 @@ FL Studio's own plugin format, VST3 and a standalone app on Windows. VST3, Audio
 ## Price
 None. No key, no account, no trial, and it never goes online.
 
-## Downloads of 0.2.1
-Each is at `https://github.com/derpmunster/Vaskikas/releases/download/v0.2.1/` and its name:
+## Downloads of 0.2.2
+Each is at `https://github.com/derpmunster/Vaskikas/releases/download/v0.2.2/` and its name:
 
 | File | Size in bytes |
 | --- | --- |
-| `Vaskikas-0.2.1-Windows-Installer.exe` | 25,970,099 |
-| `Vaskikas-0.2.1-Windows.zip` | 24,869,056 |
-| `Vaskikas-0.2.1-Mac-Installer.pkg` | 42,703,123 |
-| `Vaskikas-0.2.1-Mac.zip` | 42,699,488 |
+| `Vaskikas-0.2.2-Windows-Installer.exe` | 25,970,883 |
+| `Vaskikas-0.2.2-Windows.zip` | 24,867,157 |
+| `Vaskikas-0.2.2-Mac-Installer.pkg` | 42,704,286 |
+| `Vaskikas-0.2.2-Mac.zip` | 42,700,379 |
 
 A download that is linked to GitHub is linked to the file itself, so that one click starts it, never to the release page.
 

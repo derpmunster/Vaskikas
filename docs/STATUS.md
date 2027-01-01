@@ -7,7 +7,7 @@ As of 2027-01-01.
 - **Latest release:** `gh api repos/derpmunster/Vaskikas/releases/latest --jq .tag_name` (`gh release list` is refused in some agent sessions).
 - **Version in the code:** `project (Vaskikas VERSION ...)` in `CMakeLists.txt`; what each brought is in `docs/RELEASE_NOTES.md`. Higher than the latest release: one is being prepared.
 - **Not released yet:** `git fetch --tags && git log $(git describe --tags --abbrev=0 --exclude '*-*' origin/main)..origin/main`. The number in the code is raised only for a release, so a build of `main` can have the name of a released version and other content.
-- **0.2.2 is prepared** (1 January 2027, with the owner's yes; he publishes it): 0.2.1 with one fix, Cutoff turned down works in the 277 presets that store none, heard by the owner. After it is out: the website text ([release](playbooks/release.md), step 8).
+- **0.2.2 is published** (1 January 2027, by the owner), website text too. It is 0.2.1 with one fix, Cutoff turned down works in the 277 presets that store none, heard by the owner.
 - **Work goes on in `main`.** The four `claude/*` branches hold nothing new.
 
 ## Waits for the owner
