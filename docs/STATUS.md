@@ -25,8 +25,8 @@ As of 2027-01-01.
 
 ## To do in the next version
 
-- **The guide** still says "For version 0.2.0" on its first page, and shipped so with 0.2.1. Its source is with the owner ([D20](DECISIONS.md)).
-- **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression): only the native FL Studio version has them. Its source is with the owner.
+- **The guide** still says "For version 0.2.0" on its first page, and shipped so with 0.2.1 and 0.2.2. Its source is with the owner ([D20](DECISIONS.md)).
+- **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression): only the native FL Studio version has them. **Owner, 2027-01-01: correct it with the next version.** Under Expression, write: "In FL Studio's native version, pitch, pan, volume, Mod X and Mod Y belong to the note they are given to. In every MPE host, pitch, pressure and slide do." Its source is with the owner: ask for it.
 
 ## Known faults, not fixed
 
