@@ -42,4 +42,4 @@ Songs and presets made with 0.1.0 sound as they did.
 - **One filter for everybody:** Cutoff darkens and brightens players, organ and synth, with five types to choose from: low-pass with 24 or 12 dB, band-pass, high-pass and notch.
 - **Seven effects** in any order, among them Smoke, a chorus type of its own: a small, late room heard from an old record.
 - **Three looks**, under Look in the header: a brassworks at night whose fire answers the pad, and a plain Dark and a plain Light one made to be read easily.
-- **Every note for itself:** pitch, pressure, slide, pan and volume per note, in FL Studio and in every MPE host.
+- **Every note for itself:** pitch, pan, volume, Mod X and Mod Y per note in FL Studio's native version; pitch, pressure and slide in every MPE host.

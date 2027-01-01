@@ -25,13 +25,13 @@ As of 2026-12-31.
 
 ## To do in the next version
 
+- **Cutoff works in every preset**: in the 277 presets that store no Cutoff, turning it down did nothing for the players until the song was saved and opened again. Their home is the default now (`loadPresetFromXml`). The owner listens before the release.
 - `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style. 0.2.1 went out with it.
 - **The guide** still says "For version 0.2.0" on its first page, and shipped so with 0.2.1. Its source is with the owner ([D20](DECISIONS.md)).
-- **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression), `docs/RELEASE_NOTES.md` (0.1.0) and `docs/website/page-text.md`: only the native FL Studio version has them. The README is corrected; the others go out to people, so the owner decides.
+- **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression): only the native FL Studio version has them. Its source is with the owner.
 
 ## Known faults, not fixed
 
-- **Cutoff turned down does nothing for the players** in the 277 presets that store no `cutoff`: `loadPresetFromXml` leaves the home at 0, and the engine takes the present Cutoff for it. Read in the code, not tried in the plugin.
 - **After a song is opened again the window names the first preset,** not the one saved: `presetName` is written and never read. The sound is right. Read in the code, not tried.
 - `VaskikasProcessor()` looks for "Analog Night Pad", which is in no bank, so the plugin opens on the first preset, Concert Trumpet.
 - `PresetManager::valuesOf` does not know "Cinematic Hits", so the Browser lists that category after Forgeruns, with those of packs.
