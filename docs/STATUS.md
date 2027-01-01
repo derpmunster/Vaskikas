@@ -1,13 +1,13 @@
 # Status
 
-As of 2026-12-31.
+As of 2027-01-01.
 
 ## Where things stand
 
 - **Latest release:** `gh api repos/derpmunster/Vaskikas/releases/latest --jq .tag_name` (`gh release list` is refused in some agent sessions).
 - **Version in the code:** `project (Vaskikas VERSION ...)` in `CMakeLists.txt`; what each brought is in `docs/RELEASE_NOTES.md`. Higher than the latest release: one is being prepared.
 - **Not released yet:** `git fetch --tags && git log $(git describe --tags --abbrev=0 --exclude '*-*' origin/main)..origin/main`. The number in the code is raised only for a release, so a build of `main` can have the name of a released version and other content.
-- **0.2.1 is published** (31 December 2026, with the owner's yes), website text too. It is 0.2.0 with one fix: To piano roll in FL Studio wrote notes with volume 0.
+- **0.2.2 is prepared** (1 January 2027, with the owner's yes; he publishes it): 0.2.1 with one fix, Cutoff turned down works in the 277 presets that store none, heard by the owner. After it is out: the website text ([release](playbooks/release.md), step 8).
 - **Work goes on in `main`.** The four `claude/*` branches hold nothing new.
 
 ## Waits for the owner
@@ -25,8 +25,6 @@ As of 2026-12-31.
 
 ## To do in the next version
 
-- **Cutoff works in every preset**: in the 277 presets that store no Cutoff, turning it down did nothing for the players until the song was saved and opened again. Their home is the default now (`loadPresetFromXml`). The owner listens before the release.
-- `docs/INSTALL.txt`, which ships in the zip, still says "This is the first version" under WHAT IS NEW, and "genre" where the window says Style. 0.2.1 went out with it.
 - **The guide** still says "For version 0.2.0" on its first page, and shipped so with 0.2.1. Its source is with the owner ([D20](DECISIONS.md)).
 - **Per-note pan and volume "in every MPE host"** is wrong in the guide (Expression): only the native FL Studio version has them. Its source is with the owner.
 

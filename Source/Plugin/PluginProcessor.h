@@ -157,7 +157,7 @@ public:
     std::function<std::vector<HostMenuItem> (int parameterIndex)> hostParameterMenu;
     std::function<void (int parameterIndex, int item)> hostParameterMenuChosen;
 
-    static constexpr const char* kVersionString = "0.2.1";
+    static constexpr const char* kVersionString = "0.2.2";
     static constexpr const char* kWebsite = "eetusalin.fi";   // the owner's: a link on the About page (none while this is empty)
     static constexpr const char* kFxOrderProperty = "fxOrder";
     static constexpr const char* kCutoffHomeProperty = PresetManager::kCutoffHome;

@@ -1,10 +1,10 @@
-VASKIKAS 0.2.1 - INSTALLING ON WINDOWS
+VASKIKAS 0.2.2 - INSTALLING ON WINDOWS
 =======================================
 
 Vaskikas is freeware. There is no activation and no account, and it never
 goes online.
 
-The quick way is the installer, Vaskikas-0.2.1-Windows-Installer.exe, a
+The quick way is the installer, Vaskikas-0.2.2-Windows-Installer.exe, a
 download of its own beside this one. It finds your FL Studio, puts every part
 in its place and can take all of it away again.
 
@@ -84,7 +84,7 @@ PRESETS, PACKS AND YOUR OWN SOUNDS
       Presets\        your presets, one .preset file each (Save)
       Packs\          expansion packs, one .jbank file each (Add a pack)
       Favourites.txt  your stars
-  When you save, pick a category, genre and character from the menus or type
+  When you save, pick a category, style and character from the menus or type
   new ones of your own: they appear in the lists at once.
   Save to a file and Load a file write and read a preset anywhere.
   My presets as a pack writes all your presets into one .jbank file that
@@ -94,7 +94,12 @@ PRESETS, PACKS AND YOUR OWN SOUNDS
 
 WHAT IS NEW
 -----------
-  This is the first version. Everything is.
+  0.2.2: turning Cutoff down darkens the players in every preset. In many
+  it did nothing until the song had been saved and opened again.
+  0.2.1: notes sent to FL Studio's piano roll have their volume.
+  0.2.0: full-orchestra hits on one key and a tab for them, and 46 more
+  presets.
+  Presets and saved songs sound as they did.
 
 
 Removing Vaskikas: delete the files you copied. Nothing else is installed.
